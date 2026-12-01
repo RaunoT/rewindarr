@@ -1,0 +1,1030 @@
+{
+  "Home": {
+    "title": "Strona główna",
+    "setupRequired": "Wymagana konfiguracja",
+    "setupRequiredDescription": "Administrator musi skonfigurować tę aplikację.",
+    "loginWithPlex": "Zaloguj się przez <plex>Plex</plex>",
+    "loginWithJellyfin": "Zaloguj się przez <jellyfin>Jellyfin</jellyfin>",
+    "loginStats": "Sprawdź, co odtwarzano na serwerze.",
+    "username": "Nazwa użytkownika",
+    "password": "Hasło",
+    "loginError": {
+      "plexUnavailable": "Nie można połączyć się z usługą Plex. Spróbuj ponownie za chwilę.",
+      "plexNotConfirmed": "Plex nie potwierdził logowania. Spróbuj ponownie.",
+      "plexAccount": "Nie można wczytać konta Plex. Spróbuj ponownie.",
+      "jellyfinUnavailable": "Nie można połączyć się z serwerem Jellyfin. Spróbuj ponownie za chwilę.",
+      "jellyfinCredentials": "Nieprawidłowa nazwa użytkownika lub hasło.",
+      "jellyfinQuickConnectDisabled": "Szybkie łączenie jest wyłączone na tym serwerze Jellyfin.",
+      "jellyfinQuickConnectExpired": "Kod wygasł. Pobierz nowy, aby spróbować ponownie.",
+      "noAccess": "To konto nie ma dostępu do tego serwera.",
+      "unknown": "Logowanie nie powiodło się. Spróbuj ponownie."
+    },
+    "useQuickConnect": "Użyj szybkiego łączenia",
+    "quickConnectDescription": "Na urządzeniu, na którym już korzystasz ze swojego konta Jellyfin, otwórz ustawienia, wybierz „Szybkie łączenie” i wpisz ten kod.",
+    "quickConnectWaiting": "Oczekiwanie na wpisanie kodu…",
+    "quickConnectRetry": "Pobierz nowy kod",
+    "usePassword": "Użyj hasła",
+    "rewind": "Zobacz Rewind",
+    "signOut": "Wyloguj się",
+    "greeting": "Cześć, {name} 👋",
+    "rewindDescription": "Wróć do tego, co oglądasz i czego słuchasz, relacja po relacji.",
+    "rewindEdition": "Twoje podsumowanie Rewind za {year} już czeka. Odkrywaj je relacja po relacji.",
+    "earlierRewinds": "Poprzednie lata",
+    "streams": "{count, plural, one {# strumień} few {# strumienie} many {# strumieni} other {# strumienia}}",
+    "mostWatched": "Najczęściej oglądane",
+    "mostListened": "Najczęściej słuchane",
+    "emptyTitle": "Na razie tu pusto",
+    "emptyDescription": "Zajrzyj później, aby zobaczyć swoją aktywność.",
+    "emptyAdminDescription": "W ustawieniach włącz Rewind, aktywność lub panel i wybierz co najmniej jedną bibliotekę.",
+    "openSettings": "Otwórz ustawienia"
+  },
+  "Activity": {
+    "title": "Aktywność",
+    "anonymousAvatar": "Awatar anonimowego użytkownika",
+    "anonymous": "Anonimowy użytkownik #{number}",
+    "container": "Kontener",
+    "quality": "Jakość",
+    "video": "Wideo",
+    "audio": "Dźwięk",
+    "subtitles": "Napisy",
+    "location": "Lokalizacja",
+    "bandwidth": "Przepustowość",
+    "streamDetails": "Szczegóły strumienia",
+    "noActivity": "Nic nie jest odtwarzane",
+    "loadError": "Nie można wczytać aktywności",
+    "paused": "Wstrzymano",
+    "buffering": "Buforowanie",
+    "endsAt": "Koniec o {time}",
+    "convertedTo": "przekonwertowano na",
+    "decision": {
+      "directPlay": "Odtwarzanie bezpośrednie",
+      "directStream": "Strumieniowanie bezpośrednie",
+      "transcode": "Transkodowanie",
+      "burnedIn": "Wtopione w obraz"
+    }
+  },
+  "Dashboard": {
+    "sizePartial": "{size} (niepełne dane)",
+    "noActivity": "Brak aktywności w tym okresie",
+    "showMore": "Pokaż więcej",
+    "title": "Panel",
+    "usersTitle": "Użytkownicy",
+    "users": "{count, plural, one {# użytkownik} few {# użytkowników} many {# użytkowników} other {# użytkownika}}"
+  },
+  "DashboardFilters": {
+    "type": "Czyje statystyki pokazać?",
+    "general": "Wszystkich",
+    "personal": "Tylko moje",
+    "sortByLabel": "Sortuj według",
+    "sort": "Sortuj",
+    "playThreshold": "Jeśli odtworzono mniej niż {percent, number, percent} materiału, do statystyk wlicza się tylko czas odtwarzania."
+  },
+  "DashboardNavContent": {
+    "label": "Nawigacja po panelu",
+    "users": "Użytkownicy"
+  },
+  "Error": {
+    "title": "Coś poszło nie tak!",
+    "cta": "Spróbuj ponownie",
+    "sourceUnreachable": "Brak połączenia z usługą {source}",
+    "sourceUnreachableDescription": "Sprawdź, czy usługa {source} działa i czy Rewindarr może się z nią połączyć. Następnie spróbuj ponownie.",
+    "connectionSettings": "Sprawdź ustawienia połączenia",
+    "sourceOutage": "Brak połączenia z usługą {source}. Ostatnia aktualizacja statystyk: {time}. Dane mogą być nieaktualne.",
+    "sourceOutageNoTime": "Brak połączenia z usługą {source}. Statystyki mogą być nieaktualne."
+  },
+  "History": {
+    "syncingTitle": "Synchronizacja historii odtwarzania",
+    "syncingDescription": "Jednorazowa synchronizacja historii odtwarzania z {source} może potrwać kilka minut. {count, plural, =0 {Synchronizacja właśnie się rozpoczęła.} one {Wczytano # odtworzenie (najstarsze: {date}).} few {Wczytano # odtworzenia (najstarsze: {date}).} many {Wczytano # odtworzeń (najstarsze: {date}).} other {Wczytano # odtworzenia (najstarsze: {date}).}} Strona odświeża się automatycznie.",
+    "syncingShort": "Synchronizacja historii odtwarzania…",
+    "title": "Historia",
+    "libraryLabel": "Biblioteka",
+    "noPlays": "Brak odtworzeń",
+    "poster": "Plakat: {title}",
+    "anonymous": "Anonimowy użytkownik",
+    "unknownUser": "Nieznany użytkownik",
+    "onlyMine": "Tylko moje",
+    "search": "Szukaj tytułów",
+    "clearSearch": "Wyczyść wyszukiwanie",
+    "noMatches": "Brak odtworzeń pasujących do wyszukiwania lub filtrów",
+    "pagination": "Strony",
+    "page": "Strona {page}",
+    "pageOf": "{page} z {pageCount}",
+    "previousPage": "Poprzednia strona",
+    "nextPage": "Następna strona",
+    "episodeNumber": "Sez. {season} · odc. {episode}",
+    "episodeOnly": "Odc. {episode}",
+    "episodeRange": "Sez. {season} · odc. {first}–{last}",
+    "range": "{from} – {to}",
+    "episodeCount": "{count, plural, one {# odcinek} few {# odcinki} many {# odcinków} other {# odcinka}}",
+    "trackCount": "{count, plural, one {# utwór} few {# utwory} many {# utworów} other {# utworu}}",
+    "rowsLabel": "Liczba wierszy na stronę",
+    "rowsOption": "{count} na stronę",
+    "kindLabel": "Typ",
+    "plays": "Odtworzenia",
+    "requests": "Prośby",
+    "requested": "Wysłano prośbę",
+    "unknownTitle": "Nieznany tytuł",
+    "season": "Sezon {season}",
+    "seasonCount": "{count, plural, one {# sezon} few {# sezony} many {# sezonów} other {# sezonu}}",
+    "requestsFailed": "Nie udało się wczytać próśb z Seerr",
+    "requestStatus": {
+      "pending": "Oczekuje",
+      "approved": "Zaakceptowano",
+      "declined": "Odrzucono",
+      "failed": "Błąd realizacji",
+      "partiallyAvailable": "Częściowo dostępne",
+      "available": "Dostępne"
+    },
+    "requestStatusLabel": "{status}: otwórz „{title}” w Seerr"
+  },
+  "MediaServerDeeplink": {
+    "openLabel": "Otwórz „{title}” w aplikacji {server}"
+  },
+  "PeriodSelectContent": {
+    "7days": "7 dni",
+    "pastYear": "Ostatni rok",
+    "allTime": "Cały okres",
+    "days": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}"
+  },
+  "NotFound": {
+    "title": "Nie znaleziono strony",
+    "cta": "Wróć na stronę główną"
+  },
+  "AppProvider": {
+    "updateAvailable": "Dostępna jest aktualizacja",
+    "closeSettings": "Zamknij ustawienia",
+    "openSettings": "Otwórz ustawienia"
+  },
+  "Sidebar": {
+    "label": "Nawigacja główna"
+  },
+  "Settings": {
+    "title": "Ustawienia",
+    "getStarted": "Zaczynamy",
+    "saved": "Zapisano ustawienia!",
+    "savedChooseLibraries": "Zapisano ustawienia! Wybierz biblioteki w zakładce „Ogólne”.",
+    "savedLibrariesActive": "Zapisano ustawienia! Wszystkie biblioteki są aktywne. Możesz to zmienić w zakładce „Ogólne”.",
+    "genericError": "Coś poszło nie tak. Spróbuj ponownie.",
+    "save": "Zapisz",
+    "continue": "Dalej",
+    "unsavedChanges": "Niezapisane zmiany",
+    "discardChanges": "Odrzuć",
+    "leaveTitle": "Opuścić stronę bez zapisywania?",
+    "leaveDescription": "Na tej stronie są niezapisane zmiany.",
+    "leave": "Opuść stronę",
+    "stay": "Zostań",
+    "setupFinished": "Wszystko gotowe!",
+    "reenterApiKey": "Po zmianie adresu URL wpisz ponownie klucz API.",
+    "reenterToken": "Po zmianie adresu URL wpisz ponownie token.",
+    "apiKey": "Klucz API",
+    "invalidApiKey": "Nieprawidłowy klucz API.",
+    "invalidToken": "Nieprawidłowy token.",
+    "tokenNeedsUrl": "Aby użyć tokenu, podaj adres URL.",
+    "enterUrl": "Podaj adres URL.",
+    "enterApiKey": "Podaj klucz API.",
+    "unableToConnect": "Nie udało się nawiązać połączenia. Sprawdź adres URL i upewnij się, że serwer działa.",
+    "noMediaServer": "Nie znaleziono serwera Plex ani Jellyfin.",
+    "chooseMediaServer": "Wybierz serwer, którego chcesz używać.",
+    "mediaServerUrlRequired": "Podaj adres URL serwera Jellyfin. Użytkownicy logują się za jego pośrednictwem.",
+    "notMediaServer": "Serwer {server} nie odpowiedział pod tym adresem URL.",
+    "urlNotFound": "Nic nie znaleziono pod tym adresem. Sprawdź adres URL, w tym ścieżkę bazową.",
+    "redirected": "Ten adres URL przekierowuje pod inny adres. Wpisz adres docelowy.",
+    "unexpectedResponse": "Nieoczekiwana odpowiedź (HTTP {status}).",
+    "certificateError": "Błąd certyfikatu HTTPS. Sprawdź, czy certyfikat jest ważny i zgodny z podanym adresem URL.",
+    "invalidField": "Sprawdź {field, select, tautulliUrl {adres URL Tautulli} tautulliApiKey {klucz API Tautulli} tracearrUrl {adres URL Tracearr} tracearrApiKey {klucz API Tracearr} plexUrl {adres URL Plex} jellyfinUrl {adres URL Jellyfin} plexToken {token Plex} seerrUrl {adres URL Seerr} seerrApiKey {klucz API Seerr} googleAnalyticsId {identyfikator Google Analytics} other {ustawienia}}.",
+    "becomeASponsor": "Zostań sponsorem",
+    "buyMeABeer": "Postaw mi piwo",
+    "reportAnIssue": "Zgłoś problem",
+    "Nav": {
+      "label": "Nawigacja",
+      "connection": "Połączenie",
+      "general": "Ogólne",
+      "rewind": "Rewind",
+      "dashboard": "Panel",
+      "activity": "Aktywność",
+      "history": "Historia",
+      "email": "E-mail",
+      "complete": "Skonfigurowano",
+      "incomplete": "Do skonfigurowania",
+      "connectionRequired": "Najpierw skonfiguruj połączenie"
+    },
+    "Connection": {
+      "title": "Ustawienia połączenia",
+      "statistics": "Statystyki",
+      "source": "Źródło",
+      "server": "Serwer",
+      "chooseServer": "Wybierz serwer",
+      "otherServers": "Uwzględnij też odtworzenia z serwerów",
+      "otherServersHelp": "Logowanie, użytkownicy, biblioteki i odnośniki nadal pochodzą z wybranego serwera. Aby zsumować odtworzenia danej osoby, połącz jej konta w Tracearr.",
+      "token": "Token (opcjonalny)",
+      "tokenDescription": "Umożliwia odtwarzanie muzyki z biblioteki w Rewind. <link>Jak znaleźć token?</link>",
+      "optionalService": "{service} (opcjonalnie)",
+      "plexUrlHelp": "Dodaje odnośniki do tytułów w Plex",
+      "jellyfinUrlHelp": "Umożliwia logowanie i otwieranie tytułów w Jellyfin",
+      "test": "Sprawdź połączenie",
+      "testService": "Sprawdź połączenie z {service}",
+      "testing": "Sprawdzanie połączenia…",
+      "connected": "Połączono",
+      "connectedWithoutToken": "Połączono. Nie podano tokenu do sprawdzenia.",
+      "connectedWithToken": "Połączono. Token działa.",
+      "history": "Historia odtwarzania",
+      "historyDescription": "Nowe odtworzenia są dodawane automatycznie",
+      "historySyncing": "Synchronizowanie historii…",
+      "historyComplete": "Historia jest aktualna",
+      "historyResyncing": "Trwa ponowna synchronizacja całej historii w tle",
+      "historySaveFailed": "Nie udało się zapisać historii w folderze config. Po ponownym uruchomieniu historia zostanie zsynchronizowana od nowa.",
+      "sync": "Synchronizuj historię",
+      "resync": "Synchronizuj ponownie",
+      "continueSync": "Wznów synchronizację",
+      "historyFailed": "Brak odpowiedzi z {source}. Ponowna próba za minutę.",
+      "historyPaused": "Wstrzymano",
+      "historyNotSynced": "Jeszcze nie zsynchronizowano",
+      "historyPlaysSoFar": "{count, plural, =0 {Brak odtworzeń} one {Pobrano # odtworzenie (najstarsze: {date})} few {Pobrano # odtworzenia (najstarsze: {date})} many {Pobrano # odtworzeń (najstarsze: {date})} other {Pobrano # odtworzenia (najstarsze: {date})}}",
+      "historyPlaysSince": "{count, plural, =0 {Brak odtworzeń} one {# odtworzenie (początek historii: {date})} few {# odtworzenia (początek historii: {date})} many {# odtworzeń (początek historii: {date})} other {# odtworzenia (początek historii: {date})}}",
+      "historyRereadPlays": "{count, plural, one {Dotąd pobrano # odtworzenie} few {Dotąd pobrano # odtworzenia} many {Dotąd pobrano # odtworzeń} other {Dotąd pobrano # odtworzenia}}",
+      "retry": "Spróbuj ponownie"
+    },
+    "Dashboard": {
+      "title": "Ustawienia panelu",
+      "customPeriodError": "Długość okresu musi być liczbą całkowitą od 1 do 3000 dni.",
+      "customPeriodBuiltInError": "Filtr okresu zawiera już opcje „7 dni” i „Ostatni rok” (365 dni). Wybierz inną liczbę dni.",
+      "startDateError": "Sprawdź datę początkową.",
+      "usersPage": "Strona użytkowników",
+      "statistics": "Statystyki",
+      "totals": "Łączne wyniki",
+      "customPeriod": "Własny okres",
+      "inDays": "Zastępuje okres 30 dni",
+      "startDateHelperText": "Data początkowa dla opcji „Cały okres”"
+    },
+    "Activity": {
+      "title": "Ustawienia aktywności"
+    },
+    "History": {
+      "title": "Ustawienia historii"
+    },
+    "General": {
+      "title": "Ustawienia ogólne",
+      "config": "Konfiguracja",
+      "serverName": "Nazwa serwera",
+      "libraries": "Biblioteki",
+      "activeLibraries": "Aktywne biblioteki",
+      "moveUp": "Przesuń bibliotekę „{name}” w górę",
+      "moveDown": "Przesuń bibliotekę „{name}” w dół",
+      "movedTo": "Przeniesiono bibliotekę „{name}” na pozycję {position} z {total}",
+      "noLibrariesMessage1": "Aby kontynuować, utwórz bibliotekę na serwerze multimediów",
+      "noLibrariesMessage2": "Rewindarr wymaga co najmniej jednej biblioteki",
+      "media": "Multimedia",
+      "tmdbOnlyPosters": "Plakaty tylko z TMDB",
+      "links": "Odnośniki",
+      "linksDescription": "Plakaty prowadzą do tytułów na serwerze {server}",
+      "linksDescriptionSeerr": "Plakaty prowadzą do tytułów na serwerze {server}, a po ich usunięciu – do Seerr",
+      "seerrStatus": "Status w Seerr",
+      "itemStatistics": "Statystyki tytułów",
+      "itemStatisticsDescription": "Kliknięcie oceny otwiera stronę serwisu, z którego pochodzi",
+      "minPlayPercent": "Minimalny procent odtworzenia",
+      "minPlayPercentDescription": "Krótsze odtworzenia zwiększają tylko łączny czas oglądania",
+      "minPlayPercentError": "Próg odtworzenia musi być liczbą całkowitą od 0 do 100.",
+      "privacy": "Prywatność",
+      "excludedUsers": "Wykluczeni użytkownicy",
+      "outsideAccess": "Zezwalaj na dostęp z zewnątrz",
+      "outsideAccessDescription": "Zezwala na dostęp bez logowania",
+      "anonymizeUsers": "Anonimizuj użytkowników",
+      "analytics": "Analityka"
+    },
+    "Rewind": {
+      "title": "Ustawienia Rewind",
+      "startsOnRewind": "Użytkownicy trafiają od razu do Rewind, bo to jedyna dostępna dla nich strona.",
+      "startsOnHome": "Użytkownicy zaczynają od strony głównej. Aby od razu trafiali do Rewind, wyłącz następujące strony lub udostępnij je tylko administratorom: <pages></pages>.",
+      "cards": "Relacje",
+      "hiddenStories": "Ukryte relacje",
+      "stories": {
+        "total": "Łączny czas",
+        "months": "Najaktywniejszy miesiąc",
+        "year_over_year": "Porównanie z poprzednim rokiem",
+        "shows": "Seriale",
+        "shows_top": "Najczęściej oglądane seriale",
+        "shows_actors": "Aktorzy serialowi",
+        "shows_genres": "Gatunki seriali",
+        "movies": "Filmy",
+        "movies_top": "Najczęściej oglądane filmy",
+        "movies_directors": "Reżyserzy",
+        "movies_actors": "Aktorzy filmowi",
+        "movies_genres": "Gatunki filmów",
+        "audio": "Muzyka",
+        "audio_top": "Najczęściej słuchani wykonawcy",
+        "comfort_watch": "Tytuły, do których wracasz",
+        "time_travel": "Podróż w czasie",
+        "discoveries": "Odkrycia",
+        "binge": "Najdłuższy maraton serialowy",
+        "biggest_day": "Najaktywniejszy dzień",
+        "habits_day": "Ulubiony dzień tygodnia",
+        "habits_hour": "Ulubiona pora dnia",
+        "taste_match": "Podobne gusta",
+        "only_you": "Tylko u Ciebie",
+        "users_top": "Najaktywniejsi użytkownicy",
+        "requests": "Prośby",
+        "requests_reach": "Kto skorzystał z Twoich próśb",
+        "server_year": "Rok na serwerze",
+        "libraries": "Rozmiar i zawartość bibliotek",
+        "first_play": "Pierwsze odtworzenie",
+        "personality": "Twój typ widza",
+        "summary": "Podsumowanie"
+      },
+      "themeMusic": "Motywy muzyczne",
+      "themeMusicDescription": "Odtwarza muzykę z ulubionych tytułów widza",
+      "musicTrack": "Muzyka w tle",
+      "musicTrackDescription": "Do {size}",
+      "musicFileDetails": "{format} · {size}",
+      "musicUpload": "Prześlij",
+      "musicReplace": "Zastąp",
+      "musicPlay": "Odtwórz utwór",
+      "musicStop": "Zatrzymaj odtwarzanie",
+      "musicDownload": "Pobierz",
+      "musicRemove": "Usuń",
+      "musicSaving": "Zapisywanie…",
+      "musicTypeError": "Wybierz plik MP3, M4A, AAC, OGG, Opus, WAV lub FLAC.",
+      "musicSizeError": "Rozmiar pliku przekracza {size}.",
+      "musicError": "Nie udało się zaktualizować utworu. Spróbuj ponownie.",
+      "snow": "Padający śnieg",
+      "autoplay": "Automatyczne odtwarzanie",
+      "autoplayDefault": "Domyślnie włączone",
+      "autoplaySpeed": "Tempo",
+      "autoplaySpeeds": {
+        "slow": "Wolne",
+        "normal": "Normalne",
+        "fast": "Szybkie"
+      },
+      "period": "Okres",
+      "covers": "Zakres podsumowania",
+      "periods": {
+        "calendarYear": "Lata kalendarzowe",
+        "pastYear": "Ostatni rok",
+        "specificYear": "Wybrany rok",
+        "custom": "Od wybranej daty"
+      },
+      "periodDescriptions": {
+        "calendarYear": "Od 1 stycznia do 31 grudnia. Co roku pojawia się nowa edycja, a widzowie mogą wracać do poprzednich lat.",
+        "pastYear": "Ostatnie 365 dni, łącznie z dzisiejszym dniem",
+        "specificYear": "Od 1 stycznia do 31 grudnia wybranego roku",
+        "custom": "Od daty początkowej do dziś"
+      },
+      "releaseDate": "Data premiery",
+      "releaseDateDescription": "Termin udostępnienia edycji za rok {year}",
+      "releaseDateError": "Sprawdź datę premiery.",
+      "yearError": "Sprawdź rok.",
+      "startDateError": "Sprawdź datę początkową.",
+      "shareLinks": "Linki do udostępniania",
+      "shareLinksDescription": "Każdy użytkownik ma własny link do swojego podsumowania Rewind",
+      "shareLogin": "Wymagaj logowania przy otwieraniu linków",
+      "shareLoginDescription": "Gdy ta opcja jest włączona, linki do Rewind można otworzyć dopiero po zalogowaniu. Gdy jest wyłączona, każdy, kto ma link, może go otworzyć, nawet przy wyłączonej opcji „Zezwalaj na dostęp z zewnątrz”.",
+      "shareLinksSearch": "Szukaj użytkowników",
+      "shareLinksNoUsers": "Nie znaleziono użytkowników",
+      "shareLinksError": "Nie udało się wczytać listy użytkowników",
+      "copyLink": "Kopiuj link",
+      "copyLinkLabel": "Skopiuj link do podsumowania Rewind użytkownika {name}",
+      "share": "Udostępnij",
+      "shareLabel": "Udostępnij podsumowanie Rewind użytkownika {name}",
+      "copied": "Skopiowano",
+      "copyError": "Nie udało się skopiować linku: {url}",
+      "shareLinksReset": "Zresetuj linki",
+      "shareLinksResetDescription": "Wszystkie udostępnione dotąd linki przestaną działać",
+      "shareLinksResetDone": "Wcześniej udostępnione linki już nie działają",
+      "shareLinksResetError": "Nie udało się zresetować linków",
+      "shareLinksUsers": "Użytkownicy"
+    },
+    "Email": {
+      "title": "Ustawienia poczty",
+      "mailServer": "Serwer poczty",
+      "host": "Adres serwera",
+      "port": "Port",
+      "security": "Szyfrowanie połączenia",
+      "securities": {
+        "none": "Brak",
+        "starttls": "STARTTLS",
+        "tls": "TLS/SSL"
+      },
+      "user": "Nazwa użytkownika",
+      "password": "Hasło",
+      "fromAddress": "Adres nadawcy",
+      "fromName": "Nazwa nadawcy",
+      "testEmail": "Wiadomość testowa",
+      "testAddress": "Adres odbiorcy wiadomości testowej",
+      "sendTest": "Wyślij wiadomość testową",
+      "sending": "Wysyłanie…",
+      "testSent": "Wysłano na adres {address}. Jeśli wiadomości nie ma w skrzynce odbiorczej, sprawdź folder ze spamem.",
+      "emails": "Wiadomości e-mail",
+      "appUrl": "Adres aplikacji",
+      "appUrlDescription": "Do tego adresu prowadzą linki w wiadomościach. Musi być dostępny dla użytkowników.",
+      "language": "Język",
+      "users": "Użytkownicy",
+      "recipients": "Odbiorcy",
+      "recipientsDescription": "Użytkownicy mogą w każdej chwili zrezygnować z subskrypcji",
+      "recipientsSearch": "Szukaj użytkowników",
+      "recipientsNone": "Nie znaleziono użytkowników",
+      "recipientsError": "Nie udało się wczytać listy użytkowników. Sprawdź ustawienia połączenia.",
+      "loading": "Wczytywanie użytkowników…",
+      "noAddress": "Brak adresu",
+      "addressLabel": "Adres e-mail użytkownika {name}",
+      "subscribedLabel": "Newsletter dla użytkownika {name}",
+      "invite": "Zaproszenie do Rewind",
+      "invitedLabel": "Zaproszenie do Rewind dla użytkownika {name}",
+      "invites": "Zaproszenia do Rewind",
+      "invitesDescription": "W dniu premiery użytkownicy otrzymają e-mailem zaproszenie do swojego podsumowania Rewind",
+      "invitesNext": "Następna wysyłka zaproszeń: {date}.",
+      "invitesNeedMailServer": "Najpierw skonfiguruj serwer poczty",
+      "invitesNeedRewind": "Zaproszenia są wysyłane w dniu premiery Rewind. W <link>ustawieniach Rewind</link> włącz dostęp dla użytkowników i wybierz okres „Lata kalendarzowe”.",
+      "newsletter": "Newsletter",
+      "frequency": "Częstotliwość",
+      "frequencies": {
+        "weekly": "Co tydzień",
+        "monthly": "Co miesiąc",
+        "quarterly": "Co kwartał"
+      },
+      "frequencyDescriptions": {
+        "weekly": "Obejmuje 7 dni poprzedzających dzień wysyłki",
+        "monthly": "Obejmuje poprzedni miesiąc",
+        "quarterly": "Wysyłka w styczniu, kwietniu, lipcu i październiku. Każde wydanie obejmuje 3 poprzednie miesiące"
+      },
+      "weekday": "Dzień tygodnia",
+      "monthDay": "Dzień miesiąca",
+      "hour": "Godzina",
+      "sectionsLabel": "Treść",
+      "sectionsOwnOnly": "Użytkownicy widzą w panelu tylko własne statystyki, więc newsletter pomija statystyki serwera i ranking użytkowników",
+      "sections": {
+        "personal": "Własne statystyki odbiorcy",
+        "server": "Statystyki serwera",
+        "topUsers": "Najaktywniejsi użytkownicy"
+      },
+      "nextSend": "Następna wysyłka: {date}.",
+      "lastRun": "Ostatnia wysyłka ({date}): wysłano {sent}, błędy: {failed}, pominięto {skipped}.",
+      "lastRunError": "Ostatnia próba ({date}): {error}",
+      "preview": "Podgląd",
+      "sendToMe": "Wyślij do mnie",
+      "rewindNotShared": "Aby wysyłać podsumowania e-mailem, włącz Rewind i udostępnij tę funkcję użytkownikom.",
+      "sendSummary": "{sent, plural, one {Wysłano # wiadomość} few {Wysłano # wiadomości} many {Wysłano # wiadomości} other {Wysłano # wiadomości}}{failed, plural, =0 {} other {, błędy: #}}{skipped, plural, =0 {} other {, pominięto: #}}.",
+      "skipReasons": {
+        "noAddress": "Brak adresu e-mail",
+        "noPlays": "Brak odtworzeń w tym okresie",
+        "nothingToShow": "Brak odtworzeń na serwerze w tym okresie"
+      },
+      "mailAuthRequired": "Serwer poczty wymaga nazwy użytkownika i hasła",
+      "mailAuthFailed": "Serwer poczty odrzucił nazwę użytkownika lub hasło",
+      "mailUnableToConnect": "Nie udało się połączyć z serwerem poczty. Sprawdź adres serwera, port i ustawienia szyfrowania.",
+      "mailCertificateError": "Nie udało się nawiązać połączenia TLS z serwerem poczty. Sprawdź port i ustawienia szyfrowania.",
+      "mailRejected": "Serwer poczty odrzucił adres",
+      "mailFailed": "Serwer poczty nie mógł wysłać wiadomości",
+      "mailServerMissing": "Najpierw podaj adres serwera poczty, port i adres nadawcy",
+      "appUrlMissing": "Najpierw podaj adres aplikacji, aby mogły do niego prowadzić linki w wiadomościach",
+      "historyReading": "Trwa wczytywanie historii odtwarzania. Spróbuj ponownie za kilka minut.",
+      "sendFailed": "Nie udało się przygotować wiadomości. Sprawdź, czy źródło statystyk jest dostępne.",
+      "reenterPassword": "Po zmianie adresu serwera lub nazwy użytkownika wpisz ponownie hasło",
+      "newsletterNeedsMailServer": "Przed włączeniem newslettera skonfiguruj serwer poczty",
+      "portError": "Numer portu musi mieścić się w zakresie od 1 do 65535",
+      "fromAddressError": "Podaj prawidłowy adres e-mail nadawcy",
+      "appUrlError": "Podaj prawidłowy adres URL aplikacji",
+      "addressError": "Jeden z adresów e-mail jest nieprawidłowy",
+      "sectionsError": "Wybierz co najmniej jedną sekcję newslettera",
+      "previewNoUser": "Tego użytkownika nie ma na serwerze lub jest na liście wykluczonych."
+    }
+  },
+  "LocaleSelect": {
+    "label": "Wybierz język"
+  },
+  "UserSelect": {
+    "label": "Wybierz użytkownika"
+  },
+  "YearSelect": {
+    "label": "Wybierz rok"
+  },
+  "Common": {
+    "dismiss": "Zamknij",
+    "none": "Brak",
+    "selectAll": "Zaznacz wszystko",
+    "clear": "Wyczyść",
+    "showMoreCount": "Pokaż więcej ({count})",
+    "showLess": "Pokaż mniej",
+    "enabled": "Włączone",
+    "adminOnly": "Tylko administratorzy",
+    "ownOnly": "Użytkownicy widzą tylko własne dane",
+    "ownOnlyForAdmin": "Dotyczy także administratorów",
+    "ownOnlyForAdminDescription": "Przy wyłączonej opcji administratorzy widzą dane wszystkich użytkowników",
+    "status": "Status",
+    "year": "Rok",
+    "ratingBy": "Ocena w serwisie {provider}",
+    "rottenTomatoesCritics": "Ocena krytyków w Rotten Tomatoes",
+    "rottenTomatoesAudience": "Ocena widzów w Rotten Tomatoes",
+    "duration": "Czas oglądania",
+    "plays": "Odtworzenia",
+    "users": "Użytkownicy",
+    "requests": "Prośby",
+    "requestsWatched": "Obejrzane tytuły z próśb",
+    "count": "Liczba",
+    "size": "Rozmiar",
+    "defaults": "Ustawienia domyślne",
+    "startDate": "Data początkowa",
+    "profilePictureAlt": "Zdjęcie profilowe: {name}",
+    "time": {
+      "zero": "0 min",
+      "day": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+      "hr": "{count, number} godz.",
+      "min": "{count, number} min",
+      "sec": "{count, number} s"
+    },
+    "timeShort": {
+      "zero": "0 min",
+      "day": "{count} d",
+      "hr": "{count} h",
+      "min": "{count} min",
+      "sec": "{count} s"
+    },
+    "fileSize": "{value, number} {unit, select, Bytes {B} other {{unit}}}"
+  },
+  "DatePicker": {
+    "clear": "Wyczyść datę",
+    "open": "Otwórz kalendarz"
+  },
+  "Loader": {
+    "loading": "Wczytywanie…"
+  },
+  "Rewind": {
+    "title": "Rewind",
+    "close": "Zamknij Rewind",
+    "Stories": {
+      "goToStory": "Przejdź do relacji nr {index}",
+      "previous": "Poprzednia",
+      "next": "Następna",
+      "autoplay": "Odtwarzanie automatyczne",
+      "sound": "Dźwięk",
+      "fullscreen": "Pełny ekran",
+      "label": "Relacje Rewind",
+      "storyPosition": "Relacja {current} z {total}",
+      "storyNumber": "Relacja {current}",
+      "introTitle": "Dotykaj ekranu, aby przechodzić między relacjami",
+      "introBack": "Wstecz",
+      "introForward": "Dalej",
+      "introDismiss": "Rozumiem"
+    },
+    "Common": {
+      "topShows": "Oto <top>{count, plural, one {twój najchętniej oglądany serial} few {# najchętniej oglądane przez ciebie seriale} many {# najchętniej oglądanych przez ciebie seriali} other {# serialu}}</top>",
+      "topShowActors": "W twoich serialach najczęściej {count, plural, one {pojawiała się <top>ta gwiazda</top>} few {pojawiały się <top>te # gwiazdy</top>} many {pojawiało się <top>tych # gwiazd</top>} other {pojawiały się <top>te gwiazdy</top>}}",
+      "topShowGenres": "<top>{count, plural, one {Twój ulubiony gatunek seriali} other {Twoje ulubione gatunki seriali}}</top>",
+      "topMovies": "Oto <top>{count, plural, one {twój ulubiony film} few {twoje # ulubione filmy} many {# twoich ulubionych filmów} other {twoje ulubione filmy}}</top>!",
+      "topDirectors": "Za kamerą: <top>{count, plural, one {twój ulubiony reżyser} other {twoi ulubieni reżyserzy}}</top>",
+      "topMovieActors": "W twoich filmach najczęściej {count, plural, one {pojawiała się <top>ta gwiazda</top>} few {pojawiały się <top>te # gwiazdy</top>} many {pojawiało się <top>tych # gwiazd</top>} other {pojawiały się <top>te gwiazdy</top>}}",
+      "topMovieGenres": "Twoje wieczory filmowe {count, plural, one {zdominował <top>jeden gatunek</top>} few {zdominowały <top># gatunki</top>} many {zdominowało <top># gatunków</top>} other {zdominowały <top>te gatunki</top>}}",
+      "topArtists": "{count, plural, one {Twoja historia słuchania ma <top>tylko jednego wykonawcę</top>} other {Oto <top># wykonawców</top>, których muzyka najczęściej u ciebie grała}}",
+      "percentage": "To <percentage>{percentageValue}</percentage> twojego łącznego czasu odtwarzania",
+      "shows": "Seriale",
+      "movies": "Filmy",
+      "audio": "Muzyka",
+      "you": "Ty",
+      "allUsers": "Wszyscy użytkownicy",
+      "averageUser": "Przeciętny użytkownik"
+    },
+    "Welcome": {
+      "welcome": "Cześć, <user>{userValue}!</user> Oto twoje <rewind>{hasServerName, select, true {podsumowanie Rewind na serwerze {serverName}} other {podsumowanie Rewind}}</rewind>",
+      "welcomeEdition": "Cześć, <user>{userValue}!</user> Oto twoje <rewind>podsumowanie Rewind {year}{hasServerName, select, true { na serwerze {serverName}} other {}}</rewind>",
+      "takeYouThrough": "Przypomnijmy sobie najlepsze momenty",
+      "letsGetStarted": "Zaczynamy!",
+      "forPastYear": "z <pastYear>ostatnich dwunastu miesięcy</pastYear>.",
+      "forYear": "z <year>{yearValue} roku</year>.",
+      "singleDate": "z tego okresu: <singleDate>{singleDateValue}</singleDate>.",
+      "dateRange": "z okresu <startDate>{startDateValue}</startDate> – <endDate>{endDateValue}</endDate>."
+    },
+    "Total": {
+      "duration": "Twój <total>łączny</total> czas odtwarzania na serwerze {serverName} to <duration>{durationValue}</duration>!",
+      "averageMore": "To <difference>o {percent, number, percent} więcej</difference> niż średni czas na osobę, który wynosi <duration>{durationValue}</duration>",
+      "averageTimes": "To <difference>{times, number} razy tyle</difference> co średni czas na osobę, który wynosi <duration>{durationValue}</duration>",
+      "averageLess": "To <difference>o {percent, number, percent} mniej</difference> niż średni czas na osobę, który wynosi <duration>{durationValue}</duration>",
+      "averageSame": "To <difference>mniej więcej tyle samo</difference> co średni czas na osobę, który wynosi <duration>{durationValue}</duration>",
+      "topPercent": "Jesteś wśród <top>{percent, number, percent} najaktywniejszych</top> widzów na serwerze {serverName}!",
+      "noData": "Tym razem nic u ciebie nie grało na serwerze {serverName} <emoji>😫</emoji>",
+      "breakdown": "Tak rozkłada się ten czas:"
+    },
+    "Users": {
+      "top": "Tak wypadasz na tle innych <users>użytkowników</users>"
+    },
+    "Audio": {
+      "duration": "Twój czas słuchania <audio>muzyki</audio> to <duration>{durationValue}</duration>",
+      "count": "W sumie na twoim koncie: <count>{countValue, number}</count> <tracks>{countValue, plural, one {utwór} few {utwory} many {utworów} other {utworu}}</tracks>!",
+      "favorite": "Twój ulubiony wykonawca to",
+      "only": "Twój jedyny wykonawca w tym okresie to",
+      "mostTime": "Wykonawca z najdłuższym czasem słuchania to",
+      "topTrack": "Twój ulubiony utwór to <track>{title}</track> – <by>{artist}</by>",
+      "topTrackWithoutArtist": "Twój ulubiony utwór to <track>{title}</track>",
+      "onlyTrack": "Jedyny utwór w twojej historii to <track>{title}</track> – <by>{artist}</by>",
+      "onlyTrackWithoutArtist": "Jedyny utwór w twojej historii to <track>{title}</track>",
+      "mostTimeTrack": "Najdłużej grał u ciebie utwór <track>{title}</track> – <by>{artist}</by>",
+      "mostTimeTrackWithoutArtist": "Najdłużej grał u ciebie utwór <track>{title}</track>",
+      "topTrackPlays": "Ten utwór zabrzmiał u ciebie <count>{countValue, plural, one {raz} other {# razy}}</count>",
+      "noData": "Na serwerze <from>{serverName}</from> w twojej historii nie ma <audio>muzyki</audio>"
+    },
+    "ComfortWatch": {
+      "movie": "<comfort>Film, do którego wracasz</comfort>, gościł na twoim ekranie <count>{countValue, plural, one {raz} other {# razy}}</count>",
+      "episode": "<comfort>Odcinek, do którego wracasz</comfort>, gościł na twoim ekranie <count>{countValue, plural, one {raz} other {# razy}}</count>",
+      "episodeTitle": "To <title>{titleValue}</title> z serialu <show>{showValue}</show>"
+    },
+    "TimeTravel": {
+      "decade": "<share>{shareValue, number, percent}</share> twojego czasu oglądania przypada na <decade>dekadę od {decadeValue} roku</decade>",
+      "oldest": "Najdalej w przeszłość przenosi cię tytuł <title>{titleValue}</title> z <year>{yearValue} roku</year>"
+    },
+    "Discoveries": {
+      "shows": "Twoje serialowe odkrycia: <showsCount>{showsValue, number}</showsCount> <shows>{showsValue, plural, one {nowy serial} few {nowe seriale} many {nowych seriali} other {nowego serialu}}</shows>",
+      "artists": "Twoje muzyczne odkrycia: <artistsCount>{artistsValue, number}</artistsCount> <artists>{artistsValue, plural, one {nowy wykonawca} few {nowych wykonawców} many {nowych wykonawców} other {nowego wykonawcy}}</artists>",
+      "showsAndArtists": "Twoje odkrycia: <showsCount>{showsValue, number}</showsCount> <shows>{showsValue, plural, one {nowy serial} few {nowe seriale} many {nowych seriali} other {nowego serialu}}</shows> i <artistsCount>{artistsValue, number}</artistsCount> <artists>{artistsValue, plural, one {nowy wykonawca} few {nowych wykonawców} many {nowych wykonawców} other {nowego wykonawcy}}</artists>",
+      "top": "Twoje największe odkrycie to <title>{titleValue}</title> z czasem odtwarzania <duration>{durationValue}</duration>",
+      "only": "To <title>{titleValue}</title> z czasem odtwarzania <duration>{durationValue}</duration>",
+      "after": "Na czele twoich odkryć: <headline>{headlineValue}</headline>. Kolejne miejsce zajmuje <title>{titleValue}</title> z czasem odtwarzania <duration>{durationValue}</duration>",
+      "gaveUp": "Nie wszystko wciąga do końca. Przy tytule <title>{titleValue}</title> licznik zatrzymał się na <percent>{percentValue, number, percent}</percent>. Może następnym razem?"
+    },
+    "Libraries": {
+      "filesize": "Czy wiesz, że zawartość serwera {serverName} zajmuje <size>{sizeValue}</size> <filesize>miejsca na dysku</filesize>?",
+      "sizePartial": "Brakuje danych o rozmiarze niektórych bibliotek. Włącz opcję „Calculate Total File Sizes” w Tautulli.",
+      "sizePartialTracearr": "W Tracearr brakuje danych o rozmiarze niektórych bibliotek.",
+      "libraries": "Oto aktualna zawartość bibliotek:",
+      "movies": "{count, plural, one {film} few {filmy} many {filmów} other {filmu}}",
+      "episodes": "{count, plural, one {odcinek} few {odcinki} many {odcinków} other {odcinka}}",
+      "tracks": "{count, plural, one {utwór} few {utwory} many {utworów} other {utworu}}"
+    },
+    "Shows": {
+      "duration": "Na serwerze {serverName} czas spędzony na oglądaniu <library>seriali</library> to <duration>{durationValue}</duration>",
+      "count": "W sumie na twoim koncie: <count>{countValue, number}</count> <episodes>{countValue, plural, one {odcinek} few {odcinki} many {odcinków} other {odcinka}}</episodes>!",
+      "favorite": "Twój ulubiony serial to",
+      "only": "Jedyny serial w twojej historii to",
+      "mostTime": "Najdłużej na twoim ekranie gościł serial",
+      "previousFavorite": "{period, select, year {Rok wcześniej} other {Poprzednio}} na pierwszym miejscu był <title>{titleValue}</title>",
+      "sameFavorite": "<before>{period, select, year {Rok wcześniej} other {Ostatnim razem}}</before> też był twoim faworytem!",
+      "noData": "W twojej historii na serwerze {serverName} nie ma <shows>seriali</shows> <emoji>😥</emoji>"
+    },
+    "Requests": {
+      "noData": "Nie było żadnych <requests>próśb</requests> <emoji>😲</emoji>",
+      "noUserData": "W tym okresie nie ma od ciebie żadnych <requests>próśb</requests>. Możesz je wysyłać przez <requestLink>{requestLinkValue}</requestLink>.",
+      "count": "Masz na koncie <count>{countValue, number}</count> <requests>{countValue, plural, one {prośbę} few {prośby} many {próśb} other {prośby}}</requests>",
+      "averageMore": "To <difference>o {percent, number, percent} więcej</difference> niż wynosi średnia na osobę (<count>{countValue, plural, one {# prośba} few {# prośby} many {# próśb} other {# prośby}}</count>)",
+      "averageTimes": "To <difference>{times, number} razy tyle</difference> co średnia na osobę (<count>{countValue, plural, one {# prośba} few {# prośby} many {# próśb} other {# prośby}}</count>)",
+      "averageLess": "To <difference>o {percent, number, percent} mniej</difference> niż wynosi średnia na osobę (<count>{countValue, plural, one {# prośba} few {# prośby} many {# próśb} other {# prośby}}</count>)",
+      "averageSame": "To <difference>mniej więcej tyle samo</difference> co średnia na osobę (<count>{countValue, plural, one {# prośba} few {# prośby} many {# próśb} other {# prośby}}</count>)",
+      "countTotal": "W tym samym okresie na całym serwerze {countValue, plural, one {wpłynęła <count># prośba</count>} few {wpłynęły <count># prośby</count>} many {wpłynęło <count># próśb</count>} other {wpłynęło <count># prośby</count>}}",
+      "watchedSome": "W twojej historii oglądania jest <count>{watchedValue, number}</count> z <count>{addedValue, number}</count> dodanych tytułów",
+      "watchedAll": "{addedValue, plural, one {Ten <count>jeden</count> dodany tytuł jest już w twojej historii oglądania} other {W twojej historii oglądania są już <count>wszystkie</count> dodane tytuły (#)}} <emoji>🍿</emoji>",
+      "watchedNone": "{addedValue, plural, one {Ten <count>jeden dodany tytuł</count> wciąż czeka na twój seans} other {Liczba dodanych tytułów: <count>#</count>. Każdy z nich wciąż czeka na twój seans}} <emoji>👀</emoji>",
+      "userBreakdown": "Czego dotyczyły twoje prośby?",
+      "breakdown": "Czego dotyczyły te prośby?"
+    },
+    "Movies": {
+      "duration": "Twój czas oglądania <movies>filmów</movies> to <duration>{durationValue}</duration>",
+      "count": "W sumie na twoim koncie: <count>{countValue, number}</count> <movies>{countValue, plural, one {film} few {filmy} many {filmów} other {filmu}}</movies>!",
+      "favorite": "Twój ulubiony film to",
+      "only": "Jedyny film w twojej historii to",
+      "mostTime": "Najdłużej na twoim ekranie gościł film",
+      "previousFavorite": "{period, select, year {Rok wcześniej} other {Poprzednio}} na pierwszym miejscu był <title>{titleValue}</title>",
+      "sameFavorite": "<before>{period, select, year {Rok wcześniej} other {Ostatnim razem}}</before> też był twoim faworytem!",
+      "noData": "W twojej historii na serwerze {serverName} nie ma <movies>filmów</movies> <emoji>😵‍💫</emoji>"
+    },
+    "People": {
+      "movies": "{count, plural, one {# film} few {# filmy} many {# filmów} other {# filmu}}",
+      "shows": "{count, plural, one {# serial} few {# seriale} many {# seriali} other {# serialu}}",
+      "together": "Razem na ekranie: {names}",
+      "more": "więcej",
+      "seeMore": "Pokaż więcej",
+      "seeLess": "Pokaż mniej"
+    },
+    "TasteMatch": {
+      "closest": "Na serwerze {serverName} najbardziej podobny gust macie ty i <user>{userValue}</user>",
+      "score": "Wasze gusta pokrywają się w <score>{scoreValue}</score>",
+      "genres": "Wasze wspólne ulubione gatunki to <genres>{genresValue}</genres>"
+    },
+    "OnlyYou": {
+      "count": "{countValue, plural, one {<count># tytuł</count> z twojej historii ma <only>tylko jednego widza</only>} few {<count># tytuły</count> z twojej historii mają <only>tylko jednego widza</only>} many {<count># tytułów</count> z twojej historii ma <only>tylko jednego widza</only>} other {<count># tytułu</count> z twojej historii ma <only>tylko jednego widza</only>}}",
+      "nobodyElse": "Nikt poza tobą na serwerze {serverName} {countValue, plural, one {go} other {ich}} nie oglądał",
+      "nobodyElseShare": "Nikt poza tobą na serwerze {serverName} {countValue, plural, one {go} other {ich}} nie oglądał. To <share>{shareValue}</share> wszystkich obejrzanych przez ciebie tytułów.",
+      "top": "{countValue, plural, one {To <title>{titleValue}</title>} other {Twój faworyt wśród nich to <title>{titleValue}</title>}}",
+      "topMostTime": "Najwięcej czasu na twoim ekranie zajął tytuł <title>{titleValue}</title>"
+    },
+    "RequestsReach": {
+      "users": "To, co dodano na twoją <requests>prośbę</requests>, {usersValue, plural, one {obejrzała <count># inna osoba</count>} few {obejrzały <count># inne osoby</count>} many {obejrzało <count># innych osób</count>} other {obejrzało <count># innej osoby</count>}}",
+      "duration": "{usersValue, plural, one {Czas, jaki ta osoba poświęciła na} other {Łączny czas, jaki te osoby poświęciły na}} {requestsValue, plural, one {ten tytuł} other {te tytuły}}, to <duration>{durationValue}</duration>",
+      "top": "{requestsValue, plural, one {To <title>{titleValue}</title>} other {Najwięcej osób obejrzało <title>{titleValue}</title>}}",
+      "unwatched": "A u ciebie ten tytuł <still>wciąż czeka na swój seans</still> <emoji>🙈</emoji>"
+    },
+    "ServerYear": {
+      "duration": "Na serwerze {serverName} {usersValue, plural, one {<users># osoba</users> spędziła} few {<users># osoby</users> spędziły łącznie} many {<users># osób</users> spędziło łącznie} other {<users># osoby</users> spędziło łącznie}} <duration>{durationValue}</duration>",
+      "durationAway": "Pod twoją nieobecność na serwerze {serverName} {usersValue, plural, one {<users># osoba</users> spędziła} few {<users># osoby</users> spędziły łącznie} many {<users># osób</users> spędziło łącznie} other {<users># osoby</users> spędziło łącznie}} <duration>{durationValue}</duration>",
+      "share": "Twój udział to <share>{shareValue}</share> tego czasu",
+      "movie": "Najchętniej oglądany <movies>film</movies> to <title>{titleValue}</title>",
+      "show": "Najchętniej oglądany <shows>serial</shows> to <title>{titleValue}</title>"
+    },
+    "Moments": {
+      "month": "Twój najaktywniejszy miesiąc to <month>{monthValue}</month> z czasem odtwarzania <duration>{durationValue}</duration>",
+      "hours": "Godziny",
+      "monthChart": "Wykres słupkowy czasu odtwarzania w poszczególnych miesiącach. Najaktywniejszy miesiąc: {monthValue} ({durationValue}).",
+      "binge": "Twój <binge>największy maraton serialowy</binge>: <date>{dateValue}</date>",
+      "bingeEpisodes": "<count>{countValue, plural, one {# odcinek} few {# odcinki} many {# odcinków} other {# odcinka}}</count> bez przerwy! To w sumie <duration>{durationValue}</duration>",
+      "bingeShow": "A oglądany serial to <show>{showValue}</show>",
+      "day": "Twój <day>rekordowy dzień</day> to <date>{dateValue}</date> z czasem odtwarzania <duration>{durationValue}</duration>",
+      "dayTitles": "Oto tytuły z tego dnia",
+      "moreTitles": "{count, plural, one {jeszcze # tytuł} few {jeszcze # tytuły} many {jeszcze # tytułów} other {jeszcze # tytułu}}",
+      "streak": "Twój rekord to <days>{count, plural, one {# dzień} other {# dni}} z rzędu</days>, od <start>{startValue}</start> do <end>{endValue}</end>"
+    },
+    "YearOverYear": {
+      "yearBefore": "<before>Rok wcześniej</before> twój czas odtwarzania na serwerze {serverName} wyniósł <duration>{durationValue}</duration>",
+      "yearBeforeSoFar": "<before>Rok wcześniej o tej porze</before> twój czas odtwarzania na serwerze {serverName} wynosił <duration>{durationValue}</duration>",
+      "rangeBefore": "Twój czas odtwarzania na serwerze {serverName} w okresie <before>{startValue} – {endValue}</before> wyniósł <duration>{durationValue}</duration>",
+      "monthBefore": "<before>{startValue}</before> na serwerze {serverName}: twój czas odtwarzania wyniósł <duration>{durationValue}</duration>",
+      "averageMore": "Tym razem to <difference>o {percent, number, percent} więcej</difference>",
+      "averageTimes": "Tym razem to <difference>{times, number} razy tyle</difference>",
+      "averageLess": "Tym razem to <difference>o {percent, number, percent} mniej</difference>",
+      "averageSame": "Tym razem to <difference>mniej więcej tyle samo</difference>"
+    },
+    "Habits": {
+      "day": "Twój ulubiony dzień na seans to <day>{dayValue}</day>",
+      "hour": "Odtwarzanie najczęściej zaczyna się u ciebie około <hour>{hourValue}</hour>",
+      "dayChart": "Wykres słupkowy liczby odtworzeń w poszczególnych dniach tygodnia. Najaktywniejszy dzień: {dayValue} ({count, plural, one {# odtworzenie} few {# odtworzenia} many {# odtworzeń} other {# odtworzenia}}).",
+      "hourChart": "Wykres słupkowy liczby odtworzeń w poszczególnych godzinach dnia. Najaktywniejsza godzina: {hourValue} ({count, plural, one {# odtworzenie} few {# odtworzenia} many {# odtworzeń} other {# odtworzenia}})."
+    },
+    "FirstPlay": {
+      "since": "Twoje pierwsze odtworzenie na serwerze {serverName}: <date>{dateValue}</date>",
+      "timeSince": "To już <timeSince>{timeSinceValue}</timeSince>, a licznik wciąż bije!",
+      "title": "Wszystko zaczęło się od tytułu <title>{titleValue}</title>"
+    },
+    "Personality": {
+      "intro": "Podliczyliśmy wyniki. Twój <personality>typ widza</personality> to…",
+      "earnedBy": "Skąd ten wynik?",
+      "types": {
+        "nightOwl": {
+          "name": "Nocny marek",
+          "description": "Gdy inni kładą się spać, twój ekran się rozświetla. Najlepsze odcinki zaczynają się po zmroku."
+        },
+        "earlyBird": {
+          "name": "Ranny ptaszek",
+          "description": "Włączasz odtwarzanie, zanim jeszcze zaparzy się kawa. Komu potrzebna telewizja śniadaniowa?"
+        },
+        "weekendWarrior": {
+          "name": "Weekendowy widz",
+          "description": "W tygodniu praca, a w sobotę i niedzielę kanapa jest twoja."
+        },
+        "binger": {
+          "name": "Jeszcze jeden odcinek",
+          "description": "„Jeszcze tylko jeden odcinek” to u ciebie sposób na życie."
+        },
+        "marathoner": {
+          "name": "Maratończyk",
+          "description": "Dzień po dniu wracasz przed ekran. Tak właśnie buduje się długą serię."
+        },
+        "completionist": {
+          "name": "Do napisów końcowych",
+          "description": "Każdy film, który zaczynasz, oglądasz do końca. Żaden nie zostaje w połowie."
+        },
+        "explorer": {
+          "name": "Odkrywca",
+          "description": "Nowe seriale, nowe brzmienia, nowe światy. Twojej liście do obejrzenia przydałby się paszport."
+        },
+        "timeTraveller": {
+          "name": "Podróżnik w czasie",
+          "description": "Po co żyć teraźniejszością, skoro klasyka jest na wyciągnięcie ręki?"
+        },
+        "loyalist": {
+          "name": "Wierny fan",
+          "description": "Gdy coś ci się spodoba, wracasz do tego raz za razem."
+        },
+        "cinephile": {
+          "name": "Kinoman",
+          "description": "Światła zgaszone, telefon odłożony. Najpierw film, a cała reszta może poczekać."
+        },
+        "seriesDevotee": {
+          "name": "Serialomaniak",
+          "description": "Zwroty akcji, wątki ciągnące się przez sezony i wielkie finały. Zostajesz do ostatniego odcinka."
+        },
+        "musicLover": {
+          "name": "Meloman",
+          "description": "Serwer to twoja kolekcja płyt, a muzyka zawsze gra głośno."
+        },
+        "freeSpirit": {
+          "name": "Wolny duch",
+          "description": "Bez reguł i rutyny. Oglądasz, co chcesz i kiedy chcesz. I w tym cały urok."
+        }
+      },
+      "stats": {
+        "peakHour": "Najczęściej włączasz odtwarzanie około <stat>{hourValue}</stat>",
+        "hoursShare": "<stat>{share, number, percent}</stat> twoich odtworzeń zaczęło się między {fromValue} a {toValue}",
+        "weekendShare": "<stat>{share, number, percent}</stat> twoich odtworzeń przypada na weekendy",
+        "peakDay": "Twój ulubiony dzień to <stat>{dayValue}</stat>",
+        "binge": "<stat>{episodes, plural, one {# odcinek} few {# odcinki} many {# odcinków} other {# odcinka}}</stat> serialu <title>{titleValue}</title> bez przerwy",
+        "streak": "Odtwarzanie przez <stat>{days, plural, one {# dzień} other {# dni}}</stat> z rzędu",
+        "completion": "Do napisów końcowych: <stat>{finished, number} z {started, number}</stat> rozpoczętych filmów",
+        "newShows": "Twoje serialowe odkrycia: <stat>{count, plural, one {# nowy serial} few {# nowe seriale} many {# nowych seriali} other {# nowego serialu}}</stat>",
+        "newArtists": "Twoje muzyczne odkrycia: <stat>{count, plural, one {# nowy wykonawca} few {# nowych wykonawców} many {# nowych wykonawców} other {# nowego wykonawcy}}</stat>",
+        "titles": "Łącznie na twoim koncie: <stat>{count, plural, one {# tytuł} few {# różne tytuły} many {# różnych tytułów} other {# tytułu}}</stat>",
+        "decade": "<stat>{share, number, percent}</stat> czasu oglądania przypada na <title>dekadę od {decade} roku</title>",
+        "oldest": "Najstarszy tytuł to <title>{titleValue}</title> z <stat>{year} roku</stat>",
+        "comfortWatch": "<title>{titleValue}</title> na twoim ekranie <stat>{watches, plural, one {raz} other {# razy}}</stat>",
+        "comfortWatchEpisode": "Odcinek <title>{titleValue}</title> z serialu {showValue} na twoim ekranie <stat>{watches, plural, one {raz} other {# razy}}</stat>",
+        "topTitle": "<stat>{share, number, percent}</stat> twojego czasu to <title>{titleValue}</title>",
+        "share": {
+          "shows": "<stat>{share, number, percent}</stat> twojego czasu to seriale",
+          "movies": "<stat>{share, number, percent}</stat> twojego czasu to filmy",
+          "audio": "<stat>{share, number, percent}</stat> twojego czasu to muzyka"
+        },
+        "count": {
+          "shows": "<stat>{count, plural, one {# obejrzany odcinek} few {# obejrzane odcinki} many {# obejrzanych odcinków} other {# obejrzanego odcinka}}</stat>",
+          "movies": "<stat>{count, plural, one {# obejrzany film} few {# obejrzane filmy} many {# obejrzanych filmów} other {# obejrzanego filmu}}</stat>",
+          "audio": "<stat>{count, plural, one {# odtworzony utwór} few {# odtworzone utwory} many {# odtworzonych utworów} other {# odtworzonego utworu}}</stat>"
+        },
+        "total": "Łączny czas odtwarzania: <stat>{durationValue}</stat>"
+      }
+    },
+    "Summary": {
+      "title": {
+        "server": "Rewind {period} · {serverName}",
+        "default": "Rewind {period}"
+      },
+      "top": {
+        "show": "Ulubiony serial",
+        "movie": "Ulubiony film",
+        "artist": "Ulubiony wykonawca"
+      },
+      "totalTime": "Łączny czas",
+      "highlights": {
+        "topPercent": {
+          "label": "Wśród widzów",
+          "value": "Pierwsze {percent, number, percent}"
+        },
+        "genre": {
+          "label": "Ulubiony gatunek"
+        },
+        "binge": {
+          "label": "Największy maraton",
+          "value": "{count, plural, one {# odcinek} few {# odcinki} many {# odcinków} other {# odcinka}}"
+        },
+        "streak": {
+          "label": "Najdłuższa seria",
+          "value": "{count, plural, one {# dzień} other {# dni}}"
+        },
+        "month": {
+          "label": "Najaktywniejszy miesiąc"
+        },
+        "day": {
+          "label": "Ulubiony dzień"
+        }
+      },
+      "personality": "Typ widza",
+      "save": "Zapisz obraz",
+      "saving": "Zapisywanie…",
+      "share": "Udostępnij",
+      "failed": "Nie udało się utworzyć obrazu. Spróbuj ponownie."
+    },
+    "Goodbye": {
+      "thanks": "Dzięki za wspólne {hasServerName, select, true {podsumowanie Rewind na serwerze {serverName}} other {podsumowanie Rewind}}, <user>{userValue}!</user>",
+      "sorry": "Tym razem nie udało ci się znaleźć niczego do oglądania ani słuchania. Może następnym razem coś wpadnie ci w oko!",
+      "weWillBeBack": "Wrócimy następnym razem",
+      "weWillBeHere": "Tak czy inaczej, będziemy tu",
+      "insightsAndStats": "z jeszcze większą porcją <insightsAndStats>ciekawostek i statystyk.</insightsAndStats>",
+      "untilThen": "A do tego czasu odkrywaj i ciesz się tym, co oferuje serwer {serverName}.",
+      "watchAgain": "Obejrzyj ponownie",
+      "backToHome": "Wróć na stronę główną",
+      "journey": {
+        "movies": "Te <movies>filmy</movies> na długo zostaną w pamięci.",
+        "shows": "Te <shows>seriale</shows> na długo zostaną w pamięci.",
+        "audio": "Te <tracks>utwory</tracks> na długo zostaną w pamięci.",
+        "moviesShows": "Ulubione <movies>filmy</movies> i wciągające <shows>seriale</shows> – jest co wspominać.",
+        "moviesAudio": "Ulubione <movies>filmy</movies> i niezapomniane <tracks>utwory</tracks> – jest co wspominać.",
+        "showsAudio": "Wciągające <shows>seriale</shows> i niezapomniane <tracks>utwory</tracks> – jest co wspominać.",
+        "moviesShowsAudio": "Ulubione <movies>filmy</movies>, wciągające <shows>seriale</shows> i niezapomniane <tracks>utwory</tracks> – jest co wspominać.",
+        "none": "Jest co wspominać!"
+      }
+    }
+  },
+  "MediaItem": {
+    "request": "Poproś o dodanie",
+    "deleted": "Usunięto",
+    "anonymous": "Anonimowy użytkownik",
+    "statPlays": "{count, plural, one {# odtworzenie} few {# odtworzenia} many {# odtworzeń} other {# odtworzenia}}",
+    "statUsers": "{count, plural, one {# użytkownik} few {# użytkowników} many {# użytkowników} other {# użytkownika}}",
+    "statRequests": "{count, plural, one {# prośba} few {# prośby} many {# próśb} other {# prośby}}",
+    "statRequestsWatched": "Obejrzano {share, number, percent}",
+    "statSince": "Od {date} r.",
+    "labelShows": "Seriale",
+    "labelMovies": "Filmy",
+    "labelAudio": "Muzyka",
+    "labelRequests": "Prośby",
+    "you": "(Ty)",
+    "requestLabel": "Poproś o dodanie „{title}”",
+    "openRequestLabel": "Otwórz w Seerr prośbę o dodanie „{title}”",
+    "externalLinkLabel": "„{title}” w serwisie {site}",
+    "externalSearchLabel": "Wyszukaj „{title}” w serwisie {site}"
+  },
+  "Totals": {
+    "playTime": "Czas odtwarzania",
+    "listenTime": "Czas słuchania",
+    "movies": "Filmy",
+    "episodes": "Odcinki",
+    "tracks": "Utwory",
+    "moviesWatched": "Obejrzane filmy",
+    "episodesWatched": "Obejrzane odcinki",
+    "tracksPlayed": "Odtworzone utwory"
+  },
+  "Filters": {
+    "title": "Filtry",
+    "titleWithCount": "Filtry, włączone: {count, number}",
+    "clearAll": "Wyczyść wszystko",
+    "done": "Gotowe",
+    "period": "Okres",
+    "all": "Wszystkie"
+  },
+  "Email": {
+    "plays": "{count, plural, one {# odtworzenie} few {# odtworzenia} many {# odtworzeń} other {# odtworzenia}}",
+    "yourTopShows": "Twoje najczęściej oglądane seriale",
+    "yourTopMovies": "Twoje najczęściej oglądane filmy",
+    "yourTopArtists": "Twoi najczęściej słuchani wykonawcy",
+    "anonymous": "Anonimowy użytkownik #{number}",
+    "Rewind": {
+      "subject": "{name}, Twoje podsumowanie Rewind już czeka",
+      "subjectYear": "{name}, Twoje podsumowanie Rewind za {year} już czeka",
+      "preheader": "Zajrzyj do swojej historii oglądania i słuchania",
+      "eyebrow": "Rewind",
+      "eyebrowYear": "Rewind {year}",
+      "title": "{name}, oto Twoje podsumowanie Rewind",
+      "intro": "Wróć do seriali, filmów i muzyki, które najczęściej u Ciebie gościły. Odkryj swoje przyzwyczajenia i kilka niespodzianek.",
+      "teaser": {
+        "watchTime": "Czas oglądania",
+        "topShow": "Najczęściej oglądany serial",
+        "personality": "Typ widza"
+      },
+      "button": "Zobacz moje podsumowanie Rewind",
+      "footer": "Ten link otwiera Twoje podsumowanie Rewind bez logowania. Udostępniaj go tylko osobom, którym chcesz pokazać podsumowanie.",
+      "footerLogin": "Ten link otwiera Twoje podsumowanie Rewind po zalogowaniu. Mogą go użyć także inne osoby z serwera, więc udostępniaj go tylko tym, którym chcesz pokazać podsumowanie.",
+      "unsubscribe": "Zrezygnuj z zaproszeń do Rewind"
+    },
+    "Newsletter": {
+      "subject": {
+        "weekly": "Twój tydzień na serwerze {server}",
+        "monthly": "Twój {month} na serwerze {server}",
+        "quarterly": "Twój kwartał na serwerze {server}"
+      },
+      "eyebrow": {
+        "weekly": "Podsumowanie tygodnia",
+        "monthly": "Podsumowanie miesiąca",
+        "quarterly": "Podsumowanie kwartału"
+      },
+      "title": {
+        "weekly": "{name}, tak minął Twój tydzień",
+        "monthly": "{name}, tak minął Twój {month}",
+        "quarterly": "{name}, tak minął Twój kwartał"
+      },
+      "preheader": "Zobacz swoje odtworzenia i sprawdź, co odtwarzali inni na serwerze {server}",
+      "noPlays": {
+        "weekly": "W tym tygodniu w Twojej historii nie ma żadnych odtworzeń.",
+        "monthly": "W tym miesiącu w Twojej historii nie ma żadnych odtworzeń.",
+        "quarterly": "W tym kwartale w Twojej historii nie ma żadnych odtworzeń."
+      },
+      "onServer": "Na serwerze {server}",
+      "viewers": "Widzowie",
+      "topShows": "Najczęściej oglądane seriale",
+      "topMovies": "Najczęściej oglądane filmy",
+      "topArtists": "Najczęściej słuchani wykonawcy",
+      "topUsers": "Kto oglądał najwięcej",
+      "yourRank": "Twoje miejsce w rankingu: {rank} z {count}.",
+      "button": "Zobacz więcej statystyk",
+      "footer": {
+        "weekly": "To cotygodniowe podsumowanie z serwera {server}.",
+        "monthly": "To comiesięczne podsumowanie z serwera {server}.",
+        "quarterly": "To kwartalne podsumowanie z serwera {server}."
+      },
+      "unsubscribe": "Zrezygnuj z subskrypcji"
+    },
+    "Test": {
+      "subject": "Wiadomość testowa z {app}",
+      "title": "Poczta działa",
+      "body": "Serwer pocztowy jest już skonfigurowany. Można wysyłać zaproszenia do Rewind i newslettery."
+    },
+    "Unsubscribe": {
+      "button": "Zrezygnuj z subskrypcji",
+      "invalid": {
+        "title": "Ten link nie działa",
+        "body": "Link może być niepełny. Użyj linku z innej wiadomości z serwera {server}."
+      },
+      "newsletter": {
+        "eyebrow": "Newsletter",
+        "confirm": {
+          "title": "Zrezygnować z subskrypcji?",
+          "body": "Przestaniesz otrzymywać podsumowania z serwera {server}."
+        },
+        "done": {
+          "title": "Subskrypcja anulowana",
+          "body": "Nie będziesz już otrzymywać podsumowań z serwera {server}. Jeśli chcesz ponownie je otrzymywać, skontaktuj się z administratorem serwera."
+        }
+      },
+      "invite": {
+        "eyebrow": "Rewind",
+        "confirm": {
+          "title": "Zrezygnować z zaproszeń do Rewind?",
+          "body": "Gdy pojawi się Twoje kolejne podsumowanie Rewind, nie dostaniesz już powiadomienia e-mail z serwera {server}."
+        },
+        "done": {
+          "title": "Zaproszenia do Rewind wyłączone",
+          "body": "Nie będziesz już otrzymywać zaproszeń do Rewind z serwera {server}. Jeśli chcesz ponownie je otrzymywać, skontaktuj się z administratorem serwera."
+        }
+      }
+    }
+  }
+}

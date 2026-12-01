@@ -331,7 +331,7 @@ export const REWIND_MUSIC_TYPES: Record<string, string> = {
 }
 
 export type Locale = (typeof LOCALES)[number]
-export const LOCALES = ['en-GB', 'en-US', 'et', 'fr', 'de', 'it', 'es']
+export const LOCALES = ['en-GB', 'en-US', 'et', 'fr', 'de', 'it', 'es', 'pl']
 export const DEFAULT_LOCALE: Locale = 'en-GB'
 export const LOCALE_COOKIE_NAME = 'locale'
 // Mirrors the dashboard's period, so the home page can use it on the server

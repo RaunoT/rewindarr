@@ -6,6 +6,7 @@
     et: { title: 'Ühendus puudub', retry: 'Proovi uuesti' },
     fr: { title: 'Vous êtes hors ligne', retry: 'Réessayer' },
     it: { title: 'Sei offline', retry: 'Riprova' },
+    pl: { title: 'Brak połączenia z internetem', retry: 'Spróbuj ponownie' },
   }
 
   function getCookieLocale() {
