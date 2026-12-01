@@ -2,7 +2,9 @@ import { UserRewind } from '@/types/rewind'
 import { ItemRow } from '@/types/statsSource'
 import { describe, expect, it } from 'vitest'
 import {
+  blurPixels,
   getArtDimming,
+  getBlurRadius,
   getLuminance,
   getStoryArt,
   getVisibleArea,
@@ -279,5 +281,106 @@ describe('getVisibleArea', () => {
     const area = getVisibleArea(ART, { width: 0, height: 0 }, 1.5, 40)
 
     expect(area).toEqual({ x: 0, y: 0, ...ART })
+  })
+})
+
+describe('getBlurRadius', () => {
+  it('returns 0 for non-positive or invalid sigma values', () => {
+    expect(getBlurRadius(0)).toBe(0)
+    expect(getBlurRadius(-3)).toBe(0)
+    expect(getBlurRadius(Number.NaN)).toBe(0)
+  })
+
+  it('returns at least 1 for small positive sigma values', () => {
+    expect(getBlurRadius(0.2)).toBe(1)
+    expect(getBlurRadius(1)).toBe(1)
+  })
+
+  it('picks a box radius whose 3-pass variance matches sigma^2', () => {
+    for (const sigma of [4, 9, 15]) {
+      const r = getBlurRadius(sigma)
+      const variance = r * (r + 1)
+
+      expect(Math.abs(Math.sqrt(variance) - sigma)).toBeLessThan(0.6)
+    }
+  })
+})
+
+describe('blurPixels', () => {
+  it('leaves a uniform colour unchanged with clamped edges', () => {
+    const data = new Uint8ClampedArray(4 * 4 * 4)
+
+    for (let i = 0; i < data.length; i += 4) {
+      data[i] = 120
+      data[i + 1] = 45
+      data[i + 2] = 200
+      data[i + 3] = 255
+    }
+
+    const expected = new Uint8ClampedArray(data)
+
+    blurPixels(data, 4, 4, 3)
+
+    expect(data).toEqual(expected)
+  })
+
+  it('smoothly blends a sharp black-and-white split while clamping outer edges', () => {
+    const width = 8
+    const height = 2
+    const data = new Uint8ClampedArray(width * height * 4)
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4
+        const value = x < 4 ? 0 : 255
+
+        data[i] = value
+        data[i + 1] = value
+        data[i + 2] = value
+        data[i + 3] = 255
+      }
+    }
+
+    blurPixels(data, width, height, 2)
+
+    const row = Array.from({ length: width }, (_, x) => data[x * 4])
+
+    // Monotonically transitions from dark left to bright right
+    for (let x = 1; x < width; x++) {
+      expect(row[x]).toBeGreaterThanOrEqual(row[x - 1])
+    }
+
+    // Center boundary is blended, and alpha stays 255 everywhere
+    expect(row[3]).toBeGreaterThan(0)
+    expect(row[3]).toBeLessThan(128)
+    expect(row[4]).toBeGreaterThan(128)
+    expect(row[4]).toBeLessThan(255)
+    expect(data.filter((_, i) => i % 4 === 3).every((a) => a === 255)).toBe(
+      true,
+    )
+  })
+
+  it('handles 1x1 dimensions and radii larger than the image without errors', () => {
+    const single = new Uint8ClampedArray([10, 20, 30, 255])
+
+    blurPixels(single, 1, 1, 10)
+    expect(single).toEqual(new Uint8ClampedArray([10, 20, 30, 255]))
+
+    const two = new Uint8ClampedArray([0, 0, 0, 255, 255, 255, 255, 255])
+
+    blurPixels(two, 2, 1, 8)
+    expect(two.every((v) => Number.isFinite(v))).toBe(true)
+    expect(two[0]).toBeGreaterThan(0)
+    expect(two[4]).toBeLessThan(255)
+  })
+
+  it('is a no-op when radius is non-positive', () => {
+    const data = new Uint8ClampedArray([0, 0, 0, 255, 255, 255, 255, 255])
+    const copy = new Uint8ClampedArray(data)
+
+    blurPixels(data, 2, 1, 0)
+    blurPixels(data, 2, 1, -2)
+
+    expect(data).toEqual(copy)
   })
 })

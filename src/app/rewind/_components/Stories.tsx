@@ -149,9 +149,8 @@ export default function Stories({
   const [isSoundOn, setIsSoundOn] = useState(false)
   // The browser wouldn't start the music before the visitor interacted
   const [isSoundBlocked, setIsSoundBlocked] = useState(false)
-  // The tracks a click started, null before one. Safari only plays those, and
-  // the stories still on the way bring more.
-  const [unlockedMusic, setUnlockedMusic] = useState<string[] | null>(null)
+  // Whether the pooled audio elements have been unlocked from a click or key
+  const [isMusicUnlocked, setIsMusicUnlocked] = useState(false)
   const [isAutoplayOn, setIsAutoplayOn] = useState(false)
   // A press on the story holds it there until it's let go
   const [isPressed, setIsPressed] = useState(false)
@@ -199,19 +198,11 @@ export default function Stories({
     [],
   )
   const fullscreen = useFullscreen(getPlayer)
-  const musicUrls = useMemo(
-    () => [
-      ...new Set(
-        stories.flatMap((story) => [
-          ...(story.music ?? []),
-          ...(story.stepMusic ?? []).flatMap(({ music }) => music),
-        ]),
-      ),
-    ],
-    [stories],
+  const hasMusic = stories.some(
+    (story) =>
+      !!story.music?.length ||
+      !!story.stepMusic?.some(({ music }) => music.length > 0),
   )
-  const hasLockedMusic =
-    !!unlockedMusic && musicUrls.some((url) => !unlockedMusic.includes(url))
   const waitForInteraction = useCallback(() => setIsSoundBlocked(true), [])
   const { unlock } = useStoryMusic({
     sources: getStepMusic(
@@ -224,9 +215,9 @@ export default function Stories({
     onBlocked: waitForInteraction,
   })
   const unlockMusic = useCallback(() => {
-    unlock(musicUrls)
-    setUnlockedMusic(musicUrls)
-  }, [unlock, musicUrls])
+    unlock()
+    setIsMusicUnlocked(true)
+  }, [unlock])
   const getPositionLabel = useCallback(
     (index: number) =>
       isComplete
@@ -371,10 +362,10 @@ export default function Stories({
     setIsIntroShown(false)
 
     // The music waits for the intro, and this click lets it start
-    if (isSoundOn) {
+    if (isSoundOn && hasMusic) {
       unlockMusic()
     }
-  }, [isSoundOn, unlockMusic])
+  }, [hasMusic, isSoundOn, unlockMusic])
   // Music that waits for a click shows as off, so the button starts it
   const isSoundAudible = isSoundOn && !isSoundBlocked
   const toggleSound = useCallback(() => {
@@ -499,10 +490,14 @@ export default function Stories({
   }, [isPressed])
 
   // Browsers only start audio on a click or a key press, so blocked music
-  // starts on the visitor's first one, wherever it is, as does the music of
-  // the stories that came in after the sound was let through
+  // starts on the visitor's first one, wherever it is
   useEffect(() => {
-    if ((!isSoundBlocked && !hasLockedMusic) || !isSoundOn) {
+    if (
+      (!isSoundBlocked && isMusicUnlocked) ||
+      !hasMusic ||
+      !isSoundOn ||
+      isIntroShown !== false
+    ) {
       return
     }
 
@@ -528,7 +523,14 @@ export default function Stories({
     })
 
     return () => listeners.abort()
-  }, [isSoundBlocked, hasLockedMusic, isSoundOn, unlockMusic])
+  }, [
+    isSoundBlocked,
+    isMusicUnlocked,
+    hasMusic,
+    isSoundOn,
+    isIntroShown,
+    unlockMusic,
+  ])
 
   useEffect(() => {
     if (isIntroShown) {
@@ -765,15 +767,15 @@ export default function Stories({
               <ChevronRightIcon className='size-5' />
             </button>
           </div>
-          {(musicUrls.length > 0 || fullscreen.isSupported) && (
+          {(hasMusic || fullscreen.isSupported) && (
             <div
               className={clsx(
                 'icon-button-group',
                 // Full screen is only offered on wider screens
-                !musicUrls.length && 'max-sm:hidden',
+                !hasMusic && 'max-sm:hidden',
               )}
             >
-              {musicUrls.length > 0 && (
+              {hasMusic && (
                 <button
                   ref={soundButtonRef}
                   className='icon-button'

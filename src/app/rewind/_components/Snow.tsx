@@ -53,7 +53,7 @@ export default function Snow() {
     let last = performance.now()
 
     const resize = () => {
-      const ratio = window.devicePixelRatio || 1
+      const ratio = Math.min(window.devicePixelRatio || 1, 2)
       const count = Math.min(
         Math.round((width * height) / AREA_PER_FLAKE),
         MAX_FLAKES,

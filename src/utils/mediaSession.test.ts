@@ -36,6 +36,40 @@ describe('showAppInNowPlaying', () => {
     })
   })
 
+  it('reuses the same MediaMetadata when the page title has not changed', () => {
+    const mediaSession = stubMediaSession()
+
+    showAppInNowPlaying()
+
+    const first = mediaSession.metadata
+
+    showAppInNowPlaying()
+
+    expect(mediaSession.metadata).toBe(first)
+  })
+
+  it('replaces MediaMetadata when the page title changes or after clearing', () => {
+    const mediaSession = stubMediaSession()
+
+    showAppInNowPlaying()
+
+    const first = mediaSession.metadata
+
+    vi.stubGlobal('document', { title: 'Rewind 2025 | Plex' })
+    showAppInNowPlaying()
+
+    const second = mediaSession.metadata
+
+    expect(second).not.toBe(first)
+    expect(second).toMatchObject({ title: 'Rewind 2025 | Plex' })
+
+    clearNowPlaying()
+    showAppInNowPlaying()
+
+    expect(mediaSession.metadata).not.toBe(second)
+    expect(mediaSession.metadata).toMatchObject({ title: 'Rewind 2025 | Plex' })
+  })
+
   it('does nothing without the Media Session API', () => {
     vi.stubGlobal('navigator', {})
 

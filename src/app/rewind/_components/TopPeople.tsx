@@ -68,6 +68,10 @@ function findCut(
   suffix: string,
   lines: number,
 ): number | null {
+  if (element.clientWidth <= 0) {
+    return null
+  }
+
   const copy = element.cloneNode() as HTMLElement
   const maxHeight = parseFloat(getComputedStyle(element).lineHeight) * lines
 
@@ -154,7 +158,10 @@ function PersonRow({ person, i, type, isPlaceholder }: RowProps) {
 
     measure()
     observer.observe(element)
-    void document.fonts.ready.then(measure)
+
+    if (document.fonts && document.fonts.status !== 'loaded') {
+      void document.fonts.ready.then(measure)
+    }
 
     return () => {
       isActive = false

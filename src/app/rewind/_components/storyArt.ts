@@ -64,6 +64,138 @@ export function getArtDimming(pixels: ArrayLike<number>): number {
 // For when the art can't be measured
 export const WHITE_ART_DIMMING = getArtDimming([255, 255, 255, 255])
 
+// A 3-pass box blur of radius r has variance r(r + 1), matching a Gaussian
+// blur with standard deviation sigma
+export function getBlurRadius(sigma: number): number {
+  if (!Number.isFinite(sigma) || sigma <= 0) {
+    return 0
+  }
+
+  return Math.max(1, Math.round(Math.sqrt(sigma * sigma + 0.25) - 0.5))
+}
+
+function boxBlurHorizontal(
+  source: Uint8ClampedArray,
+  target: Uint8ClampedArray,
+  width: number,
+  height: number,
+  radius: number,
+) {
+  const windowSize = radius * 2 + 1
+  const stride = width * 4
+
+  for (let y = 0; y < height; y++) {
+    const rowOffset = y * stride
+
+    let r = 0
+    let g = 0
+    let b = 0
+    let a = 0
+
+    for (let k = -radius; k <= radius; k++) {
+      const clampedX = Math.min(Math.max(k, 0), width - 1)
+      const index = rowOffset + clampedX * 4
+
+      r += source[index]
+      g += source[index + 1]
+      b += source[index + 2]
+      a += source[index + 3]
+    }
+
+    for (let x = 0; x < width; x++) {
+      const outIndex = rowOffset + x * 4
+
+      target[outIndex] = Math.round(r / windowSize)
+      target[outIndex + 1] = Math.round(g / windowSize)
+      target[outIndex + 2] = Math.round(b / windowSize)
+      target[outIndex + 3] = Math.round(a / windowSize)
+
+      if (x + 1 < width) {
+        const removeIndex = rowOffset + Math.max(x - radius, 0) * 4
+        const addIndex = rowOffset + Math.min(x + radius + 1, width - 1) * 4
+
+        r += source[addIndex] - source[removeIndex]
+        g += source[addIndex + 1] - source[removeIndex + 1]
+        b += source[addIndex + 2] - source[removeIndex + 2]
+        a += source[addIndex + 3] - source[removeIndex + 3]
+      }
+    }
+  }
+}
+
+function boxBlurVertical(
+  source: Uint8ClampedArray,
+  target: Uint8ClampedArray,
+  width: number,
+  height: number,
+  radius: number,
+) {
+  const windowSize = radius * 2 + 1
+  const stride = width * 4
+
+  for (let x = 0; x < width; x++) {
+    const colOffset = x * 4
+
+    let r = 0
+    let g = 0
+    let b = 0
+    let a = 0
+
+    for (let k = -radius; k <= radius; k++) {
+      const clampedY = Math.min(Math.max(k, 0), height - 1)
+      const index = clampedY * stride + colOffset
+
+      r += source[index]
+      g += source[index + 1]
+      b += source[index + 2]
+      a += source[index + 3]
+    }
+
+    for (let y = 0; y < height; y++) {
+      const outIndex = y * stride + colOffset
+
+      target[outIndex] = Math.round(r / windowSize)
+      target[outIndex + 1] = Math.round(g / windowSize)
+      target[outIndex + 2] = Math.round(b / windowSize)
+      target[outIndex + 3] = Math.round(a / windowSize)
+
+      if (y + 1 < height) {
+        const removeIndex = Math.max(y - radius, 0) * stride + colOffset
+        const addIndex =
+          Math.min(y + radius + 1, height - 1) * stride + colOffset
+
+        r += source[addIndex] - source[removeIndex]
+        g += source[addIndex + 1] - source[removeIndex + 1]
+        b += source[addIndex + 2] - source[removeIndex + 2]
+        a += source[addIndex + 3] - source[removeIndex + 3]
+      }
+    }
+  }
+}
+
+// Multi-pass separable box blur with clamped edges, keeping edge colours from
+// fading toward black or transparent
+export function blurPixels(
+  pixels: Uint8ClampedArray,
+  width: number,
+  height: number,
+  radius: number,
+  passes = 3,
+): void {
+  const r = Math.floor(radius)
+
+  if (r <= 0 || width <= 0 || height <= 0 || passes <= 0) {
+    return
+  }
+
+  const scratch = new Uint8ClampedArray(pixels.length)
+
+  for (let pass = 0; pass < passes; pass++) {
+    boxBlurHorizontal(pixels, scratch, width, height, r)
+    boxBlurVertical(scratch, pixels, width, height, r)
+  }
+}
+
 type Size = {
   width: number
   height: number
