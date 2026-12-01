@@ -23,12 +23,13 @@ function getBrightest(pixels: ArrayLike<number>, scale: number) {
   let brightest = 0
 
   for (let i = 0; i < pixels.length; i += 4) {
+    // Round up to 8-bit canvas precision so quantized dark pixels keep 4.5:1
     brightest = Math.max(
       brightest,
       getLuminance(
-        pixels[i] * scale,
-        pixels[i + 1] * scale,
-        pixels[i + 2] * scale,
+        Math.min(255, Math.ceil(pixels[i] * scale)),
+        Math.min(255, Math.ceil(pixels[i + 1] * scale)),
+        Math.min(255, Math.ceil(pixels[i + 2] * scale)),
       ),
     )
   }
@@ -74,12 +75,21 @@ export function getBlurRadius(sigma: number): number {
   return Math.max(1, Math.round(Math.sqrt(sigma * sigma + 0.25) - 0.5))
 }
 
+type PixelBuffer = Uint8ClampedArray | Float32Array
+
+export const BACKDROP_BLUR = 40
+export const BACKDROP_SCALE = 1.5
+// Drawn and blurred once at low resolution so WebKit isn't running a
+// full-screen blur filter on every frame
+export const BACKDROP_MAX_CANVAS_SIZE = 128
+
 function boxBlurHorizontal(
-  source: Uint8ClampedArray,
-  target: Uint8ClampedArray,
+  source: PixelBuffer,
+  target: PixelBuffer,
   width: number,
   height: number,
   radius: number,
+  round: boolean,
 ) {
   const windowSize = radius * 2 + 1
   const stride = width * 4
@@ -105,10 +115,10 @@ function boxBlurHorizontal(
     for (let x = 0; x < width; x++) {
       const outIndex = rowOffset + x * 4
 
-      target[outIndex] = Math.round(r / windowSize)
-      target[outIndex + 1] = Math.round(g / windowSize)
-      target[outIndex + 2] = Math.round(b / windowSize)
-      target[outIndex + 3] = Math.round(a / windowSize)
+      target[outIndex] = round ? Math.round(r / windowSize) : r / windowSize
+      target[outIndex + 1] = round ? Math.round(g / windowSize) : g / windowSize
+      target[outIndex + 2] = round ? Math.round(b / windowSize) : b / windowSize
+      target[outIndex + 3] = round ? Math.round(a / windowSize) : a / windowSize
 
       if (x + 1 < width) {
         const removeIndex = rowOffset + Math.max(x - radius, 0) * 4
@@ -124,11 +134,12 @@ function boxBlurHorizontal(
 }
 
 function boxBlurVertical(
-  source: Uint8ClampedArray,
-  target: Uint8ClampedArray,
+  source: PixelBuffer,
+  target: PixelBuffer,
   width: number,
   height: number,
   radius: number,
+  round: boolean,
 ) {
   const windowSize = radius * 2 + 1
   const stride = width * 4
@@ -154,10 +165,10 @@ function boxBlurVertical(
     for (let y = 0; y < height; y++) {
       const outIndex = y * stride + colOffset
 
-      target[outIndex] = Math.round(r / windowSize)
-      target[outIndex + 1] = Math.round(g / windowSize)
-      target[outIndex + 2] = Math.round(b / windowSize)
-      target[outIndex + 3] = Math.round(a / windowSize)
+      target[outIndex] = round ? Math.round(r / windowSize) : r / windowSize
+      target[outIndex + 1] = round ? Math.round(g / windowSize) : g / windowSize
+      target[outIndex + 2] = round ? Math.round(b / windowSize) : b / windowSize
+      target[outIndex + 3] = round ? Math.round(a / windowSize) : a / windowSize
 
       if (y + 1 < height) {
         const removeIndex = Math.max(y - radius, 0) * stride + colOffset
@@ -174,7 +185,8 @@ function boxBlurVertical(
 }
 
 // Multi-pass separable box blur with clamped edges, keeping edge colours from
-// fading toward black or transparent
+// fading toward black or transparent and premultiplying transparent pixels so
+// transparent areas don't cast dark halos
 export function blurPixels(
   pixels: Uint8ClampedArray,
   width: number,
@@ -188,11 +200,130 @@ export function blurPixels(
     return
   }
 
-  const scratch = new Uint8ClampedArray(pixels.length)
+  let hasTransparency = false
+
+  for (let i = 3; i < pixels.length; i += 4) {
+    if (pixels[i] < 255) {
+      hasTransparency = true
+      break
+    }
+  }
+
+  if (!hasTransparency) {
+    const scratch = new Uint8ClampedArray(pixels.length)
+
+    for (let pass = 0; pass < passes; pass++) {
+      boxBlurHorizontal(pixels, scratch, width, height, r, true)
+      boxBlurVertical(scratch, pixels, width, height, r, true)
+    }
+
+    return
+  }
+
+  const work = new Float32Array(pixels.length)
+  const scratch = new Float32Array(pixels.length)
+
+  for (let i = 0; i < pixels.length; i += 4) {
+    const alpha = pixels[i + 3] / 255
+
+    work[i] = pixels[i] * alpha
+    work[i + 1] = pixels[i + 1] * alpha
+    work[i + 2] = pixels[i + 2] * alpha
+    work[i + 3] = pixels[i + 3]
+  }
 
   for (let pass = 0; pass < passes; pass++) {
-    boxBlurHorizontal(pixels, scratch, width, height, r)
-    boxBlurVertical(scratch, pixels, width, height, r)
+    boxBlurHorizontal(work, scratch, width, height, r, false)
+    boxBlurVertical(scratch, work, width, height, r, false)
+  }
+
+  for (let i = 0; i < pixels.length; i += 4) {
+    const alpha = Math.round(work[i + 3])
+
+    pixels[i + 3] = alpha
+
+    if (alpha > 0) {
+      const invAlpha = 255 / work[i + 3]
+
+      pixels[i] = Math.min(255, Math.round(work[i] * invAlpha))
+      pixels[i + 1] = Math.min(255, Math.round(work[i + 1] * invAlpha))
+      pixels[i + 2] = Math.min(255, Math.round(work[i + 2] * invAlpha))
+    } else {
+      pixels[i] = 0
+      pixels[i + 1] = 0
+      pixels[i + 2] = 0
+    }
+  }
+}
+
+// Draws, crops and blurs the backdrop once and calculates dimming from the
+// finished frame so contrast always reflects the pixels actually shown
+export function renderBackdropFrame(
+  image: Pick<HTMLImageElement, 'naturalWidth' | 'naturalHeight'>,
+  cardWidth: number,
+  cardHeight: number,
+  createCanvas: () => HTMLCanvasElement = () =>
+    document.createElement('canvas'),
+): { imageData: ImageData; dimming: number } | null {
+  if (
+    !image.naturalWidth ||
+    !image.naturalHeight ||
+    cardWidth <= 0 ||
+    cardHeight <= 0
+  ) {
+    return null
+  }
+
+  try {
+    const scaleToCanvas = Math.min(
+      1,
+      BACKDROP_MAX_CANVAS_SIZE / Math.max(cardWidth, cardHeight),
+    )
+    const width = Math.max(1, Math.round(cardWidth * scaleToCanvas))
+    const height = Math.max(1, Math.round(cardHeight * scaleToCanvas))
+    const canvas = createCanvas()
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+
+    if (!context) {
+      return null
+    }
+
+    canvas.width = width
+    canvas.height = height
+
+    const cover = Math.max(
+      width / image.naturalWidth,
+      height / image.naturalHeight,
+    )
+    const drawWidth = image.naturalWidth * cover * BACKDROP_SCALE
+    const drawHeight = image.naturalHeight * cover * BACKDROP_SCALE
+    const drawX = (width - drawWidth) / 2
+    const drawY = (height - drawHeight) / 2
+
+    context.imageSmoothingQuality = 'high'
+    context.drawImage(
+      image as CanvasImageSource,
+      drawX,
+      drawY,
+      drawWidth,
+      drawHeight,
+    )
+
+    const imageData = context.getImageData(0, 0, width, height)
+
+    blurPixels(
+      imageData.data,
+      width,
+      height,
+      getBlurRadius(BACKDROP_BLUR * BACKDROP_SCALE * scaleToCanvas),
+    )
+
+    return {
+      imageData,
+      dimming: getArtDimming(imageData.data),
+    }
+  } catch {
+    return null
   }
 }
 

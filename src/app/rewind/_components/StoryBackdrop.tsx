@@ -5,12 +5,17 @@ import { instantTransition } from '@/utils/motion'
 import clsx from 'clsx'
 import { AnimatePresence, motion } from 'motion/react'
 import Image, { getImageProps } from 'next/image'
-import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  blurPixels,
-  getArtDimming,
-  getBlurRadius,
-  getVisibleArea,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
+import {
+  BACKDROP_BLUR,
+  BACKDROP_SCALE,
+  renderBackdropFrame,
   WHITE_ART_DIMMING,
 } from './storyArt'
 
@@ -22,120 +27,7 @@ type Props = {
 
 // Blurred to its colours, so a small image does
 const SIZES = '5rem'
-// The blur's radius in pixels, and how much the art is scaled up from the
-// middle, so the blur's faded edges are cut off
-const BLUR = 40
-const SCALE = 1.5
-// Drawn and blurred once at low resolution so WebKit isn't running a full-screen
-// blur filter on every frame
-const MAX_CANVAS_SIZE = 128
 const FADE = { duration: 0.8, ease: 'easeInOut' } as const
-// Enough pixels to find the art's brightest part
-const SAMPLE_SIZE = 64
-
-// Only the part of the art that shows counts. The art is drawn whole first,
-// as browsers disagree on what part of a responsive image a crop refers to.
-function measureDimming(
-  image: HTMLImageElement,
-  cardWidth: number,
-  cardHeight: number,
-): { value: number; isReadable: boolean } {
-  try {
-    const canvas = document.createElement('canvas')
-    const context = canvas.getContext('2d', { willReadFrequently: true })
-    const art = {
-      width: SAMPLE_SIZE,
-      height: Math.max(
-        Math.round((SAMPLE_SIZE * image.naturalHeight) / image.naturalWidth),
-        1,
-      ),
-    }
-    const area = getVisibleArea(
-      art,
-      { width: cardWidth, height: cardHeight },
-      SCALE,
-      BLUR,
-    )
-
-    if (!context) {
-      return { value: WHITE_ART_DIMMING, isReadable: false }
-    }
-
-    canvas.width = art.width
-    canvas.height = art.height
-    context.imageSmoothingQuality = 'high'
-    context.drawImage(image, 0, 0, art.width, art.height)
-
-    // Rounded outwards, so no part that shows is left out
-    const left = Math.floor(area.x)
-    const top = Math.floor(area.y)
-
-    return {
-      value: getArtDimming(
-        context.getImageData(
-          left,
-          top,
-          Math.ceil(area.x + area.width) - left,
-          Math.ceil(area.y + area.height) - top,
-        ).data,
-      ),
-      isReadable: true,
-    }
-  } catch {
-    // Art from another origin can't be read, so it's dimmed as if white
-    return { value: WHITE_ART_DIMMING, isReadable: false }
-  }
-}
-
-function drawBlurredBackdrop(
-  canvas: HTMLCanvasElement,
-  image: HTMLImageElement,
-  cardWidth: number,
-  cardHeight: number,
-): boolean {
-  try {
-    const scaleToCanvas = Math.min(
-      1,
-      MAX_CANVAS_SIZE / Math.max(cardWidth, cardHeight),
-    )
-    const width = Math.max(1, Math.round(cardWidth * scaleToCanvas))
-    const height = Math.max(1, Math.round(cardHeight * scaleToCanvas))
-    const context = canvas.getContext('2d', { willReadFrequently: true })
-
-    if (!context) {
-      return false
-    }
-
-    canvas.width = width
-    canvas.height = height
-
-    const cover = Math.max(
-      width / image.naturalWidth,
-      height / image.naturalHeight,
-    )
-    const drawWidth = image.naturalWidth * cover * SCALE
-    const drawHeight = image.naturalHeight * cover * SCALE
-    const drawX = (width - drawWidth) / 2
-    const drawY = (height - drawHeight) / 2
-
-    context.imageSmoothingQuality = 'high'
-    context.drawImage(image, drawX, drawY, drawWidth, drawHeight)
-
-    const frame = context.getImageData(0, 0, width, height)
-
-    blurPixels(
-      frame.data,
-      width,
-      height,
-      getBlurRadius(BLUR * SCALE * scaleToCanvas),
-    )
-    context.putImageData(frame, 0, 0)
-
-    return true
-  } catch {
-    return false
-  }
-}
 
 type ArtProps = {
   src: string
@@ -143,7 +35,14 @@ type ArtProps = {
   onError: () => void
 }
 
-// Fades in once it has loaded, been measured and blurred, so it never shows
+type RenderedBackdrop = {
+  frame: ImageData | null
+  dimming: number
+  isInstant: boolean
+  useCssFallback: boolean
+}
+
+// Fades in once it has loaded, been blurred and measured, so it never shows
 // half drawn or too bright
 function Art({ src, isInstant, onError }: ArtProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -154,11 +53,7 @@ function Art({ src, isInstant, onError }: ArtProps) {
   const onErrorRef = useRef(onError)
   // More dimming applies at once, so the text never sits on art brighter than
   // it allows, while less fades in
-  const [dimming, setDimming] = useState<{
-    value: number
-    isInstant: boolean
-  } | null>(null)
-  const [useCssFallback, setUseCssFallback] = useState(false)
+  const [rendered, setRendered] = useState<RenderedBackdrop | null>(null)
 
   useEffect(() => {
     onErrorRef.current = onError
@@ -188,25 +83,53 @@ function Art({ src, isInstant, onError }: ArtProps) {
 
     lastSizeRef.current = { width: cardWidth, height: cardHeight }
 
-    const measured = measureDimming(image, cardWidth, cardHeight)
-    const canvas = canvasRef.current
-    const drew =
-      measured.isReadable &&
-      canvas !== null &&
-      drawBlurredBackdrop(canvas, image, cardWidth, cardHeight)
+    const displayContext = canvasRef.current?.getContext('2d')
+    const result = displayContext
+      ? renderBackdropFrame(image, cardWidth, cardHeight)
+      : null
 
-    if (!drew) {
-      setUseCssFallback(true)
+    if (!result) {
+      dimmingRef.current = WHITE_ART_DIMMING
+      setRendered({
+        frame: null,
+        dimming: WHITE_ART_DIMMING,
+        isInstant: true,
+        useCssFallback: true,
+      })
+
+      return
     }
 
     const previous = dimmingRef.current
 
-    dimmingRef.current = measured.value
-    setDimming({
-      value: measured.value,
-      isInstant: previous !== null && measured.value > previous,
+    dimmingRef.current = result.dimming
+    setRendered({
+      frame: result.imageData,
+      dimming: result.dimming,
+      isInstant: previous !== null && result.dimming > previous,
+      useCssFallback: false,
     })
   }, [])
+
+  // Commit canvas pixels together with the matching dimming overlay in one paint
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current
+    const frame = rendered?.frame
+
+    if (!canvas || !frame) {
+      return
+    }
+
+    const context = canvas.getContext('2d')
+
+    if (!context) {
+      return
+    }
+
+    canvas.width = frame.width
+    canvas.height = frame.height
+    context.putImageData(frame, 0, 0)
+  }, [rendered])
 
   useEffect(() => {
     let isCancelled = false
@@ -250,6 +173,8 @@ function Art({ src, isInstant, onError }: ArtProps) {
 
   // How much of the art shows depends on the card's shape, which changes in
   // full screen
+  const useCssFallback = rendered?.useCssFallback ?? false
+
   useEffect(() => {
     const container = containerRef.current
 
@@ -269,7 +194,7 @@ function Art({ src, isInstant, onError }: ArtProps) {
       ref={containerRef}
       className='absolute inset-0'
       initial={{ opacity: 0 }}
-      animate={{ opacity: dimming === null ? 0 : 1 }}
+      animate={{ opacity: rendered === null ? 0 : 1 }}
       exit={{ opacity: 0 }}
       transition={isInstant ? instantTransition : FADE}
     >
@@ -277,10 +202,11 @@ function Art({ src, isInstant, onError }: ArtProps) {
         <Image
           fill
           className='object-cover'
-          style={{ filter: `blur(${BLUR}px)`, scale: SCALE }}
+          style={{ filter: `blur(${BACKDROP_BLUR}px)`, scale: BACKDROP_SCALE }}
           alt=''
           src={src}
           sizes={SIZES}
+          onError={onError}
         />
       ) : (
         <canvas ref={canvasRef} className='absolute inset-0 size-full' />
@@ -288,10 +214,10 @@ function Art({ src, isInstant, onError }: ArtProps) {
       <div
         className={clsx(
           'absolute inset-0 bg-black',
-          !dimming?.isInstant &&
+          !rendered?.isInstant &&
             'transition-opacity duration-700 motion-reduce:transition-none',
         )}
-        style={{ opacity: dimming?.value ?? 1 }}
+        style={{ opacity: rendered?.dimming ?? 1 }}
       />
     </motion.div>
   )

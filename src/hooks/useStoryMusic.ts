@@ -8,8 +8,11 @@ type Player = {
   fadeTarget: number | null
   listeners: AbortController
   loadListeners: AbortController | null
+  handoffListeners: AbortController | null
+  handoffTimer: ReturnType<typeof setTimeout> | null
   isUnlocked: boolean
   lastUsed: number
+  playAttempt: number
 }
 
 type Options = {
@@ -20,6 +23,21 @@ type Options = {
   onBlocked: () => void
 }
 
+export type StoryMusicControllerOptions = {
+  createAudio?: () => HTMLAudioElement
+  onBlocked: () => void
+  onFailed: (url: string) => void
+  onPlay?: () => void
+  onDispose?: () => void
+}
+
+export type StoryMusicController = {
+  sync: (current: string | null, isPlaying: boolean) => void
+  unlock: (current: string | null) => void
+  dispose: () => void
+  getSlots: () => Player[]
+}
+
 const VOLUME = 0.7
 const FADE_DURATION = 800
 // Timers keep running in a hidden tab, where animation frames would stop
@@ -28,45 +46,74 @@ const FADE_STEP = 50
 // Two slots are enough to crossfade between tracks without keeping dozens of
 // audio pipelines alive on iOS
 const SLOT_COUNT = 2
+
+// How long the outgoing track keeps playing while waiting for a cold switch to
+// buffer before handing over
+export const HANDOFF_TIMEOUT_MS = 1500
+
+const MAX_SEEK_ATTEMPTS = 8
 // A 46-byte silent WAV lets Safari unlock the idle slot inside the user tap
 // without fetching another track up front
 const SILENT_AUDIO =
   'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA=='
 
-// Plays the first of the story's sources that loads, fading between tracks
-// across a small pool of elements. Each track picks up where it left off.
-export default function useStoryMusic({
-  sources,
-  isPlaying,
+function canSeekTo(audio: HTMLAudioElement, target: number): boolean {
+  const { seekable } = audio
+
+  if (!seekable) {
+    return audio.readyState >= 1
+  }
+
+  for (let i = 0; i < seekable.length; i++) {
+    if (seekable.start(i) <= target && target <= seekable.end(i)) {
+      return true
+    }
+  }
+
+  return false
+}
+
+export function createStoryMusicController({
+  createAudio = () => new Audio(),
   onBlocked,
-}: Options) {
-  const slotsRef = useRef<Player[]>([])
-  const positionsRef = useRef(new Map<string, number>())
-  const useOrderRef = useRef(0)
-  const onBlockedRef = useRef(onBlocked)
-  const [failed, setFailed] = useState<string[]>([])
-  const current = sources.find((url) => !failed.includes(url)) ?? null
+  onFailed,
+  onPlay = showAppInNowPlaying,
+  onDispose = clearNowPlaying,
+}: StoryMusicControllerOptions): StoryMusicController {
+  const slots: Player[] = []
+  const positions = new Map<string, number>()
 
-  useEffect(() => {
-    onBlockedRef.current = onBlocked
-  }, [onBlocked])
+  let useOrder = 0
+  let desiredUrl: string | null = null
+  let desiredPlaying = false
 
-  const savePosition = useCallback((player: Player) => {
+  function savePosition(player: Player) {
     if (
       player.url &&
       Number.isFinite(player.audio.currentTime) &&
       player.audio.currentTime > 0
     ) {
-      positionsRef.current.set(player.url, player.audio.currentTime)
+      positions.set(player.url, player.audio.currentTime)
     }
-  }, [])
-  const getSlots = useCallback(() => {
-    if (slotsRef.current.length > 0) {
-      return slotsRef.current
+  }
+
+  function cancelHandoff(player: Player) {
+    player.handoffListeners?.abort()
+    player.handoffListeners = null
+
+    if (player.handoffTimer) {
+      clearTimeout(player.handoffTimer)
+      player.handoffTimer = null
+    }
+  }
+
+  function ensureSlots(): Player[] {
+    if (slots.length > 0) {
+      return slots
     }
 
     for (let i = 0; i < SLOT_COUNT; i++) {
-      const audio = new Audio()
+      const audio = createAudio()
       const listeners = new AbortController()
       const player: Player = {
         audio,
@@ -75,11 +122,15 @@ export default function useStoryMusic({
         fadeTarget: null,
         listeners,
         loadListeners: null,
+        handoffListeners: null,
+        handoffTimer: null,
         isUnlocked: false,
         lastUsed: 0,
+        playAttempt: 0,
       }
 
       audio.loop = true
+      audio.preload = 'auto'
       audio.volume = 0
       // A missing theme song falls back to the next source
       audio.addEventListener(
@@ -97,115 +148,276 @@ export default function useStoryMusic({
             player.fadeTarget = null
           }
 
+          cancelHandoff(player)
+          player.playAttempt++
           player.url = null
           player.loadListeners?.abort()
           player.loadListeners = null
-          setFailed((prev) =>
-            prev.includes(failedUrl) ? prev : [...prev, failedUrl],
-          )
+          onFailed(failedUrl)
         },
         { signal: listeners.signal },
       )
-      slotsRef.current.push(player)
+      slots.push(player)
     }
 
-    return slotsRef.current
-  }, [])
-  const loadTrack = useCallback(
-    (player: Player, url: string) => {
-      savePosition(player)
+    return slots
+  }
 
-      if (player.fade) {
-        clearInterval(player.fade)
-        player.fade = null
-        player.fadeTarget = null
-      }
+  function loadTrack(player: Player, url: string) {
+    savePosition(player)
+    cancelHandoff(player)
+    player.playAttempt++
 
-      player.loadListeners?.abort()
-      player.loadListeners = null
+    if (player.fade) {
+      clearInterval(player.fade)
+      player.fade = null
+      player.fadeTarget = null
+    }
+
+    player.loadListeners?.abort()
+    player.loadListeners = null
+
+    if (!player.audio.paused) {
       player.audio.pause()
-      player.audio.volume = 0
-      player.url = url
-      player.audio.src = url
+    }
 
-      const resumeAt = positionsRef.current.get(url) ?? 0
+    player.audio.volume = 0
+    player.url = url
+    player.audio.src = url
 
-      if (resumeAt > 0) {
-        const loadListeners = new AbortController()
-        const seek = () => {
-          if (player.url !== url) {
-            return
-          }
+    const resumeAt = positions.get(url) ?? 0
 
-          const duration = player.audio.duration
+    if (resumeAt > 0) {
+      const loadListeners = new AbortController()
 
-          if (!Number.isFinite(duration) || resumeAt < duration - 0.5) {
-            try {
-              player.audio.currentTime = resumeAt
-            } catch {}
-          }
-        }
+      let attempts = 0
 
-        player.loadListeners = loadListeners
+      const clearSeekListeners = () => {
+        loadListeners.abort()
 
-        if (player.audio.readyState >= 1) {
-          seek()
-        } else {
-          player.audio.addEventListener('loadedmetadata', seek, {
-            once: true,
-            signal: loadListeners.signal,
-          })
+        if (player.loadListeners === loadListeners) {
+          player.loadListeners = null
         }
       }
-    },
-    [savePosition],
-  )
-  const play = useCallback(
-    (url: string) => {
-      const player = pickPlayerSlot(getSlots(), url)
+      const trySeek = () => {
+        if (player.url !== url) {
+          clearSeekListeners()
 
-      player.lastUsed = ++useOrderRef.current
+          return
+        }
 
-      if (player.url !== url) {
-        loadTrack(player, url)
+        const duration = player.audio.duration
+
+        if (Number.isFinite(duration) && resumeAt >= duration - 0.5) {
+          clearSeekListeners()
+
+          return
+        }
+
+        if (!player.audio.paused && player.audio.currentTime > 2) {
+          clearSeekListeners()
+
+          return
+        }
+
+        if (!canSeekTo(player.audio, resumeAt)) {
+          attempts++
+
+          if (attempts >= MAX_SEEK_ATTEMPTS) {
+            clearSeekListeners()
+          }
+
+          return
+        }
+
+        try {
+          player.audio.currentTime = resumeAt
+        } catch {}
+
+        if (Math.abs(player.audio.currentTime - resumeAt) <= 1) {
+          clearSeekListeners()
+
+          return
+        }
+
+        attempts++
+
+        if (attempts >= MAX_SEEK_ATTEMPTS) {
+          clearSeekListeners()
+        }
       }
 
-      showAppInNowPlaying()
+      player.loadListeners = loadListeners
 
-      if (player.audio.paused) {
-        player.audio.play().catch((error: unknown) => {
-          if (
-            error instanceof DOMException &&
-            error.name === 'NotAllowedError'
-          ) {
-            onBlockedRef.current()
-          }
+      for (const event of [
+        'loadedmetadata',
+        'durationchange',
+        'canplay',
+        'progress',
+      ]) {
+        player.audio.addEventListener(event, trySeek, {
+          signal: loadListeners.signal,
         })
       }
 
-      if (
-        !(
-          !player.audio.paused &&
-          player.fade !== null &&
-          player.fadeTarget === VOLUME
-        )
-      ) {
-        fadeTo(player, VOLUME)
+      if (player.audio.readyState >= 1) {
+        trySeek()
       }
-    },
-    [getSlots, loadTrack],
-  )
-  // Called from the click that turns the sound on. Browsers only let audio
-  // start on a click, and Safari remembers it per element, so every pool slot
-  // is started here without fetching every track up front.
-  const unlock = useCallback(() => {
-    const slots = getSlots()
-    const active = current ? pickPlayerSlot(slots, current) : null
+    }
+  }
 
+  function stopOtherSlots(keep: Player | null) {
     for (const slot of slots) {
+      if (slot === keep) {
+        continue
+      }
+
+      cancelHandoff(slot)
+
+      if (shouldFadeOut(slot)) {
+        slot.playAttempt++
+        fadeTo(slot, 0, () => {
+          savePosition(slot)
+          slot.audio.pause()
+        })
+      }
+    }
+  }
+
+  function startSlotPlay(
+    player: Player,
+    url: string,
+    { forcePlay = false }: { forcePlay?: boolean } = {},
+  ) {
+    cancelHandoff(player)
+    player.lastUsed = ++useOrder
+
+    if (player.url !== url) {
+      loadTrack(player, url)
+    }
+
+    onPlay()
+
+    if (forcePlay || player.audio.paused) {
+      const attempt = ++player.playAttempt
+
+      Promise.resolve(player.audio.play()).catch((error: unknown) => {
+        if (
+          desiredPlaying &&
+          desiredUrl === url &&
+          player.url === url &&
+          player.playAttempt === attempt &&
+          error instanceof DOMException &&
+          error.name === 'NotAllowedError'
+        ) {
+          onBlocked()
+        }
+      })
+    }
+
+    if (
+      !(
+        !player.audio.paused &&
+        player.fade !== null &&
+        player.fadeTarget === VOLUME
+      )
+    ) {
+      fadeTo(player, VOLUME)
+    }
+  }
+
+  function sync(current: string | null, isPlaying: boolean) {
+    desiredUrl = current
+    desiredPlaying = isPlaying
+
+    if (!isPlaying || !current) {
+      stopOtherSlots(null)
+
+      return
+    }
+
+    const allSlots = ensureSlots()
+    const existing = allSlots.find((slot) => slot.url === current)
+    const hasOutgoing = allSlots.some(
+      (slot) => slot.url !== current && !slot.audio.paused,
+    )
+
+    if (
+      !hasOutgoing ||
+      (existing && (!existing.audio.paused || existing.audio.readyState >= 2))
+    ) {
+      const player = pickPlayerSlot(allSlots, current)
+
+      stopOtherSlots(player)
+      startSlotPlay(player, current)
+
+      return
+    }
+
+    const player = pickPlayerSlot(allSlots, current)
+
+    for (const slot of allSlots) {
+      if (slot !== player) {
+        cancelHandoff(slot)
+      }
+    }
+
+    if (player.url !== current) {
+      cancelHandoff(player)
+      loadTrack(player, current)
+    }
+
+    if (!player.handoffListeners) {
+      const handoffListeners = new AbortController()
+      const commit = () => {
+        if (handoffListeners.signal.aborted) {
+          return
+        }
+
+        cancelHandoff(player)
+
+        if (
+          desiredPlaying &&
+          desiredUrl === current &&
+          player.url === current
+        ) {
+          stopOtherSlots(player)
+          startSlotPlay(player, current)
+        }
+      }
+
+      player.handoffListeners = handoffListeners
+      player.audio.addEventListener('canplay', commit, {
+        once: true,
+        signal: handoffListeners.signal,
+      })
+      player.handoffTimer = setTimeout(commit, HANDOFF_TIMEOUT_MS)
+
+      if (player.audio.readyState >= 2) {
+        commit()
+      }
+    }
+  }
+
+  function unlock(current: string | null) {
+    const allSlots = ensureSlots()
+    const active = current ? pickPlayerSlot(allSlots, current) : null
+    const hasOtherPlaying = allSlots.some(
+      (slot) => slot !== active && !slot.audio.paused,
+    )
+
+    for (const slot of allSlots) {
       if (slot === active && current) {
         slot.isUnlocked = true
-        play(current)
+
+        if (hasOtherPlaying && slot.handoffListeners) {
+          Promise.resolve(slot.audio.play()).catch(() => {})
+          slot.audio.pause()
+        } else {
+          desiredUrl = current
+          desiredPlaying = true
+          startSlotPlay(slot, current, { forcePlay: true })
+        }
       } else if (!slot.isUnlocked) {
         slot.isUnlocked = true
 
@@ -213,49 +425,90 @@ export default function useStoryMusic({
           slot.audio.src = SILENT_AUDIO
         }
 
-        slot.audio.play().catch(() => {})
+        Promise.resolve(slot.audio.play()).catch(() => {})
         slot.audio.pause()
       }
     }
-  }, [current, getSlots, play])
+  }
 
-  useEffect(() => {
-    for (const player of slotsRef.current) {
-      if ((player.url !== current || !isPlaying) && shouldFadeOut(player)) {
-        fadeTo(player, 0, () => {
-          savePosition(player)
-          player.audio.pause()
-        })
+  function dispose() {
+    desiredUrl = null
+    desiredPlaying = false
+
+    for (const player of slots) {
+      const { audio, fade, listeners, loadListeners } = player
+
+      cancelHandoff(player)
+      player.playAttempt++
+
+      if (fade) {
+        clearInterval(fade)
       }
+
+      loadListeners?.abort()
+      // Emptying the source isn't the track failing
+      listeners.abort()
+      audio.pause()
+      // Stops the download too
+      audio.removeAttribute('src')
+      audio.load()
     }
 
-    if (current && isPlaying) {
-      play(current)
-    }
-  }, [current, isPlaying, play, savePosition])
+    slots.length = 0
+    positions.clear()
+    onDispose()
+  }
+
+  return {
+    sync,
+    unlock,
+    dispose,
+    getSlots: () => slots,
+  }
+}
+
+// Plays the first of the story's sources that loads, fading between tracks
+// across a small pool of elements. Each track picks up where it left off.
+export default function useStoryMusic({
+  sources,
+  isPlaying,
+  onBlocked,
+}: Options) {
+  const controllerRef = useRef<StoryMusicController | null>(null)
+  const onBlockedRef = useRef(onBlocked)
+  const [failed, setFailed] = useState<string[]>([])
+  const current = sources.find((url) => !failed.includes(url)) ?? null
 
   useEffect(() => {
-    const slots = slotsRef.current
-    const positions = positionsRef.current
+    onBlockedRef.current = onBlocked
+  }, [onBlocked])
 
+  const getController = useCallback(() => {
+    controllerRef.current ??= createStoryMusicController({
+      onBlocked: () => onBlockedRef.current(),
+      onFailed: (failedUrl) =>
+        setFailed((prev) =>
+          prev.includes(failedUrl) ? prev : [...prev, failedUrl],
+        ),
+    })
+
+    return controllerRef.current
+  }, [])
+  // Called from the click that turns the sound on. Browsers only let audio
+  // start on a click, and Safari remembers it per element, so every pool slot
+  // is started here without fetching every track up front.
+  const unlock = useCallback(() => {
+    getController().unlock(current)
+  }, [current, getController])
+
+  useEffect(() => {
+    getController().sync(current, isPlaying)
+  }, [current, isPlaying, getController])
+
+  useEffect(() => {
     return () => {
-      for (const { audio, fade, listeners, loadListeners } of slots) {
-        if (fade) {
-          clearInterval(fade)
-        }
-
-        loadListeners?.abort()
-        // Emptying the source isn't the track failing
-        listeners.abort()
-        audio.pause()
-        // Stops the download too
-        audio.removeAttribute('src')
-        audio.load()
-      }
-
-      slots.length = 0
-      positions.clear()
-      clearNowPlaying()
+      controllerRef.current?.dispose()
+      controllerRef.current = null
     }
   }, [])
 

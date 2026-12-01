@@ -8,6 +8,7 @@ import {
   getLuminance,
   getStoryArt,
   getVisibleArea,
+  renderBackdropFrame,
   WHITE_ART_DIMMING,
 } from './storyArt'
 
@@ -249,6 +250,14 @@ describe('getArtDimming', () => {
   it('dims unmeasured art as if it were white', () => {
     expect(WHITE_ART_DIMMING).toBe(getArtDimming(pixels([255, 255, 255])))
   })
+
+  it('keeps 8-bit quantized output at least 4.5:1 for white art', () => {
+    const quantized = Math.round(255 * (1 - WHITE_ART_DIMMING))
+
+    expect(
+      getContrast([161, 161, 161], [quantized, quantized, quantized]),
+    ).toBeGreaterThanOrEqual(4.5)
+  })
 })
 
 describe('getVisibleArea', () => {
@@ -374,6 +383,64 @@ describe('blurPixels', () => {
     expect(two[4]).toBeLessThan(255)
   })
 
+  it('smoothly blends a vertical black-and-white split from top to bottom', () => {
+    const width = 2
+    const height = 8
+    const data = new Uint8ClampedArray(width * height * 4)
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4
+        const value = y < 4 ? 0 : 255
+
+        data[i] = value
+        data[i + 1] = value
+        data[i + 2] = value
+        data[i + 3] = 255
+      }
+    }
+
+    blurPixels(data, width, height, 2)
+
+    const col = Array.from({ length: height }, (_, y) => data[y * width * 4])
+
+    for (let y = 1; y < height; y++) {
+      expect(col[y]).toBeGreaterThanOrEqual(col[y - 1])
+    }
+
+    expect(col[3]).toBeGreaterThan(0)
+    expect(col[3]).toBeLessThan(128)
+    expect(col[4]).toBeGreaterThan(128)
+    expect(col[4]).toBeLessThan(255)
+  })
+
+  it('premultiplies alpha so transparent black does not cast dark halos onto coloured edges', () => {
+    const width = 6
+    const height = 1
+    const data = new Uint8ClampedArray(width * height * 4)
+
+    for (let x = 0; x < width; x++) {
+      const i = x * 4
+
+      if (x >= 3) {
+        data[i] = 255
+        data[i + 3] = 255
+      }
+    }
+
+    blurPixels(data, width, height, 1)
+
+    for (let x = 0; x < width; x++) {
+      const i = x * 4
+
+      if (data[i + 3] > 0) {
+        expect(data[i]).toBe(255)
+        expect(data[i + 1]).toBe(0)
+        expect(data[i + 2]).toBe(0)
+      }
+    }
+  })
+
   it('is a no-op when radius is non-positive', () => {
     const data = new Uint8ClampedArray([0, 0, 0, 255, 255, 255, 255, 255])
     const copy = new Uint8ClampedArray(data)
@@ -382,5 +449,111 @@ describe('blurPixels', () => {
     blurPixels(data, 2, 1, -2)
 
     expect(data).toEqual(copy)
+  })
+})
+
+describe('renderBackdropFrame', () => {
+  function makeMockCanvas(
+    samplePixel: (
+      x: number,
+      y: number,
+      draw: { x: number; y: number; width: number; height: number },
+    ) => [number, number, number, number],
+    {
+      throwOnRead = false,
+      noContext = false,
+    }: { throwOnRead?: boolean; noContext?: boolean } = {},
+  ) {
+    return () => {
+      let draw = { x: 0, y: 0, width: 1, height: 1 }
+
+      const canvas = {
+        width: 0,
+        height: 0,
+        getContext: () =>
+          noContext
+            ? null
+            : {
+                imageSmoothingQuality: 'low',
+                drawImage: (
+                  _image: unknown,
+                  x: number,
+                  y: number,
+                  width: number,
+                  height: number,
+                ) => {
+                  draw = { x, y, width, height }
+                },
+                getImageData: (
+                  _x: number,
+                  _y: number,
+                  w: number,
+                  h: number,
+                ) => {
+                  if (throwOnRead) {
+                    throw new DOMException('Tainted canvas', 'SecurityError')
+                  }
+
+                  const data = new Uint8ClampedArray(w * h * 4)
+
+                  for (let py = 0; py < h; py++) {
+                    for (let px = 0; px < w; px++) {
+                      const [r, g, b, a] = samplePixel(px, py, draw)
+                      const idx = (py * w + px) * 4
+
+                      data[idx] = r
+                      data[idx + 1] = g
+                      data[idx + 2] = b
+                      data[idx + 3] = a
+                    }
+                  }
+
+                  return { width: w, height: h, data } as ImageData
+                },
+              },
+      }
+
+      return canvas as unknown as HTMLCanvasElement
+    }
+  }
+
+  it('computes dimming from the finished cropped frame and reflects brighter crops on resize', () => {
+    const image = { naturalWidth: 1600, naturalHeight: 900 }
+    // Bright white edge strip (normalizedX >= 0.70) falls outside the centered
+    // portrait crop (400x800) but enters the wider landscape crop (800x400).
+    const createCanvas = makeMockCanvas((px, _py, draw) => {
+      const normalizedX = (px - draw.x) / draw.width
+
+      return normalizedX >= 0.7 ? [255, 255, 255, 255] : [10, 15, 20, 255]
+    })
+    const portrait = renderBackdropFrame(image, 400, 800, createCanvas)
+    const landscape = renderBackdropFrame(image, 800, 400, createCanvas)
+
+    expect(portrait).not.toBeNull()
+    expect(landscape).not.toBeNull()
+    expect(portrait!.dimming).toBe(0)
+    expect(landscape!.dimming).toBeGreaterThan(0.4)
+  })
+
+  it('returns null when canvas context is unavailable or tainted by CORS', () => {
+    const image = { naturalWidth: 400, naturalHeight: 300 }
+
+    expect(
+      renderBackdropFrame(
+        image,
+        400,
+        800,
+        makeMockCanvas(() => [0, 0, 0, 255], { throwOnRead: true }),
+      ),
+    ).toBeNull()
+
+    expect(
+      renderBackdropFrame(
+        image,
+        400,
+        800,
+        makeMockCanvas(() => [0, 0, 0, 255], { noContext: true }),
+      ),
+    ).toBeNull()
   })
 })
