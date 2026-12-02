@@ -15,7 +15,6 @@ import signOutInPlace from './signOutInPlace'
 type Props = {
   settings: PublicSettings
   missingSetting: string | null
-  siteUrl?: string
   // What a signed-in viewer can open: a Rewind, and its year while it's new,
   // or the other pages
   hasRewind: boolean
@@ -28,12 +27,11 @@ type Props = {
 export default function Home({
   settings,
   missingSetting,
-  siteUrl,
   hasRewind,
   hasStats,
   newRewindYear,
 }: Props) {
-  const { isLoading, error, handleLogin } = usePlexAuth(siteUrl)
+  const { isLoading, error, handleLogin } = usePlexAuth()
   const { data: session, status } = useSession()
   const isLoggedIn = status === 'authenticated'
   const t = useTranslations('Home')
