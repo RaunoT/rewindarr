@@ -178,6 +178,49 @@ describe('isAllowedImageUrl', () => {
     ).toBe(false)
   })
 
+  it("allows Tracearr's image proxy with a Jellyfin image path", () => {
+    const settings = tracearrSettings('https://example.com/tracearr/')
+    const proxy = (url: string) =>
+      `https://example.com/tracearr/api/v1/images/proxy?server=1&url=${encodeURIComponent(url)}&width=360`
+    const id = '0123456789abcdef0123456789abcdef'
+
+    expect(
+      isAllowedImageUrl(proxy(`/Items/${id}/Images/Primary`), settings),
+    ).toBe(true)
+    expect(
+      isAllowedImageUrl(proxy(`/Items/${id}/Images/Backdrop/0`), settings),
+    ).toBe(true)
+    expect(
+      isAllowedImageUrl(proxy(`/Users/${id}/Images/Primary`), settings),
+    ).toBe(true)
+    expect(
+      isAllowedImageUrl(
+        proxy('/Items/01234567-89ab-cdef-0123-456789abcdef/Images/Primary'),
+        settings,
+      ),
+    ).toBe(true)
+  })
+
+  it.each([
+    '/Items/0123456789abcdef0123456789abcdef/Images/Primary?tag=x',
+    '/Items/0123456789abcdef0123456789abcdef/Images/Primary/../../../System/Info',
+    '/Items/0123456789abcdef0123456789abcdef/Download',
+    '/Items/0123456789abcdef0123456789abcdef/Images/Other',
+    '/Items/not-an-id/Images/Primary',
+    '/Users/0123456789abcdef0123456789abcdef',
+    '/System/Info',
+    '/Videos/0123456789abcdef0123456789abcdef/stream',
+  ])("rejects Tracearr's image proxy with %s", (path) => {
+    const settings = tracearrSettings('https://example.com/tracearr/')
+
+    expect(
+      isAllowedImageUrl(
+        `https://example.com/tracearr/api/v1/images/proxy?server=1&url=${encodeURIComponent(path)}`,
+        settings,
+      ),
+    ).toBe(false)
+  })
+
   it('ignores the Tracearr server when Tautulli is the source', () => {
     const settings = tracearrSettings()
 

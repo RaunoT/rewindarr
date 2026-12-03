@@ -20,6 +20,11 @@ const TAUTULLI_IMAGE_PARAMS = [
 // transcoder, which in turn fetches whatever URL it is given.
 const PLEX_IMAGE_PATH =
   /^\/library\/metadata\/\d+\/(thumb|art|banner|clearLogo|poster)(\/\d+)?$/
+// Jellyfin's artwork and avatars, at paths like /Items/<id>/Images/Primary
+// and /Users/<id>/Images/Primary. Tracearr fetches them with the server's API
+// key, so only image paths of a well-formed item or user ID get through.
+const JELLYFIN_IMAGE_PATH =
+  /^\/(Items|Users)\/([0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/Images\/(Primary|Art|Backdrop|Banner|Logo|Thumb|Disc|Box|BoxRear|Screenshot|Menu|Chapter|Profile)(\/\d+)?$/i
 const MAX_DIMENSION = 2000
 const TMDB_IMAGE_HOST = 'image.tmdb.org'
 // Deezer's artist pictures, for artists the media server has none of
@@ -99,7 +104,7 @@ export function getTautulliImageUrl(
 }
 
 // Tracearr hands the `url` param to the media server, so it gets the same
-// check as Tautulli's `img`.
+// check as Tautulli's `img`, or Jellyfin's equivalent.
 function isTracearrImageUrl(url: URL, settings: Settings): boolean {
   if (!isTracearrSource(settings) || !isHttp(url)) {
     return false
@@ -116,7 +121,9 @@ function isTracearrImageUrl(url: URL, settings: Settings): boolean {
 
   return (
     url.pathname === `${basePath}${TRACEARR_IMAGE_PATH}` &&
-    (mediaPath === null || PLEX_IMAGE_PATH.test(mediaPath))
+    (mediaPath === null ||
+      PLEX_IMAGE_PATH.test(mediaPath) ||
+      JELLYFIN_IMAGE_PATH.test(mediaPath))
   )
 }
 
