@@ -219,7 +219,7 @@
       "token": "Token (valikuline)",
       "tokenDescription": "Laseb Rewind'il mängida muusikat sinu kogust. <link>Kuidas seda leida?</link>",
       "optionalService": "{service} (valikuline)",
-      "plexUrlHelp": "Lisab lingid, mis avavad pealkirjad Plexis",
+      "plexUrlHelp": "Lisab lingid, mis avavad pealkirjad Plexis, ning võimaldab sidumata Tracearri serveri omanikul sisse logida",
       "jellyfinUrlHelp": "Sisselogimiseks ja linkideks, mis avavad pealkirjad Jellyfinis",
       "test": "Testi",
       "testService": "Testi teenust {service}",

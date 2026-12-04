@@ -219,7 +219,7 @@
       "token": "Token (opcjonalny)",
       "tokenDescription": "Umożliwia odtwarzanie muzyki z biblioteki w Rewind. <link>Jak znaleźć token?</link>",
       "optionalService": "{service} (opcjonalnie)",
-      "plexUrlHelp": "Dodaje odnośniki do tytułów w Plex",
+      "plexUrlHelp": "Dodaje odnośniki do tytułów w Plex i umożliwia logowanie niepowiązanemu właścicielowi serwera Tracearr",
       "jellyfinUrlHelp": "Umożliwia logowanie i otwieranie tytułów w Jellyfin",
       "test": "Sprawdź połączenie",
       "testService": "Sprawdź połączenie z {service}",

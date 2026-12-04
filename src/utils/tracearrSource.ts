@@ -37,6 +37,7 @@ import {
   toInactiveUserRow,
 } from './playStats'
 import { getSnapshot, isString, saveSnapshot } from './sourceSnapshot'
+import { normalizeUrl } from './url'
 
 // The saved ID stands in while the media server is down
 async function getMediaServer(): Promise<MediaServer | null> {
@@ -98,9 +99,9 @@ function readTracearrPlexContext(): TracearrPlexContext {
   return {
     statisticsSource,
     mediaServerType,
-    tracearrUrl: tracearrUrl.replace(/\/+$/, ''),
+    tracearrUrl: normalizeUrl(tracearrUrl),
     tracearrServerId,
-    plexUrl: plexUrl.replace(/\/+$/, ''),
+    plexUrl: normalizeUrl(plexUrl),
   }
 }
 
@@ -120,15 +121,19 @@ async function verifyLivePlexOwnership(
   plexUrl: string,
   candidate: PlexOwnerCandidate,
 ): Promise<'ok' | 'denied' | 'unavailable'> {
-  const machineId = await fetchLivePlexServerId(plexUrl)
-
-  if (!machineId) {
-    return 'unavailable'
-  }
-
   const ownedServers = await candidate.getOwnedServers()
 
   if (!ownedServers) {
+    return 'unavailable'
+  }
+
+  if (ownedServers.length === 0) {
+    return 'denied'
+  }
+
+  const machineId = await fetchLivePlexServerId(plexUrl)
+
+  if (!machineId) {
     return 'unavailable'
   }
 
@@ -143,7 +148,7 @@ async function verifyLivePlexOwnership(
 
 function warnMissingPlexUrl(): void {
   console.warn(
-    '[AUTH] - Tracearr has an unlinked Plex server owner, but no Plex URL is configured to verify ownership. Set plexUrl in Rewindarr settings (or config/settings.json) or link the owner account with Plex in Tracearr.',
+    '[AUTH] - Tracearr has an unlinked Plex server owner, but no Plex URL is configured to verify ownership. Set connection.plexUrl in config/settings.json (or Rewindarr settings) using http:// for a local IP or a valid HTTPS hostname, or link the owner account with Plex in Tracearr.',
   )
 }
 

@@ -668,6 +668,52 @@ describe('claimPlexOwner', () => {
     expect(fetchLivePlexServerId).not.toHaveBeenCalled()
     expect(verifyLivePlexAdminAccess).not.toHaveBeenCalled()
     expect(claimTracearrOwner).not.toHaveBeenCalled()
+
+    vi.mocked(getSettings).mockReturnValue(plexSettings({ plexUrl: '   ' }))
+
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers,
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+    expect(warn).toHaveBeenCalledTimes(2)
+    expect(getOwnedServers).not.toHaveBeenCalled()
+    expect(fetchLivePlexServerId).not.toHaveBeenCalled()
+  })
+
+  it('trims whitespace around plexUrl before calling Plex verification helpers', async () => {
+    vi.mocked(getSettings).mockReturnValue(
+      plexSettings({ plexUrl: '  http://plex:32400/  ' }),
+    )
+
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'machine-1', accessToken: 'server-token-1' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'member', isAdmin: true })
+    expect(fetchLivePlexServerId).toHaveBeenCalledWith('http://plex:32400')
+    expect(verifyLivePlexAdminAccess).toHaveBeenCalledWith(
+      'http://plex:32400',
+      'server-token-1',
+    )
+  })
+
+  it('denies immediately without calling Plex when the signing-in user owns no servers', async () => {
+    vi.mocked(fetchLivePlexServerId).mockResolvedValueOnce(null)
+
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [],
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+    expect(fetchLivePlexServerId).not.toHaveBeenCalled()
+    expect(verifyLivePlexAdminAccess).not.toHaveBeenCalled()
+    expect(claimTracearrOwner).not.toHaveBeenCalled()
   })
 
   it('rejects a user who does not own the live Plex server without calling /accounts', async () => {
@@ -868,6 +914,22 @@ describe('revalidatePlexOwner', () => {
         ],
       }),
     ).resolves.toEqual({ status: 'notMember' })
+  })
+
+  it('clears the saved binding and rejects when the former owner owns no Plex servers without calling Plex', async () => {
+    await expect(
+      tracearrSource.revalidatePlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [],
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+    expect(fetchLivePlexServerId).not.toHaveBeenCalled()
+    expect(verifyLivePlexAdminAccess).not.toHaveBeenCalled()
+    expect(clearTracearrOwner).toHaveBeenCalledWith(
+      historyKey,
+      savedBinding,
+      expect.objectContaining({ canCommit: expect.any(Function) }),
+    )
   })
 
   it('clears the saved binding and rejects when the former owner loses Plex ownership', async () => {
