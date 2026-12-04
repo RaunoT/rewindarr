@@ -1,10 +1,18 @@
-import { ServerMembership } from '@/types/statsSource'
+import { OwnedPlexServer, ServerMembership } from '@/types/statsSource'
 import { AuthOptions, User } from 'next-auth'
 import { JWT } from 'next-auth/jwt'
 import CredentialsProvider from 'next-auth/providers/credentials'
-import { PLEX_API_ENDPOINT } from '../utils/constants'
+import { PLEX_API_ENDPOINT, PLEX_PRODUCT_NAME } from '../utils/constants'
 import getSettings from '../utils/getSettings'
-import { getServerUser } from '../utils/statsSource'
+import {
+  claimPlexOwner,
+  getServerUser,
+  revalidatePlexOwner,
+} from '../utils/statsSource'
+import {
+  getOwnerBindingChangedAt,
+  getOwnerBindingStamp,
+} from '../utils/tracearrOwner'
 import {
   authenticateJellyfinQuickConnect,
   authenticateJellyfinUser,
@@ -59,10 +67,135 @@ async function getPlexUser(authToken: string): Promise<PlexUser | null> {
   }
 }
 
+type PlexServerResource = {
+  clientIdentifier: string
+  accessToken?: string
+}
+
+function isOwnedPlexServerResource(
+  value: unknown,
+): value is PlexServerResource {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+
+  const resource = value as {
+    owned?: unknown
+    provides?: unknown
+    clientIdentifier?: unknown
+  }
+
+  return (
+    resource.owned === true &&
+    typeof resource.clientIdentifier === 'string' &&
+    resource.clientIdentifier.length > 0 &&
+    typeof resource.provides === 'string' &&
+    resource.provides
+      .split(',')
+      .map((part) => part.trim())
+      .includes('server')
+  )
+}
+
+async function getOwnedPlexServers(
+  authToken: string,
+): Promise<OwnedPlexServer[] | null> {
+  try {
+    const res = await fetch(
+      `${PLEX_API_ENDPOINT}/resources?includeHttps=1&includeRelay=0`,
+      {
+        headers: {
+          Accept: 'application/json',
+          'X-Plex-Token': authToken,
+          'X-Plex-Product': PLEX_PRODUCT_NAME,
+          'X-Plex-Client-Identifier': PLEX_PRODUCT_NAME.toLowerCase(),
+        },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(PLEX_USER_TIMEOUT_MS),
+      },
+    )
+
+    if (!res.ok) {
+      await res.body?.cancel()
+      console.error(
+        '[AUTH] - Failed to fetch owned Plex servers!',
+        res.status,
+        res.statusText,
+      )
+
+      return null
+    }
+
+    const resources: unknown = await res.json()
+
+    if (!Array.isArray(resources)) {
+      console.error('[AUTH] - Unexpected Plex resources response!')
+
+      return null
+    }
+
+    const servers = new Map<string, OwnedPlexServer>()
+    const withExplicitToken = new Set<string>()
+
+    for (const resource of resources) {
+      if (!isOwnedPlexServerResource(resource)) {
+        continue
+      }
+
+      const explicitToken =
+        typeof resource.accessToken === 'string' &&
+        resource.accessToken.length > 0
+          ? resource.accessToken
+          : ''
+
+      if (servers.has(resource.clientIdentifier)) {
+        if (
+          !explicitToken ||
+          withExplicitToken.has(resource.clientIdentifier)
+        ) {
+          continue
+        }
+      }
+
+      if (explicitToken) {
+        withExplicitToken.add(resource.clientIdentifier)
+      }
+
+      servers.set(resource.clientIdentifier, {
+        id: resource.clientIdentifier,
+        accessToken: explicitToken || authToken,
+      })
+    }
+
+    return Array.from(servers.values())
+  } catch (error) {
+    console.error('[AUTH] - Error getting owned Plex servers!', error)
+
+    return null
+  }
+}
+
 // Throws the reason a user can't sign in, for one the server doesn't have or
 // when the source can't be asked
-async function checkMembership(id: string, email: string) {
-  const serverUser = await getServerUser(id, email)
+async function checkMembership(
+  id: string,
+  email: string,
+  plexOwner?: {
+    claim: () => Promise<ServerMembership>
+    revalidate: () => Promise<ServerMembership>
+  },
+) {
+  let serverUser = await getServerUser(id, email)
+
+  if (serverUser.status === 'notMember' && plexOwner) {
+    serverUser = await plexOwner.claim()
+  } else if (
+    serverUser.status === 'member' &&
+    serverUser.needsOwnerRevalidation &&
+    plexOwner
+  ) {
+    serverUser = await plexOwner.revalidate()
+  }
 
   if (serverUser.status === 'unavailable') {
     console.error(
@@ -73,6 +206,7 @@ async function checkMembership(id: string, email: string) {
   }
 
   if (serverUser.status === 'notMember') {
+    forgetUserChecks(id)
     console.error(`[AUTH] - User ${id} does not belong to this server!`)
 
     throw new LoginError('noAccess')
@@ -96,7 +230,14 @@ export async function authorizePlexUser(authToken: string): Promise<User> {
 
   // Tautulli and Tracearr compare IDs as strings.
   const id = String(plexUser.id)
-  const serverUser = await checkMembership(id, plexUser.email)
+  const candidate = {
+    userId: id,
+    getOwnedServers: () => getOwnedPlexServers(authToken),
+  }
+  const serverUser = await checkMembership(id, plexUser.email, {
+    claim: () => claimPlexOwner(candidate),
+    revalidate: () => revalidatePlexOwner(candidate),
+  })
 
   return {
     id,
@@ -206,8 +347,18 @@ function rememberCheck(key: string, check: Check) {
   }
 }
 
+function forgetUserChecks(userId: string) {
+  const prefix = `${userId}|`
+
+  for (const key of checks.keys()) {
+    if (key.startsWith(prefix)) {
+      checks.delete(key)
+    }
+  }
+}
+
 async function checkServerUser(token: JWT): Promise<Check> {
-  const key = `${token.id}|${token.email ?? ''}`
+  const key = `${token.id}|${token.email ?? ''}|${getOwnerBindingStamp()}`
   const known = checks.get(key)
 
   if (known && isCurrent(known)) {
@@ -246,7 +397,14 @@ async function checkServerUser(token: JWT): Promise<Check> {
 // ends a session in next-auth v4: the session cookie is cleared and
 // getServerSession returns null.
 export async function recheckServerUser(token: JWT): Promise<JWT> {
-  if (Date.now() - (token.checkedAt ?? 0) <= USER_RECHECK_INTERVAL) {
+  const previousCheckedAt = token.checkedAt ?? 0
+  const bindingChanged =
+    !!token.isAdmin && getOwnerBindingChangedAt() > previousCheckedAt
+
+  if (
+    !bindingChanged &&
+    Date.now() - previousCheckedAt <= USER_RECHECK_INTERVAL
+  ) {
     return token
   }
 

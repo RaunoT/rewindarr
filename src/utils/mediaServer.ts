@@ -79,6 +79,114 @@ export async function fetchMediaServerId(
   }
 }
 
+export type PlexAdminAccessResult = 'ok' | 'denied' | 'unavailable'
+
+// Reads the live machineIdentifier from Plex without snapshots or backoff,
+// used to verify server ownership during login.
+export async function fetchLivePlexServerId(
+  url: string,
+): Promise<string | null> {
+  const baseUrl = url.replace(/\/+$/, '')
+
+  try {
+    const res = await fetch(`${baseUrl}${getIdentityPath('plex')}`, {
+      headers: {
+        Accept: 'application/json',
+      },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(IDENTITY_TIMEOUT_MS),
+    })
+
+    if (!res.ok) {
+      await res.body?.cancel()
+      console.error(
+        `[PLEX] - Couldn't verify live server ID at ${baseUrl}!`,
+        res.status,
+        res.statusText,
+      )
+
+      return null
+    }
+
+    return readServerId('plex', await res.json()) || null
+  } catch (error) {
+    console.error(
+      `[PLEX] - Couldn't verify live server ID at ${baseUrl}!`,
+      error,
+    )
+
+    return null
+  }
+}
+
+// Verifies live admin access on Plex's admin-only `/accounts` endpoint
+// (confirming Account ID 1 is returned) without following token redirects.
+export async function verifyLivePlexAdminAccess(
+  url: string,
+  token: string,
+): Promise<PlexAdminAccessResult> {
+  if (!token) {
+    return 'denied'
+  }
+
+  const baseUrl = url.replace(/\/+$/, '')
+
+  try {
+    const res = await fetch(`${baseUrl}/accounts`, {
+      headers: {
+        Accept: 'application/json',
+        'X-Plex-Token': token,
+      },
+      cache: 'no-store',
+      // Never follow redirects carrying a server access token.
+      redirect: 'manual',
+      signal: AbortSignal.timeout(IDENTITY_TIMEOUT_MS),
+    })
+
+    if (res.status === 401 || res.status === 403) {
+      await res.body?.cancel()
+
+      return 'denied'
+    }
+
+    if (!res.ok) {
+      await res.body?.cancel()
+      console.error(
+        `[PLEX] - Couldn't verify owner account at ${baseUrl}!`,
+        res.status,
+        res.statusText,
+      )
+
+      return 'unavailable'
+    }
+
+    const data = (await res.json()) as {
+      MediaContainer?: { Account?: unknown }
+    }
+    const accounts = data?.MediaContainer?.Account
+
+    if (!Array.isArray(accounts)) {
+      return 'unavailable'
+    }
+
+    const hasOwnerAccount = accounts.some(
+      (entry) =>
+        typeof entry === 'object' &&
+        entry !== null &&
+        String((entry as { id?: unknown }).id) === '1',
+    )
+
+    return hasOwnerAccount ? 'ok' : 'unavailable'
+  } catch (error) {
+    console.error(
+      `[PLEX] - Couldn't verify owner account at ${baseUrl}!`,
+      error,
+    )
+
+    return 'unavailable'
+  }
+}
+
 // Jellyfin keeps IDs without dashes, but some clients write them with
 export function normalizeJellyfinId(id: string): string {
   return id.replaceAll('-', '').toLowerCase()

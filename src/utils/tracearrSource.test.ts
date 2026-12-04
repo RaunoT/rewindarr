@@ -4,6 +4,9 @@ import { cloneDeep } from 'lodash'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SETTINGS } from './constants'
 import {
+  claimTracearrOwner,
+  clearTracearrOwner,
+  getClaimableTracearrOwner,
   getTracearrMedia,
   getTracearrPlays,
   getTracearrServerUsers,
@@ -11,10 +14,19 @@ import {
   getTracearrUsers,
 } from './fetchTracearr'
 import getSettings from './getSettings'
+import {
+  fetchLivePlexServerId,
+  fetchMediaServerId,
+  verifyLivePlexAdminAccess,
+} from './mediaServer'
+import { getSnapshot } from './sourceSnapshot'
 import tracearrSource, { getTracearrMediaData } from './tracearrSource'
 
 vi.mock('./fetchTracearr', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./fetchTracearr')>()),
+  claimTracearrOwner: vi.fn(),
+  clearTracearrOwner: vi.fn(),
+  getClaimableTracearrOwner: vi.fn(),
   getTracearrMedia: vi.fn(),
   getTracearrPlays: vi.fn(),
   getTracearrServerUsers: vi.fn(),
@@ -23,6 +35,11 @@ vi.mock('./fetchTracearr', async (importOriginal) => ({
 }))
 vi.mock('./getSettings', () => ({ default: vi.fn() }))
 vi.mock('./fetchTmdb', () => ({ default: vi.fn() }))
+vi.mock('./mediaServer', () => ({
+  fetchLivePlexServerId: vi.fn(),
+  fetchMediaServerId: vi.fn(),
+  verifyLivePlexAdminAccess: vi.fn(),
+}))
 vi.mock('./sourceSnapshot', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./sourceSnapshot')>()),
   dropStaleSnapshots: vi.fn(),
@@ -368,6 +385,43 @@ describe('getServerUser', () => {
     })
   })
 
+  it('looks up only by userId', async () => {
+    vi.mocked(getTracearrUser).mockResolvedValue({
+      identityId: 'alice',
+      userId: '1',
+      username: 'alice',
+      friendlyName: 'Alice',
+      email: 'alice@example.com',
+      isAdmin: true,
+    })
+
+    await expect(
+      tracearrSource.getServerUser('1', 'alice@example.com'),
+    ).resolves.toEqual({
+      status: 'member',
+      isAdmin: true,
+    })
+    expect(getTracearrUser).toHaveBeenCalledWith('1')
+
+    vi.mocked(getTracearrUser).mockResolvedValueOnce({
+      identityId: 'owner-uuid',
+      userId: '3135018',
+      username: 'PlexOwner',
+      friendlyName: 'Owner',
+      email: '',
+      isAdmin: true,
+      fromSavedBinding: true,
+    })
+
+    await expect(
+      tracearrSource.getServerUser('3135018', 'owner@example.com'),
+    ).resolves.toEqual({
+      status: 'member',
+      isAdmin: true,
+      needsOwnerRevalidation: true,
+    })
+  })
+
   it('does not count a user Tracearr does not list', async () => {
     vi.mocked(getTracearrUser).mockResolvedValue(undefined)
 
@@ -382,6 +436,487 @@ describe('getServerUser', () => {
     await expect(tracearrSource.getServerUser('1', '')).resolves.toEqual({
       status: 'unavailable',
     })
+  })
+})
+
+function plexSettings(overrides?: {
+  tracearrServerId?: string
+  plexUrl?: string
+}) {
+  const settings = cloneDeep(DEFAULT_SETTINGS)
+
+  settings.connection.statisticsSource = 'tracearr'
+  settings.connection.mediaServerType = 'plex'
+  settings.connection.tracearrUrl = 'http://tracearr:3000'
+  settings.connection.tracearrServerId = overrides?.tracearrServerId ?? 's1'
+  settings.connection.plexUrl =
+    overrides?.plexUrl !== undefined ? overrides.plexUrl : 'http://plex:32400/'
+
+  return settings
+}
+
+describe('claimPlexOwner', () => {
+  const historyKey = 'tracearr|http://tracearr:3000|s1'
+  const foundOwner = {
+    status: 'found' as const,
+    owner: {
+      historyKey,
+      serverId: 's1',
+      identityId: 'owner-uuid',
+      resolvedFromSavedBinding: false,
+    },
+  }
+
+  beforeEach(() => {
+    vi.mocked(getSettings).mockReturnValue(plexSettings())
+    vi.mocked(getClaimableTracearrOwner).mockResolvedValue(foundOwner)
+    vi.mocked(fetchLivePlexServerId).mockResolvedValue('machine-1')
+    vi.mocked(verifyLivePlexAdminAccess).mockResolvedValue('ok')
+    vi.mocked(claimTracearrOwner).mockResolvedValue(true)
+    vi.mocked(clearTracearrOwner).mockResolvedValue(true)
+  })
+
+  it('binds and admits the owner when live /identity, plex.tv ownership, /accounts admin check, and fresh recheck succeed', async () => {
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'machine-1', accessToken: 'server-token-1' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'member', isAdmin: true })
+    expect(fetchLivePlexServerId).toHaveBeenCalledWith('http://plex:32400')
+    expect(verifyLivePlexAdminAccess).toHaveBeenCalledWith(
+      'http://plex:32400',
+      'server-token-1',
+    )
+    expect(getClaimableTracearrOwner).toHaveBeenNthCalledWith(1, '3135018')
+    expect(getClaimableTracearrOwner).toHaveBeenNthCalledWith(2, '3135018', {
+      fresh: true,
+    })
+    expect(claimTracearrOwner).toHaveBeenCalledWith(
+      historyKey,
+      'owner-uuid',
+      '3135018',
+      expect.objectContaining({
+        expectedPrevious: undefined,
+        canCommit: expect.any(Function),
+      }),
+    )
+    expect(fetchMediaServerId).not.toHaveBeenCalled()
+    expect(getSnapshot).not.toHaveBeenCalled()
+  })
+
+  it('supports ownership transfer via expectedPrevious when a stale saved binding existed', async () => {
+    const oldBinding = { identityId: 'owner-uuid', plexId: '111111' }
+
+    vi.mocked(getClaimableTracearrOwner).mockResolvedValue({
+      status: 'found',
+      owner: {
+        historyKey,
+        serverId: 's1',
+        identityId: 'owner-uuid',
+        storedBinding: oldBinding,
+        resolvedFromSavedBinding: true,
+      },
+    })
+
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'machine-1', accessToken: 'server-token-1' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'member', isAdmin: true })
+    expect(claimTracearrOwner).toHaveBeenCalledWith(
+      historyKey,
+      'owner-uuid',
+      '3135018',
+      expect.objectContaining({
+        expectedPrevious: oldBinding,
+      }),
+    )
+
+    // Transfer also passes expectedPrevious when the old binding was not resolved as admin
+    const staleIdentityBinding = {
+      identityId: 'former-owner-uuid',
+      plexId: '222222',
+    }
+
+    vi.mocked(getClaimableTracearrOwner).mockResolvedValue({
+      status: 'found',
+      owner: {
+        historyKey,
+        serverId: 's1',
+        identityId: 'owner-uuid',
+        storedBinding: staleIdentityBinding,
+        resolvedFromSavedBinding: false,
+      },
+    })
+
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'machine-1', accessToken: 'server-token-1' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'member', isAdmin: true })
+    expect(claimTracearrOwner).toHaveBeenLastCalledWith(
+      historyKey,
+      'owner-uuid',
+      '3135018',
+      expect.objectContaining({
+        expectedPrevious: staleIdentityBinding,
+      }),
+    )
+  })
+
+  it('aborts without committing when settings change mid-claim', async () => {
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => {
+          vi.mocked(getSettings).mockReturnValue(
+            plexSettings({ tracearrServerId: 's2' }),
+          )
+
+          return [{ id: 'machine-1', accessToken: 'server-token-1' }]
+        },
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+    expect(claimTracearrOwner).not.toHaveBeenCalled()
+  })
+
+  it('aborts without committing when the fresh pre-commit roster recheck changes', async () => {
+    vi.mocked(getClaimableTracearrOwner)
+      .mockResolvedValueOnce(foundOwner)
+      .mockResolvedValueOnce({ status: 'none' })
+
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'machine-1', accessToken: 'server-token-1' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+
+    vi.mocked(getClaimableTracearrOwner)
+      .mockResolvedValueOnce(foundOwner)
+      .mockResolvedValueOnce({
+        status: 'found',
+        owner: {
+          historyKey,
+          serverId: 's1',
+          identityId: 'different-owner-uuid',
+          resolvedFromSavedBinding: false,
+        },
+      })
+
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'machine-1', accessToken: 'server-token-1' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+
+    // A concurrent owner claiming the same identity mid-verification also aborts
+    vi.mocked(getClaimableTracearrOwner)
+      .mockResolvedValueOnce(foundOwner)
+      .mockResolvedValueOnce({
+        status: 'found',
+        owner: {
+          historyKey,
+          serverId: 's1',
+          identityId: 'owner-uuid',
+          storedBinding: { identityId: 'owner-uuid', plexId: '777777' },
+          resolvedFromSavedBinding: true,
+        },
+      })
+
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'machine-1', accessToken: 'server-token-1' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+    expect(claimTracearrOwner).not.toHaveBeenCalled()
+  })
+
+  it('requires a configured Plex URL and does not fall back to profile matching', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const getOwnedServers = vi.fn(async () => [
+      { id: 'machine-1', accessToken: 'server-token-1' },
+    ])
+
+    vi.mocked(getSettings).mockReturnValue(plexSettings({ plexUrl: '' }))
+
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers,
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(getOwnedServers).not.toHaveBeenCalled()
+    expect(fetchLivePlexServerId).not.toHaveBeenCalled()
+    expect(verifyLivePlexAdminAccess).not.toHaveBeenCalled()
+    expect(claimTracearrOwner).not.toHaveBeenCalled()
+  })
+
+  it('rejects a user who does not own the live Plex server without calling /accounts', async () => {
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'other-machine', accessToken: 'other-token' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+    expect(verifyLivePlexAdminAccess).not.toHaveBeenCalled()
+    expect(claimTracearrOwner).not.toHaveBeenCalled()
+  })
+
+  it('rejects when /accounts denies admin access or claimTracearrOwner loses a race', async () => {
+    vi.mocked(verifyLivePlexAdminAccess).mockResolvedValueOnce('denied')
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'machine-1', accessToken: 'server-token-1' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+    expect(claimTracearrOwner).not.toHaveBeenCalled()
+
+    vi.mocked(claimTracearrOwner).mockResolvedValueOnce(false)
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'machine-1', accessToken: 'server-token-1' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+  })
+
+  it('propagates unavailable and notMember states from Tracearr or live Plex checks', async () => {
+    const getOwnedServers = vi.fn(async () => [
+      { id: 'machine-1', accessToken: 'server-token-1' },
+    ])
+
+    vi.mocked(getClaimableTracearrOwner).mockResolvedValueOnce({
+      status: 'unavailable',
+    })
+    await expect(
+      tracearrSource.claimPlexOwner!({ userId: '3135018', getOwnedServers }),
+    ).resolves.toEqual({ status: 'unavailable' })
+
+    vi.mocked(getClaimableTracearrOwner).mockResolvedValueOnce({
+      status: 'none',
+    })
+    await expect(
+      tracearrSource.claimPlexOwner!({ userId: '3135018', getOwnedServers }),
+    ).resolves.toEqual({ status: 'notMember' })
+
+    vi.mocked(fetchLivePlexServerId).mockResolvedValueOnce(null)
+    vi.mocked(getSnapshot).mockResolvedValue('cached-machine')
+    await expect(
+      tracearrSource.claimPlexOwner!({ userId: '3135018', getOwnedServers }),
+    ).resolves.toEqual({ status: 'unavailable' })
+
+    await expect(
+      tracearrSource.claimPlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => null,
+      }),
+    ).resolves.toEqual({ status: 'unavailable' })
+
+    vi.mocked(verifyLivePlexAdminAccess).mockResolvedValueOnce('unavailable')
+    await expect(
+      tracearrSource.claimPlexOwner!({ userId: '3135018', getOwnedServers }),
+    ).resolves.toEqual({ status: 'unavailable' })
+
+    vi.mocked(getClaimableTracearrOwner)
+      .mockResolvedValueOnce(foundOwner)
+      .mockResolvedValueOnce({ status: 'unavailable' })
+    await expect(
+      tracearrSource.claimPlexOwner!({ userId: '3135018', getOwnedServers }),
+    ).resolves.toEqual({ status: 'unavailable' })
+
+    expect(claimTracearrOwner).not.toHaveBeenCalled()
+  })
+})
+
+describe('revalidatePlexOwner', () => {
+  const historyKey = 'tracearr|http://tracearr:3000|s1'
+  const savedBinding = { identityId: 'owner-uuid', plexId: '3135018' }
+  const boundOwner = {
+    status: 'found' as const,
+    owner: {
+      historyKey,
+      serverId: 's1',
+      identityId: 'owner-uuid',
+      storedBinding: savedBinding,
+      resolvedFromSavedBinding: true,
+    },
+  }
+
+  beforeEach(() => {
+    vi.mocked(getSettings).mockReturnValue(plexSettings())
+    vi.mocked(getClaimableTracearrOwner).mockResolvedValue(boundOwner)
+    vi.mocked(fetchLivePlexServerId).mockResolvedValue('machine-1')
+    vi.mocked(verifyLivePlexAdminAccess).mockResolvedValue('ok')
+    vi.mocked(clearTracearrOwner).mockResolvedValue(true)
+  })
+
+  it('never falls back to member when claimable state disappears or Tracearr is unavailable', async () => {
+    const getOwnedServers = vi.fn()
+
+    vi.mocked(getClaimableTracearrOwner).mockResolvedValueOnce({
+      status: 'unavailable',
+    })
+    await expect(
+      tracearrSource.revalidatePlexOwner!({
+        userId: '3135018',
+        getOwnedServers,
+      }),
+    ).resolves.toEqual({ status: 'unavailable' })
+
+    vi.mocked(getClaimableTracearrOwner).mockResolvedValueOnce({
+      status: 'none',
+    })
+    await expect(
+      tracearrSource.revalidatePlexOwner!({
+        userId: '3135018',
+        getOwnedServers,
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+
+    vi.mocked(getClaimableTracearrOwner).mockResolvedValueOnce({
+      status: 'found',
+      owner: {
+        historyKey,
+        serverId: 's1',
+        identityId: 'owner-uuid',
+        storedBinding: { identityId: 'owner-uuid', plexId: 'other-id' },
+        resolvedFromSavedBinding: true,
+      },
+    })
+    await expect(
+      tracearrSource.revalidatePlexOwner!({
+        userId: '3135018',
+        getOwnedServers,
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+
+    vi.mocked(getClaimableTracearrOwner).mockResolvedValueOnce({
+      status: 'found',
+      owner: {
+        historyKey,
+        serverId: 's1',
+        identityId: 'owner-uuid',
+        storedBinding: savedBinding,
+        resolvedFromSavedBinding: false,
+      },
+    })
+    await expect(
+      tracearrSource.revalidatePlexOwner!({
+        userId: '3135018',
+        getOwnedServers,
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+
+    expect(fetchLivePlexServerId).not.toHaveBeenCalled()
+    expect(getOwnedServers).not.toHaveBeenCalled()
+  })
+
+  it('admits a saved-binding owner when live Plex verification and fresh recheck succeed', async () => {
+    await expect(
+      tracearrSource.revalidatePlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'machine-1', accessToken: 'server-token-1' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'member', isAdmin: true })
+    expect(clearTracearrOwner).not.toHaveBeenCalled()
+  })
+
+  it('rejects if plexUrl changes during the fresh roster recheck after Plex verification', async () => {
+    vi.mocked(getClaimableTracearrOwner)
+      .mockResolvedValueOnce(boundOwner)
+      .mockImplementationOnce(async () => {
+        vi.mocked(getSettings).mockReturnValue(
+          plexSettings({ plexUrl: 'http://other-plex:32400' }),
+        )
+
+        return boundOwner
+      })
+
+    await expect(
+      tracearrSource.revalidatePlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'machine-1', accessToken: 'server-token-1' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+  })
+
+  it('clears the saved binding and rejects when the former owner loses Plex ownership', async () => {
+    await expect(
+      tracearrSource.revalidatePlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'other-machine', accessToken: 'other-token' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+    expect(clearTracearrOwner).toHaveBeenCalledWith(
+      historyKey,
+      savedBinding,
+      expect.objectContaining({ canCommit: expect.any(Function) }),
+    )
+  })
+
+  it('keeps the binding intact during transient Plex outages', async () => {
+    vi.mocked(fetchLivePlexServerId).mockResolvedValueOnce(null)
+
+    await expect(
+      tracearrSource.revalidatePlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => [
+          { id: 'machine-1', accessToken: 'server-token-1' },
+        ],
+      }),
+    ).resolves.toEqual({ status: 'unavailable' })
+    expect(clearTracearrOwner).not.toHaveBeenCalled()
+  })
+
+  it('does not allow clearTracearrOwner to commit if settings change before clearing', async () => {
+    await expect(
+      tracearrSource.revalidatePlexOwner!({
+        userId: '3135018',
+        getOwnedServers: async () => {
+          vi.mocked(getSettings).mockReturnValue(
+            plexSettings({ tracearrServerId: 's2' }),
+          )
+
+          return [{ id: 'other-machine', accessToken: 'other-token' }]
+        },
+      }),
+    ).resolves.toEqual({ status: 'notMember' })
+
+    const clearCall = vi.mocked(clearTracearrOwner).mock.calls[0]
+
+    expect(clearCall?.[2]?.canCommit?.()).toBe(false)
   })
 })
 

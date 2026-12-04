@@ -14,7 +14,11 @@ import {
 import { getServerUser } from './utils/statsSource'
 
 vi.mock('./utils/getSettings', () => ({ default: vi.fn() }))
-vi.mock('./utils/statsSource', () => ({ getServerUser: vi.fn() }))
+vi.mock('./utils/statsSource', () => ({
+  claimPlexOwner: vi.fn(),
+  getServerUser: vi.fn(),
+  revalidatePlexOwner: vi.fn(),
+}))
 
 const SECRET = 'test-secret'
 

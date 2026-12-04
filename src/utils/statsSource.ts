@@ -5,6 +5,7 @@ import {
   LibrariesQuery,
   Library,
   MediaServer,
+  PlexOwnerCandidate,
   ServerMembership,
   SourceUser,
   StatsSource,
@@ -191,6 +192,22 @@ export async function getServerUser(
   email: string,
 ): Promise<ServerMembership> {
   return getStatsSource().getServerUser(userId, email)
+}
+
+export async function claimPlexOwner(
+  candidate: PlexOwnerCandidate,
+): Promise<ServerMembership> {
+  const claim = getStatsSource().claimPlexOwner
+
+  return claim ? claim(candidate) : { status: 'notMember' }
+}
+
+export async function revalidatePlexOwner(
+  candidate: PlexOwnerCandidate,
+): Promise<ServerMembership> {
+  const revalidate = getStatsSource().revalidatePlexOwner
+
+  return revalidate ? revalidate(candidate) : { status: 'notMember' }
 }
 
 export async function getUsersCount(settings: Settings) {

@@ -47,6 +47,13 @@ import {
   isObject,
   saveSnapshot,
 } from './sourceSnapshot'
+import {
+  claimOwnerBinding,
+  clearOwnerBinding,
+  getOwnerBindingStamp,
+  getSavedOwnerBinding,
+  TracearrOwnerBinding,
+} from './tracearrOwner'
 
 type QueryParams = {
   [key: string]: string | number | undefined
@@ -205,9 +212,12 @@ function cached<T>(
   name: string,
   load: () => Promise<T | null>,
   ttl = CACHE_TTL,
+  extraKey?: () => string,
 ) {
   return async (): Promise<T | null> => {
-    const key = getCacheKey()
+    const currentKey = () =>
+      extraKey ? `${getCacheKey()}|${extraKey()}` : getCacheKey()
+    const key = currentKey()
 
     let entry = state.cachedValues.get(name)
 
@@ -231,7 +241,7 @@ function cached<T>(
           if (
             result &&
             state.cachedValues.get(name) === current &&
-            getCacheKey() === key
+            currentKey() === key
           ) {
             current.value = result
             current.expiresAt = Date.now() + ttl
@@ -636,8 +646,30 @@ type ServerAccount = {
   names: string[]
 }
 
+export type ClaimableTracearrOwner = {
+  historyKey: string
+  serverId: string
+  identityId: string
+  // Actual binding currently stored for `historyKey` (used for strict CAS),
+  // even when it did not resolve this owner row.
+  storedBinding?: TracearrOwnerBinding
+  // True only when this owner row was actively resolved into `users` using
+  // `storedBinding`.
+  resolvedFromSavedBinding: boolean
+}
+
+export type ClaimableOwnerLookup =
+  | { status: 'found'; owner: ClaimableTracearrOwner }
+  | { status: 'none' }
+  | { status: 'unavailable' }
+
 type ServerUsers = {
   users: TracearrServerUser[]
+  // Selected-server Plex owners without a native Tracearr plex_account_id
+  // (either unlinked or resolved only through a saved verified binding).
+  claimableOwners: ClaimableTracearrOwner[]
+  // Native Plex IDs on the selected server (excluding saved bindings).
+  knownPlexIds: Set<string>
   // Every server's, so a stream on another server is matched among that
   // server's own people
   accounts: ServerAccount[]
@@ -650,8 +682,11 @@ type ServerUsers = {
 function getPlexUserId(
   user: TracearrUser,
   accounts: TracearrUserAccount[],
+  ownerAccount?: TracearrUserAccount,
 ): string | undefined {
   return (
+    ownerAccount?.plex_account_id ||
+    accounts.find((account) => account.plex_account_id)?.plex_account_id ||
     user.plex_account_id ||
     accounts.find(
       (account) => account.external_user_id !== PLEX_OWNER_ACCOUNT_ID,
@@ -659,7 +694,17 @@ function getPlexUserId(
   )
 }
 
-const getServerUsers = cached<ServerUsers>('users', async () => {
+function getActiveServerAccounts(
+  user: TracearrUser,
+  serverId: string,
+): TracearrUserAccount[] {
+  return (user.accounts ?? []).filter(
+    (account) => account.server_id === serverId && !account.removed_at,
+  )
+}
+
+async function loadServerUsers(): Promise<ServerUsers | null> {
+  const settings = getSettings()
   const [pages, server] = await Promise.all([
     fetchPages<TracearrUser>('users'),
     getSelectedServer(),
@@ -669,19 +714,70 @@ const getServerUsers = cached<ServerUsers>('users', async () => {
     return null
   }
 
+  const historyKey = getHistoryKey(settings, server.server_id)
   const isPlex = server.server_type === 'plex'
+  const knownPlexIds = new Set<string>()
+
+  if (isPlex) {
+    for (const user of pages.items) {
+      const accounts = getActiveServerAccounts(user, server.server_id)
+
+      if (!accounts.length) {
+        continue
+      }
+
+      const ownerAccount = accounts.find(
+        (account) => account.external_user_id === PLEX_OWNER_ACCOUNT_ID,
+      )
+      const plexId = getPlexUserId(user, accounts, ownerAccount)
+
+      if (plexId) {
+        knownPlexIds.add(plexId)
+      }
+    }
+  }
+
+  const savedOwner = isPlex ? getSavedOwnerBinding(historyKey) : undefined
+  const claimableOwners: ClaimableTracearrOwner[] = []
   const users = pages.items.flatMap((user) => {
-    const accounts = (user.accounts ?? []).filter(
-      (account) =>
-        account.server_id === server.server_id && !account.removed_at,
-    )
+    const accounts = getActiveServerAccounts(user, server.server_id)
 
     if (!accounts.length) {
       return []
     }
 
+    const ownerAccount = isPlex
+      ? accounts.find(
+          (account) => account.external_user_id === PLEX_OWNER_ACCOUNT_ID,
+        )
+      : undefined
+    const plexId = isPlex
+      ? getPlexUserId(user, accounts, ownerAccount)
+      : undefined
+
+    let boundPlexId: string | undefined
+
+    if (isPlex && ownerAccount && !plexId) {
+      const hasMatchingBinding =
+        pages.isComplete &&
+        savedOwner?.identityId === user.id &&
+        !knownPlexIds.has(savedOwner.plexId)
+
+      if (hasMatchingBinding) {
+        boundPlexId = savedOwner.plexId
+      }
+
+      claimableOwners.push({
+        historyKey,
+        serverId: server.server_id,
+        identityId: user.id,
+        ...(savedOwner && { storedBinding: savedOwner }),
+        resolvedFromSavedBinding: hasMatchingBinding,
+      })
+    }
+
     const userId = isPlex
-      ? getPlexUserId(user, accounts)
+      ? (plexId ?? boundPlexId)
       : normalizeJellyfinId(accounts[0].external_user_id)
 
     if (!userId) {
@@ -692,14 +788,10 @@ const getServerUsers = cached<ServerUsers>('users', async () => {
       {
         identityId: user.id,
         userId,
-        username: accounts[0].username,
+        username: (ownerAccount ?? accounts[0]).username,
         friendlyName: user.identity_name || user.username,
         email: user.email || '',
-        isAdmin: isPlex
-          ? accounts.some(
-              (account) => account.external_user_id === PLEX_OWNER_ACCOUNT_ID,
-            )
-          : null,
+        isAdmin: isPlex ? !!ownerAccount : null,
       },
     ]
   })
@@ -713,8 +805,21 @@ const getServerUsers = cached<ServerUsers>('users', async () => {
       })),
   )
 
-  return { users, accounts, isComplete: pages.isComplete }
-})
+  return {
+    users,
+    claimableOwners,
+    knownPlexIds,
+    accounts,
+    isComplete: pages.isComplete,
+  }
+}
+
+const getServerUsers = cached<ServerUsers>(
+  'users',
+  loadServerUsers,
+  CACHE_TTL,
+  getOwnerBindingStamp,
+)
 
 // A list that stopped early is still good for the stats, which count who it
 // has. While Tracearr is down, the saved list stands in, without the emails.
@@ -731,19 +836,25 @@ export async function getTracearrServerUsers(): Promise<TracearrServerUser[]> {
     }))
   }
 
-  void saveSnapshot(
-    key,
-    list.users.map((user) => ({ ...user, email: '' })),
-  )
+  if (list.isComplete) {
+    void saveSnapshot(
+      key,
+      list.users.map((user) => ({ ...user, email: '' })),
+    )
+  }
 
   return list.users
+}
+
+export type TracearrUserLookup = TracearrServerUser & {
+  fromSavedBinding?: true
 }
 
 // Null when Tracearr couldn't be asked, or when the list stopped early and the
 // user isn't in it. Undefined when the whole list doesn't have the user.
 export async function getTracearrUser(
   userId: string,
-): Promise<TracearrServerUser | null | undefined> {
+): Promise<TracearrUserLookup | null | undefined> {
   const list = await getServerUsers()
 
   if (!list) {
@@ -752,7 +863,82 @@ export async function getTracearrUser(
 
   const user = list.users.find((user) => user.userId === userId)
 
-  return user ?? (list.isComplete ? undefined : null)
+  if (!user) {
+    return list.isComplete ? undefined : null
+  }
+
+  const fromSavedBinding = list.claimableOwners.some(
+    (owner) =>
+      owner.resolvedFromSavedBinding &&
+      owner.identityId === user.identityId &&
+      owner.storedBinding?.plexId === user.userId,
+  )
+
+  return fromSavedBinding ? { ...user, fromSavedBinding: true } : user
+}
+
+// Finds the single Plex owner on the selected server without a native
+// plex_account_id so login can claim or revalidate them against live Plex.
+export async function getClaimableTracearrOwner(
+  plexId: string,
+  options?: { fresh?: boolean },
+): Promise<ClaimableOwnerLookup> {
+  const list = options?.fresh ? await loadServerUsers() : await getServerUsers()
+
+  if (!list || !list.isComplete) {
+    return { status: 'unavailable' }
+  }
+
+  if (list.claimableOwners.length !== 1 || list.knownPlexIds.has(plexId)) {
+    return { status: 'none' }
+  }
+
+  return { status: 'found', owner: list.claimableOwners[0] }
+}
+
+export async function claimTracearrOwner(
+  historyKey: string,
+  identityId: string,
+  plexId: string,
+  options?: {
+    expectedPrevious?: TracearrOwnerBinding
+    canCommit?: () => boolean
+  },
+): Promise<boolean> {
+  const claimed = await claimOwnerBinding(
+    historyKey,
+    {
+      identityId,
+      plexId,
+    },
+    options,
+  )
+
+  if (!claimed) {
+    return false
+  }
+
+  state.cachedValues.delete('users')
+
+  const committed = getSavedOwnerBinding(historyKey)
+
+  return committed?.identityId === identityId && committed?.plexId === plexId
+}
+
+export async function clearTracearrOwner(
+  historyKey: string,
+  expected: TracearrOwnerBinding,
+  options?: {
+    canCommit?: () => boolean
+  },
+): Promise<boolean> {
+  const cleared = await clearOwnerBinding(historyKey, expected, options)
+
+  if (cleared) {
+    state.cachedValues.delete('users')
+  }
+
+  return cleared
 }
 
 // `/users` has no avatars, so they come from the plays already in memory.

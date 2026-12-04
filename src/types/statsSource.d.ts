@@ -284,9 +284,24 @@ export type FirstPlay = {
 // whether the user still belongs to the server. `isAdmin` is null when the
 // source can't tell, as Tracearr can't for Jellyfin.
 export type ServerMembership =
-  | { status: 'member'; isAdmin: boolean | null }
+  | {
+      status: 'member'
+      isAdmin: boolean | null
+      needsOwnerRevalidation?: boolean
+    }
   | { status: 'notMember' }
   | { status: 'unavailable' }
+
+export type OwnedPlexServer = {
+  id: string
+  accessToken: string
+}
+
+export type PlexOwnerCandidate = {
+  userId: string
+  // Owned Plex servers from plex.tv; null when plex.tv couldn't be reached.
+  getOwnedServers: () => Promise<OwnedPlexServer[] | null>
+}
 
 // What links that open an item in the media server need. Plex's go through
 // app.plex.tv, so only Jellyfin's use the URL.
@@ -317,6 +332,10 @@ export type StatsSource = {
   // Includes excluded users
   getUsers: () => Promise<SourceUser[]>
   getServerUser: (userId: string, email: string) => Promise<ServerMembership>
+  claimPlexOwner?: (candidate: PlexOwnerCandidate) => Promise<ServerMembership>
+  revalidatePlexOwner?: (
+    candidate: PlexOwnerCandidate,
+  ) => Promise<ServerMembership>
   getActivity: () => Promise<Activity | null>
   // In seconds. Excluded users are left out unless the query is for one user.
   getTotalDuration: (query: DurationQuery) => Promise<number>

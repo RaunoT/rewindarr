@@ -1,10 +1,14 @@
 import {
   ItemRow,
   MediaServer,
+  PlexOwnerCandidate,
   ServerMembership,
   StatsSource,
 } from '@/types/statsSource'
 import {
+  claimTracearrOwner,
+  clearTracearrOwner,
+  getClaimableTracearrOwner,
   getTracearrActivity,
   getTracearrFirstPlay,
   getTracearrHistoryReaders,
@@ -20,7 +24,11 @@ import {
 } from './fetchTracearr'
 import { SourceMediaData } from './getMediaAdditionalData'
 import getSettings from './getSettings'
-import { fetchMediaServerId } from './mediaServer'
+import {
+  fetchLivePlexServerId,
+  fetchMediaServerId,
+  verifyLivePlexAdminAccess,
+} from './mediaServer'
 import { getMediaServerUrl } from './mediaServerName'
 import {
   createPlayStats,
@@ -59,9 +67,237 @@ async function getServerUser(userId: string): Promise<ServerMembership> {
     return { status: 'unavailable' }
   }
 
-  return user
-    ? { status: 'member', isAdmin: user.isAdmin }
-    : { status: 'notMember' }
+  if (!user) {
+    return { status: 'notMember' }
+  }
+
+  return {
+    status: 'member',
+    isAdmin: user.isAdmin,
+    ...(user.fromSavedBinding && { needsOwnerRevalidation: true }),
+  }
+}
+
+type TracearrPlexContext = {
+  statisticsSource: string
+  mediaServerType: string
+  tracearrUrl: string
+  tracearrServerId: string
+  plexUrl: string
+}
+
+function readTracearrPlexContext(): TracearrPlexContext {
+  const {
+    statisticsSource,
+    mediaServerType,
+    tracearrUrl,
+    tracearrServerId,
+    plexUrl,
+  } = getSettings().connection
+
+  return {
+    statisticsSource,
+    mediaServerType,
+    tracearrUrl: tracearrUrl.replace(/\/+$/, ''),
+    tracearrServerId,
+    plexUrl: plexUrl.replace(/\/+$/, ''),
+  }
+}
+
+function isSameContext(expected: TracearrPlexContext): boolean {
+  const current = readTracearrPlexContext()
+
+  return (
+    current.statisticsSource === expected.statisticsSource &&
+    current.mediaServerType === expected.mediaServerType &&
+    current.tracearrUrl === expected.tracearrUrl &&
+    current.tracearrServerId === expected.tracearrServerId &&
+    current.plexUrl === expected.plexUrl
+  )
+}
+
+async function verifyLivePlexOwnership(
+  plexUrl: string,
+  candidate: PlexOwnerCandidate,
+): Promise<'ok' | 'denied' | 'unavailable'> {
+  const machineId = await fetchLivePlexServerId(plexUrl)
+
+  if (!machineId) {
+    return 'unavailable'
+  }
+
+  const ownedServers = await candidate.getOwnedServers()
+
+  if (!ownedServers) {
+    return 'unavailable'
+  }
+
+  const ownedServer = ownedServers.find((server) => server.id === machineId)
+
+  if (!ownedServer) {
+    return 'denied'
+  }
+
+  return verifyLivePlexAdminAccess(plexUrl, ownedServer.accessToken)
+}
+
+function warnMissingPlexUrl(): void {
+  console.warn(
+    '[AUTH] - Tracearr has an unlinked Plex server owner, but no Plex URL is configured to verify ownership. Set plexUrl in Rewindarr settings (or config/settings.json) or link the owner account with Plex in Tracearr.',
+  )
+}
+
+function sameBinding(
+  a?: { identityId: string; plexId: string },
+  b?: { identityId: string; plexId: string },
+): boolean {
+  return (
+    (!a && !b) ||
+    (!!a && !!b && a.identityId === b.identityId && a.plexId === b.plexId)
+  )
+}
+
+// Binds (or transfers) an unlinked Plex server owner in Tracearr once live
+// `/identity`, plex.tv ownership, and live `/accounts` admin access confirm
+// the signing-in account owns the configured Plex server.
+async function claimPlexOwner(
+  candidate: PlexOwnerCandidate,
+): Promise<ServerMembership> {
+  const context = readTracearrPlexContext()
+  const lookup = await getClaimableTracearrOwner(candidate.userId)
+
+  if (lookup.status === 'unavailable') {
+    return { status: 'unavailable' }
+  }
+
+  if (lookup.status === 'none') {
+    return { status: 'notMember' }
+  }
+
+  if (!context.plexUrl) {
+    warnMissingPlexUrl()
+
+    return { status: 'notMember' }
+  }
+
+  const verification = await verifyLivePlexOwnership(context.plexUrl, candidate)
+
+  if (verification === 'unavailable') {
+    return { status: 'unavailable' }
+  }
+
+  if (verification === 'denied') {
+    return { status: 'notMember' }
+  }
+
+  if (!isSameContext(context)) {
+    return { status: 'notMember' }
+  }
+
+  const freshLookup = await getClaimableTracearrOwner(candidate.userId, {
+    fresh: true,
+  })
+
+  if (freshLookup.status === 'unavailable') {
+    return { status: 'unavailable' }
+  }
+
+  if (!isSameContext(context)) {
+    return { status: 'notMember' }
+  }
+
+  if (
+    freshLookup.status === 'none' ||
+    freshLookup.owner.historyKey !== lookup.owner.historyKey ||
+    freshLookup.owner.serverId !== lookup.owner.serverId ||
+    freshLookup.owner.identityId !== lookup.owner.identityId ||
+    !sameBinding(freshLookup.owner.storedBinding, lookup.owner.storedBinding)
+  ) {
+    return { status: 'notMember' }
+  }
+
+  const claimed = await claimTracearrOwner(
+    lookup.owner.historyKey,
+    lookup.owner.identityId,
+    candidate.userId,
+    {
+      expectedPrevious: lookup.owner.storedBinding,
+      canCommit: () => isSameContext(context),
+    },
+  )
+
+  return claimed ? { status: 'member', isAdmin: true } : { status: 'notMember' }
+}
+
+// Revalidates an admin resolved only from a saved owner binding on fresh login,
+// clearing stale bindings if Plex ownership has changed.
+async function revalidatePlexOwner(
+  candidate: PlexOwnerCandidate,
+): Promise<ServerMembership> {
+  const context = readTracearrPlexContext()
+  const lookup = await getClaimableTracearrOwner(candidate.userId)
+
+  if (lookup.status === 'unavailable') {
+    return { status: 'unavailable' }
+  }
+
+  if (
+    lookup.status !== 'found' ||
+    !lookup.owner.resolvedFromSavedBinding ||
+    lookup.owner.storedBinding?.plexId !== candidate.userId
+  ) {
+    return { status: 'notMember' }
+  }
+
+  if (!context.plexUrl) {
+    warnMissingPlexUrl()
+
+    return { status: 'notMember' }
+  }
+
+  const verification = await verifyLivePlexOwnership(context.plexUrl, candidate)
+
+  if (verification === 'unavailable') {
+    return { status: 'unavailable' }
+  }
+
+  if (verification === 'denied') {
+    await clearTracearrOwner(
+      lookup.owner.historyKey,
+      lookup.owner.storedBinding,
+      { canCommit: () => isSameContext(context) },
+    )
+
+    return { status: 'notMember' }
+  }
+
+  if (!isSameContext(context)) {
+    return { status: 'notMember' }
+  }
+
+  const freshLookup = await getClaimableTracearrOwner(candidate.userId, {
+    fresh: true,
+  })
+
+  if (freshLookup.status === 'unavailable') {
+    return { status: 'unavailable' }
+  }
+
+  if (!isSameContext(context)) {
+    return { status: 'notMember' }
+  }
+
+  if (
+    freshLookup.status !== 'found' ||
+    !freshLookup.owner.resolvedFromSavedBinding ||
+    freshLookup.owner.historyKey !== lookup.owner.historyKey ||
+    freshLookup.owner.identityId !== lookup.owner.identityId ||
+    freshLookup.owner.storedBinding?.plexId !== candidate.userId
+  ) {
+    return { status: 'notMember' }
+  }
+
+  return { status: 'member', isAdmin: true }
 }
 
 // Tracearr's plays already carry the poster.
@@ -108,6 +344,8 @@ const tracearrSource: StatsSource = {
   getLibrariesSize: getTracearrLibrariesSize,
   getUsers: getTracearrUsers,
   getServerUser,
+  claimPlexOwner,
+  revalidatePlexOwner,
   getActivity: getTracearrActivity,
   getInactiveUser: getTracearrInactiveUser,
   getFirstPlay: getTracearrFirstPlay,
