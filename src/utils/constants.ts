@@ -105,6 +105,7 @@ export const DEFAULT_SETTINGS: Settings = {
   rewind: {
     isActive: true,
     isAdminOnly: false,
+    rankingLimit: 10,
     hiddenStories: [],
     isThemeMusicActive: false,
     music: null,
@@ -262,15 +263,25 @@ export const REWIND_STORIES = [
   'year_over_year',
   'shows',
   'shows_top',
+  'shows_longest_episode',
+  'shows_buddy',
+  'shows_nostalgia',
   'shows_actors',
   'shows_genres',
   'movies',
   'movies_top',
+  'movies_completion',
+  'movies_paused',
+  'movies_oldest',
+  'movies_nostalgia',
   'movies_directors',
   'movies_actors',
   'movies_genres',
   'audio',
+  'audio_tracks',
+  'audio_albums',
   'audio_top',
+  'audio_oldest_album',
   'comfort_watch',
   'time_travel',
   'discoveries',
@@ -284,6 +295,9 @@ export const REWIND_STORIES = [
   'requests',
   'requests_reach',
   'server_year',
+  'server_movies_top',
+  'server_shows_top',
+  'server_artists_top',
   'libraries',
   'first_play',
   'personality',
@@ -291,6 +305,8 @@ export const REWIND_STORIES = [
 ] as const
 
 export type RewindStoryId = (typeof REWIND_STORIES)[number]
+
+export const MAX_REWIND_RANKING_LIMIT = 20
 
 // How fast the stories move on by themselves
 export const AUTOPLAY_SPEEDS = ['slow', 'normal', 'fast'] as const

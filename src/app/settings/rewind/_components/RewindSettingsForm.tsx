@@ -11,6 +11,7 @@ import {
 } from '@/types/settings'
 import {
   AUTOPLAY_SPEEDS,
+  MAX_REWIND_RANKING_LIMIT,
   REWIND_STORIES,
   RewindStoryId,
 } from '@/utils/constants'
@@ -67,15 +68,25 @@ const STORY_ICONS: Record<
   year_over_year: BackwardIcon,
   shows: MEDIA_ICONS.show,
   shows_top: MEDIA_ICONS.show,
+  shows_longest_episode: ClockIcon,
+  shows_buddy: UsersIcon,
+  shows_nostalgia: ChartBarIcon,
   shows_actors: UserIcon,
   shows_genres: TagIcon,
   movies: MEDIA_ICONS.movie,
   movies_top: MEDIA_ICONS.movie,
+  movies_completion: ChartBarIcon,
+  movies_paused: ClockIcon,
+  movies_oldest: CalendarIcon,
+  movies_nostalgia: ChartBarIcon,
   movies_directors: VideoCameraIcon,
   movies_actors: UserIcon,
   movies_genres: TagIcon,
   audio: MEDIA_ICONS.artist,
+  audio_tracks: MEDIA_ICONS.artist,
+  audio_albums: MEDIA_ICONS.artist,
   audio_top: MEDIA_ICONS.artist,
+  audio_oldest_album: CalendarIcon,
   comfort_watch: HeartIcon,
   time_travel: ClockIcon,
   discoveries: SparklesIcon,
@@ -89,6 +100,9 @@ const STORY_ICONS: Record<
   requests: STAT_ICONS.requests,
   requests_reach: STAT_ICONS.requests,
   server_year: UsersIcon,
+  server_movies_top: MEDIA_ICONS.movie,
+  server_shows_top: MEDIA_ICONS.show,
+  server_artists_top: MEDIA_ICONS.artist,
   libraries: STAT_ICONS.size,
   first_play: CalendarIcon,
   personality: SparklesIcon,
@@ -212,6 +226,21 @@ export default function RewindSettingsForm({
               defaultValue={rewindSettings.hiddenStories}
               placeholder={tCommon('none')}
             />
+            <label className='input-wrapper'>
+              <input
+                key={`ranking-limit-${rewindSettings.rankingLimit}`}
+                type='number'
+                className='input'
+                name='rankingLimit'
+                defaultValue={rewindSettings.rankingLimit}
+                min={1}
+                max={MAX_REWIND_RANKING_LIMIT}
+                required
+              />
+              <span className='label'>
+                <span className='label-wrapper'>{t('rankingLimit')}</span>
+              </span>
+            </label>
             <Switch
               key={`snow-${rewindSettings.isSnowActive}`}
               className='switch'

@@ -92,6 +92,7 @@ export type RewindMusic = {
 export type RewindSettings = {
   isActive: boolean
   isAdminOnly: boolean
+  rankingLimit: number
   // Hidden rather than shown, so a story added later shows without a save
   hiddenStories: RewindStoryId[]
   // The theme songs of the viewer's top show, top movie and binged show, and

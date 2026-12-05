@@ -83,6 +83,11 @@ describe('toTautulliPlay', () => {
       title: 'Dune',
       showTitle: null,
       artistName: null,
+      parentRatingKey: null,
+      albumTitle: null,
+      albumYear: null,
+      albumThumb: null,
+      pausedMs: null,
       year: 2021,
       thumb: '/library/metadata/10/thumb/1700000000',
       ratingKey: '10',
@@ -98,6 +103,33 @@ describe('toTautulliPlay', () => {
       transcodeDecision: null,
       lengthMs: null,
     })
+  })
+
+  it('maps a grouped track and its already summed pause duration', () => {
+    expect(
+      toTautulliPlay(
+        row({
+          media_type: 'track',
+          parent_title: 'Album',
+          parent_rating_key: 'abc',
+          parent_thumb: '/album',
+          paused_counter: 12,
+        }),
+      ),
+    ).toMatchObject({
+      albumTitle: 'Album',
+      parentRatingKey: 'abc',
+      albumThumb: '/album',
+      albumYear: null,
+      pausedMs: 12000,
+    })
+  })
+
+  it('distinguishes zero pause from missing and invalid values', () => {
+    expect(toTautulliPlay(row({ paused_counter: 0 }))?.pausedMs).toBe(0)
+    for (const paused_counter of [null, '', -1, 'bad']) {
+      expect(toTautulliPlay(row({ paused_counter }))?.pausedMs).toBeNull()
+    }
   })
 
   it('keeps 0% for a play that barely started', () => {

@@ -6,6 +6,9 @@ import {
   getRequestsReach,
   getRequestsWatched,
   getServerYear,
+  getShowBuddy,
+  getSocialRankings,
+  sortSocialTitles,
 } from './rewindSocial'
 
 vi.mock('./getSettings', () => ({ default: vi.fn() }))
@@ -34,6 +37,11 @@ function play(
     title: id,
     showTitle: null,
     artistName: null,
+    parentRatingKey: null,
+    albumTitle: null,
+    albumYear: null,
+    albumThumb: null,
+    pausedMs: null,
     year: 2026,
     thumb: '',
     ratingKey: null,
@@ -703,5 +711,50 @@ describe('getServerYear', () => {
     ]
 
     expect(getServerYear(plays, '1', MIN_PERCENT)).toBeNull()
+  })
+})
+
+describe('extended social rankings', () => {
+  it('ranks the full eligible titles independently and counts all valid time', () => {
+    const rankings = getSocialRankings(
+      [
+        play('a', ALICE, { title: 'Long', durationMs: 10 * HOUR_MS }),
+        play('b', BOB, { title: 'Frequent' }),
+        play('c', ALICE, { title: 'Frequent' }),
+        episode('d', BOB, 'Series'),
+        play('e', ALICE, { mediaType: 'track', artistName: 'Artist' }),
+      ],
+      MIN_PERCENT,
+    )
+
+    expect(sortSocialTitles(rankings.movies, 'duration')[0].play.title).toBe(
+      'Long',
+    )
+    expect(sortSocialTitles(rankings.movies, 'plays')[0].play.title).toBe(
+      'Frequent',
+    )
+    expect([rankings.moviesMs, rankings.showsMs, rankings.musicMs]).toEqual([
+      12 * HOUR_MS,
+      HOUR_MS,
+      HOUR_MS,
+    ])
+  })
+
+  it('chooses the viewer above even when the viewer below is closer', () => {
+    const plays = [
+      episode('a', ALICE, 'Series', { durationMs: 900 * HOUR_MS }),
+      episode('b', BOB, 'Series', { durationMs: 700 * HOUR_MS }),
+      episode('c', CAROL, 'Series', { durationMs: 690 * HOUR_MS }),
+      episode('d', DAVE, 'Series', { durationMs: 100 * HOUR_MS }),
+    ]
+
+    expect(getShowBuddy(plays, '2', MIN_PERCENT)).toMatchObject({
+      name: 'Alice',
+      ownMs: 700 * HOUR_MS,
+      buddyMs: 900 * HOUR_MS,
+      combinedMs: 1600 * HOUR_MS,
+    })
+    expect(getShowBuddy(plays, '1', MIN_PERCENT)?.name).toBe('Bob')
+    expect(getShowBuddy(plays.slice(0, 1), '1', MIN_PERCENT)).toBeNull()
   })
 })

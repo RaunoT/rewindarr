@@ -12,6 +12,7 @@ import RewindStat from '../RewindStat'
 import { TOP_TITLE_STEP } from '../storyMusic'
 
 export default function StoryMovies({ userRewind, settings }: RewindStory) {
+  const parity = useTranslations('Rewind.Parity')
   const t = useTranslations('Rewind.Movies')
   const top = userRewind.movies.top[0]
   const isOnly = userRewind.movies.top.length === 1
@@ -54,6 +55,11 @@ export default function StoryMovies({ userRewind, settings }: RewindStory) {
                   movies: (chunks) => (
                     <span className='rewind-cat'>{chunks}</span>
                   ),
+                })}
+              </p>
+              <p className='mt-2 text-base font-normal tracking-normal text-neutral-300'>
+                {parity('uniqueMovies', {
+                  count: userRewind.parity.movies.uniqueMovies,
                 })}
               </p>
             </RewindStat>

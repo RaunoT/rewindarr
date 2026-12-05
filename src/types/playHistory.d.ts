@@ -17,6 +17,12 @@ export type Play = {
   title: string
   showTitle: string | null
   artistName: string | null
+  parentRatingKey: string | null
+  albumTitle: string | null
+  albumYear: number | null
+  albumThumb: string | null
+  // Total paused time in the grouped play; null when unavailable.
+  pausedMs: number | null
   year: number | null
   thumb: string
   ratingKey: string | null

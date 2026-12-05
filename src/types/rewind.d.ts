@@ -1,5 +1,6 @@
 import { ItemRow, Library } from '@/types/statsSource'
 import { RewindMoments } from '@/utils/rewindMoments'
+import { PersonalParity } from '@/utils/rewindParity'
 import { RequestsWatched } from '@/utils/rewindSocial'
 import { RewindPersonality } from './rewindPersonality'
 import { RewindSocial } from './rewindSocial'
@@ -63,6 +64,7 @@ type LibraryRewind = LibraryTotals & {
 }
 
 export type UserRewind = {
+  parity: PersonalParity
   usersTop: ItemRow[] | null
   libraries: Library[]
   libraries_total_size: number

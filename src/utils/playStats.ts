@@ -277,7 +277,7 @@ export function getItemTotals(
 // play with a rating key and a poster points at the current library item.
 // Without one, the rating key matters more than the poster, as it's what the
 // Plex link needs, and the poster can come from any play.
-function toItemRow(plays: Play[], minPercent: number): ItemRow {
+export function toItemRow(plays: Play[], minPercent: number): ItemRow {
   const newestFirst = orderBy(plays, 'startedAt', 'desc')
   const play =
     newestFirst.find((play) => getRatingKey(play) && play.thumb) ??

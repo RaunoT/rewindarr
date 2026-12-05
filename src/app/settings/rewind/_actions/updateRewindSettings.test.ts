@@ -74,4 +74,55 @@ describe('saveRewindSettings', () => {
     expect(result.status).toBe('success')
     expect(writeSettings).toHaveBeenCalledTimes(1)
   })
+
+  it.each(['1', '10', '20'])(
+    'saves a ranking length of %s',
+    async (rankingLimit) => {
+      const result = await saveRewindSettings(
+        initialState,
+        formDataFrom({ rankingLimit }),
+      )
+
+      expect(result.status).toBe('success')
+      expect(writeSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          rewind: expect.objectContaining({
+            rankingLimit: Number(rankingLimit),
+          }),
+        }),
+      )
+    },
+  )
+
+  it.each(['0', '21', '2.5', ''])(
+    'rejects a ranking length of %s',
+    async (rankingLimit) => {
+      const result = await saveRewindSettings(
+        initialState,
+        formDataFrom({ rankingLimit }),
+      )
+
+      expect(result).toMatchObject({
+        status: 'error',
+        message: 'rankingLimitError',
+      })
+      expect(writeSettings).not.toHaveBeenCalled()
+    },
+  )
+
+  it('rejects ranking changes from a non-admin', async () => {
+    settings.setupComplete = true
+    vi.mocked(getServerSession).mockResolvedValue({
+      user: { id: '2', isAdmin: false },
+      expires: '',
+    })
+
+    const result = await saveRewindSettings(
+      initialState,
+      formDataFrom({ rankingLimit: '5' }),
+    )
+
+    expect(result.status).toBe('error')
+    expect(writeSettings).not.toHaveBeenCalled()
+  })
 })

@@ -895,6 +895,12 @@ function toPlay(record: TracearrHistoryRecord, baseUrl: string): Play | null {
     title: record.media_title,
     showTitle: record.show_title,
     artistName: record.artist_name,
+    parentRatingKey:
+      mediaType === 'track' ? record.parent_rating_key || null : null,
+    albumTitle: mediaType === 'track' ? record.album_name || null : null,
+    albumYear: null,
+    albumThumb: null,
+    pausedMs: null,
     year: record.year,
     thumb: getPosterUrl(record, baseUrl),
     ratingKey: record.rating_key,
@@ -996,7 +1002,12 @@ export function getTracearrHistoryReaders(): HistoryReader[] {
 // Rating keys are each server's own, so only the chosen server's open an item.
 // The others' are found from the item instead.
 function withoutRatingKeys(play: Play): Play {
-  return { ...play, ratingKey: null, grandparentRatingKey: null }
+  return {
+    ...play,
+    ratingKey: null,
+    parentRatingKey: null,
+    grandparentRatingKey: null,
+  }
 }
 
 export async function getTracearrPlays(since: string | Date): Promise<Play[]> {

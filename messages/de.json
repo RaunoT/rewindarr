@@ -328,7 +328,20 @@
         "libraries": "Bibliotheksgröße und -inhalt",
         "first_play": "Erste Wiedergabe",
         "personality": "Zuschauertyp",
-        "summary": "Zusammenfassung"
+        "summary": "Zusammenfassung",
+        "shows_longest_episode": "Episode mit der längsten Wiedergabezeit",
+        "shows_buddy": "Serienpartner",
+        "shows_nostalgia": "Alter des Seriengeschmacks",
+        "movies_completion": "Durchschnittlicher Filmfortschritt",
+        "movies_paused": "Film mit der längsten Pausenzeit",
+        "movies_oldest": "Ältester angesehener Film",
+        "movies_nostalgia": "Alter des Filmgeschmacks",
+        "audio_tracks": "Top-Titel",
+        "audio_albums": "Top-Alben",
+        "audio_oldest_album": "Ältestes gehörtes Album",
+        "server_movies_top": "Top-Filme des Servers",
+        "server_shows_top": "Top-Serien des Servers",
+        "server_artists_top": "Top-Künstler des Servers"
       },
       "themeMusic": "Titelmelodien",
       "themeMusicDescription": "Spielt Musik aus den Favoriten des Zuschauers",
@@ -390,7 +403,9 @@
       "shareLinksResetDescription": "Alle bisher geteilten Links funktionieren dann nicht mehr",
       "shareLinksResetDone": "Zuvor geteilte Links funktionieren nicht mehr",
       "shareLinksResetError": "Links konnten nicht zurückgesetzt werden",
-      "shareLinksUsers": "Benutzer"
+      "shareLinksUsers": "Benutzer",
+      "rankingLimit": "Zeilen pro Rangliste",
+      "rankingLimitError": "Gib eine ganze Zahl von 1 bis 20 ein"
     },
     "Email": {
       "title": "E-Mail-Einstellungen",
@@ -547,6 +562,34 @@
     "loading": "Laden..."
   },
   "Rewind": {
+    "Parity": {
+      "sortBy": "Sortieren nach",
+      "sortDuration": "Zeit",
+      "sortPlays": "Wiedergaben",
+      "uniqueTracks": "{count, plural, one {# einzelner Titel} other {# einzelne Titel}}",
+      "uniqueMovies": "{count, plural, one {# einzelner Film} other {# einzelne Filme}}",
+      "uniqueShows": "{count, plural, one {# einzelne Serie} other {# einzelne Serien}}",
+      "oldestAlbum": "Ältestes gehörtes Album",
+      "movieCompletion": "Durchschnittlicher Filmfortschritt",
+      "completionTitles": "Basierend auf dem zuletzt bekannten Fortschritt für {count, plural, one {# Film} other {# Filme}}",
+      "mostPaused": "Film mit der längsten Pausenzeit",
+      "partialPause": "Basierend auf aufgezeichneten Pausen. Für einige Wiedergaben fehlen Pausendaten.",
+      "oldestMovie": "Ältester angesehener Film",
+      "longestEpisode": "Episode mit der längsten Wiedergabezeit",
+      "episodeNumber": "Staffel {season}, Episode {episode}",
+      "showBuddy": "Serienpartner",
+      "buddyTime": "{time} gemeinsame Wiedergabezeit",
+      "movieTasteAge": "Alter des Filmgeschmacks",
+      "showTasteAge": "Alter des Seriengeschmacks",
+      "tasteAge": "{age, plural, one {# Jahr alt} other {# Jahre alt}}",
+      "tasteDecade": "Geschmacksjahrzehnt: {decade}er · Höhepunkt beim Erscheinungsjahr: {peak}",
+      "tasteExplanation": "Nur zum Spaß. Wiedergabezeit und Wiederholungen prägen das Diagramm. Die Schätzung gewichtet ältere Werke stärker.",
+      "yearWeights": "Anteil der Wiedergabegewichtung nach Erscheinungsjahr",
+      "peakYear": " · Höhepunkt beim Erscheinungsjahr",
+      "serverTime": "Serverzeit nach Medientyp",
+      "tasteDecadeEarly": "Geschmacksjahrzehnt vor 1900 · Höhepunkt beim Erscheinungsjahr: {peak}",
+      "tasteDecadeRecent": "Geschmacksjahrzehnt ab den 2020ern · Höhepunkt beim Erscheinungsjahr: {peak}"
+    },
     "title": "Rewind",
     "close": "Rewind schließen",
     "Stories": {

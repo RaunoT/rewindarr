@@ -17,7 +17,7 @@ import { getExternalLinks, getRatingLinks } from '@/utils/externalLinks'
 import { secondsToTime } from '@/utils/formatting'
 import { getImageProxyUrl } from '@/utils/imageProxy'
 import { countdownRow, slideDown } from '@/utils/motion'
-import { TrashIcon, UserIcon } from '@heroicons/react/24/outline'
+import { PlayIcon, TrashIcon, UserIcon } from '@heroicons/react/24/outline'
 import clsx from 'clsx'
 import { motion } from 'motion/react'
 import { useTranslations } from 'next-intl'
@@ -41,6 +41,7 @@ type Props = {
   type: 'movie' | 'show' | 'artist' | 'users'
   mediaServer: MediaServer | null
   activeStats: string[]
+  showTotalPlays?: boolean
   settings: PublicSettings
   loggedInUserId?: string
   // Without a place in a ranking, there's no number before the poster
@@ -57,6 +58,7 @@ export default function MediaItem({
   type,
   mediaServer,
   activeStats,
+  showTotalPlays,
   settings,
   loggedInUserId,
   isRanked = true,
@@ -211,6 +213,12 @@ export default function MediaItem({
                 </li>
               )}
               {/* Plays */}
+              {activeStats.includes('plays') && isUsers && showTotalPlays && (
+                <li className={STAT_PILL}>
+                  <PlayIcon />
+                  {t('statPlays', { count: data.total_plays })}
+                </li>
+              )}
               {activeStats.includes('plays') &&
                 (isUsers ? (
                   <>
@@ -237,7 +245,7 @@ export default function MediaItem({
                     )}
                   </>
                 ) : (
-                  data.total_plays > 0 && (
+                  (showTotalPlays || data.total_plays > 0) && (
                     <li className={STAT_PILL}>
                       <MediaIcon type={type} />
                       <span>{t('statPlays', { count: data.total_plays })}</span>

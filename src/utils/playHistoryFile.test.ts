@@ -27,6 +27,11 @@ function play(overrides: Partial<Play>): Play {
     title: 'Dune',
     showTitle: null,
     artistName: null,
+    parentRatingKey: null,
+    albumTitle: null,
+    albumYear: null,
+    albumThumb: null,
+    pausedMs: null,
     year: 2021,
     thumb: 'http://tracearr:3000/poster',
     ratingKey: '10',
@@ -167,7 +172,7 @@ describe('playHistoryFile', () => {
 
     const file = readFile() as { histories: { plays: object[] }[] }
 
-    writeFile({ ...file, version: 6 })
+    writeFile({ ...file, version: 7 })
 
     await expect(readHistoryFile()).resolves.toEqual(new Map())
 
@@ -260,6 +265,37 @@ describe('playHistoryFile', () => {
     const history = (await readHistoryFile()).get(KEY)
 
     expect(history?.plays.every((item) => item.lengthMs === null)).toBe(true)
+    expect(history?.rebuildAt).toBe(0)
+  })
+
+  it('retains version 5 history with unknown new fields and schedules a reread', async () => {
+    await writeHistoryFile([[KEY, snapshot]])
+
+    const file = readFile() as { histories: { plays: object[] }[] }
+    const fields = [
+      'parentRatingKey',
+      'albumTitle',
+      'albumYear',
+      'albumThumb',
+      'pausedMs',
+    ]
+
+    writeFile({
+      version: 5,
+      histories: file.histories.map((history) => ({
+        ...history,
+        plays: history.plays.map((item) => omit(item, fields)),
+      })),
+    })
+
+    const history = (await readHistoryFile()).get(KEY)
+
+    expect(history?.plays).toHaveLength(snapshot.plays.length)
+    expect(
+      history?.plays.every((item) =>
+        fields.every((field) => item[field as keyof Play] === null),
+      ),
+    ).toBe(true)
     expect(history?.rebuildAt).toBe(0)
   })
 

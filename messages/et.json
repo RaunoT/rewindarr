@@ -328,7 +328,20 @@
         "libraries": "Kogumike suurus ja sisu",
         "first_play": "Esimene vaatamine",
         "personality": "Vaatajatüüp",
-        "summary": "Kokkuvõte"
+        "summary": "Kokkuvõte",
+        "shows_longest_episode": "Kõige pikema vaatamisajaga episood",
+        "shows_buddy": "Sarjakaaslane",
+        "shows_nostalgia": "Sarjamaitse vanus",
+        "movies_completion": "Filmide keskmine lõpetatus",
+        "movies_paused": "Kõige enam pausitud film",
+        "movies_oldest": "Vanim vaadatud film",
+        "movies_nostalgia": "Filmimaitse vanus",
+        "audio_tracks": "Populaarseimad lood",
+        "audio_albums": "Populaarseimad albumid",
+        "audio_oldest_album": "Vanim kuulatud album",
+        "server_movies_top": "Serveri populaarseimad filmid",
+        "server_shows_top": "Serveri populaarseimad sarjad",
+        "server_artists_top": "Serveri populaarseimad esitajad"
       },
       "themeMusic": "Tunnusmeloodiad",
       "themeMusicDescription": "Mängib muusikat vaataja lemmikutest",
@@ -390,7 +403,9 @@
       "shareLinksResetDescription": "Kõik seni jagatud lingid lakkavad töötamast",
       "shareLinksResetDone": "Varem jagatud lingid enam ei tööta",
       "shareLinksResetError": "Linke ei õnnestunud lähtestada",
-      "shareLinksUsers": "Kasutajad"
+      "shareLinksUsers": "Kasutajad",
+      "rankingLimit": "Ridu edetabelis",
+      "rankingLimitError": "Sisesta täisarv vahemikus 1–20"
     },
     "Email": {
       "title": "E-posti seaded",
@@ -547,6 +562,34 @@
     "loading": "Laadimine..."
   },
   "Rewind": {
+    "Parity": {
+      "sortBy": "Sorteeri",
+      "sortDuration": "Aeg",
+      "sortPlays": "Esitused",
+      "uniqueTracks": "{count, plural, one {# erinev lugu} other {# erinevat lugu}}",
+      "uniqueMovies": "{count, plural, one {# erinev film} other {# erinevat filmi}}",
+      "uniqueShows": "{count, plural, one {# erinev sari} other {# erinevat sarja}}",
+      "oldestAlbum": "Vanim kuulatud album",
+      "movieCompletion": "Filmide keskmine lõpetatus",
+      "completionTitles": "Viimase teadaoleva lõpetatuse põhjal: {count, plural, one {# film} other {# filmi}}",
+      "mostPaused": "Kõige enam pausitud film",
+      "partialPause": "Salvestatud pauside põhjal. Mõnel esitusel pausiandmed puuduvad.",
+      "oldestMovie": "Vanim vaadatud film",
+      "longestEpisode": "Kõige pikema vaatamisajaga episood",
+      "episodeNumber": "Hooaeg {season}, episood {episode}",
+      "showBuddy": "Sarjakaaslane",
+      "buddyTime": "{time} vaatamisaega kokku",
+      "movieTasteAge": "Filmimaitse vanus",
+      "showTasteAge": "Sarjamaitse vanus",
+      "tasteAge": "{age, plural, one {# aasta vana} other {# aastat vana}}",
+      "tasteDecade": "Maitsekümnend: {decade}ndad · Sagedaseim väljalaskeaasta: {peak}",
+      "tasteExplanation": "Lihtsalt lõbu pärast. Graafikut mõjutavad vaatamisaeg ja kordusesitused. Hinnang annab vanematele teostele rohkem kaalu.",
+      "yearWeights": "Vaatamiskaalu osakaal väljalaskeaasta järgi",
+      "peakYear": " · Sagedaseim väljalaskeaasta",
+      "serverTime": "Serveri aeg meediatüübi järgi",
+      "tasteDecadeEarly": "Maitsekümnend enne 1900. aastat · Sagedaseim väljalaskeaasta: {peak}",
+      "tasteDecadeRecent": "Maitsekümnend alates 2020ndatest · Sagedaseim väljalaskeaasta: {peak}"
+    },
     "title": "Rewind",
     "close": "Sulge Rewind",
     "Stories": {

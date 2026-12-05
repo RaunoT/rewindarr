@@ -8,11 +8,11 @@ import { getErrorCode, replaceFile } from './files'
 
 const gzip = promisify(zlib.gzip)
 const gunzip = promisify(zlib.gunzip)
-const VERSION = 5
+const VERSION = 6
 // Their plays miss what came later, such as the percent complete in version 2,
 // the episode numbers and streams in 3, Tracearr's artist posters in 4 and its
-// item lengths in 5, so their histories are read again
-const PREVIOUS_VERSIONS = [1, 2, 3, 4]
+// item lengths in 5 and album and pause data in 6, so they are read again
+const PREVIOUS_VERSIONS = [1, 2, 3, 4, 5]
 
 export type PlaysSnapshot = {
   plays: Play[]
@@ -30,6 +30,11 @@ const LATER_FIELDS = [
   'episodeNumber',
   'transcodeDecision',
   'lengthMs',
+  'parentRatingKey',
+  'albumTitle',
+  'albumYear',
+  'albumThumb',
+  'pausedMs',
 ] as const
 
 type SavedPlay = Omit<Play, 'avatar' | (typeof LATER_FIELDS)[number]> &
@@ -62,15 +67,30 @@ function isSavedPlay(play: unknown): play is SavedPlay {
     return false
   }
 
-  const { id, startedAt, orderedAt, identityId, percentComplete } =
-    play as Partial<SavedPlay>
+  const {
+    id,
+    startedAt,
+    orderedAt,
+    identityId,
+    percentComplete,
+    parentRatingKey,
+    albumTitle,
+    albumThumb,
+    albumYear,
+    pausedMs,
+  } = play as Partial<SavedPlay>
 
   return (
     typeof id === 'string' &&
     typeof identityId === 'string' &&
     Number.isFinite(startedAt) &&
     (orderedAt === undefined || Number.isFinite(orderedAt)) &&
-    (percentComplete == null || Number.isFinite(percentComplete))
+    (percentComplete == null || Number.isFinite(percentComplete)) &&
+    [parentRatingKey, albumTitle, albumThumb].every(
+      (value) => value == null || typeof value === 'string',
+    ) &&
+    (albumYear == null || Number.isFinite(albumYear)) &&
+    (pausedMs == null || (Number.isFinite(pausedMs) && pausedMs >= 0))
   )
 }
 

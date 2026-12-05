@@ -11,6 +11,11 @@ export type TautulliHistoryRow = {
   media_type: string
   title: string
   grandparent_title: string
+  parent_title?: string | null
+  parent_thumb?: string | null
+  parent_rating_key?: number | string | null
+  // Grouped total in seconds
+  paused_counter?: number | string | null
   year: number | string | null
   thumb: string
   rating_key: number | string | null
@@ -25,6 +30,7 @@ export type TautulliHistoryRow = {
 
 // get_metadata's, which is empty for an item Plex no longer has
 export type TautulliMetadata = {
+  media_type?: string
   thumb?: string
   year?: number | string | null
   // Plex's IDs, like `tmdb://61575`

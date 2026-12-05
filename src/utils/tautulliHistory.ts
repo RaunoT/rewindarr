@@ -75,6 +75,15 @@ export function toTautulliPlay(row: TautulliHistoryRow): Play | null {
   const rawDuration = Number(row.play_duration ?? row.duration ?? 0) * 1000
   const durationMs =
     Number.isFinite(rawDuration) && rawDuration >= 0 ? rawDuration : 0
+  const pausedSeconds = row.paused_counter
+  const pausedMs =
+    pausedSeconds !== null &&
+    pausedSeconds !== undefined &&
+    pausedSeconds !== '' &&
+    Number.isFinite(Number(pausedSeconds)) &&
+    Number(pausedSeconds) >= 0
+      ? Number(pausedSeconds) * 1000
+      : null
 
   return {
     // The same for every session of the play, unlike `id`
@@ -89,6 +98,12 @@ export function toTautulliPlay(row: TautulliHistoryRow): Play | null {
     title: row.title,
     showTitle: mediaType === 'episode' ? parentTitle || null : null,
     artistName: mediaType === 'track' ? parentTitle || null : null,
+    parentRatingKey:
+      mediaType === 'track' ? toKey(row.parent_rating_key) : null,
+    albumTitle: mediaType === 'track' ? row.parent_title || null : null,
+    albumYear: null,
+    albumThumb: mediaType === 'track' ? row.parent_thumb || null : null,
+    pausedMs,
     year: Number(row.year) || null,
     // An episode's or track's own artwork is its season's or album's, so the
     // show's or artist's is asked for instead.

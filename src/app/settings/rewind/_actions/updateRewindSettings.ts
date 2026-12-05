@@ -9,6 +9,7 @@ import {
 import {
   AUTOPLAY_SPEEDS,
   AutoplaySpeed,
+  MAX_REWIND_RANKING_LIMIT,
   REWIND_STORIES,
   RewindStoryId,
 } from '@/utils/constants'
@@ -38,6 +39,18 @@ export default async function saveRewindSettings(
       isAdminOnly: z.boolean().optional(),
       isShareLoginRequired: z.boolean().optional(),
       hiddenStories: z.array(z.enum(REWIND_STORIES)).optional(),
+      rankingLimit: z
+        .number()
+        .refine(
+          (value) =>
+            Number.isInteger(value) &&
+            value >= 1 &&
+            value <= MAX_REWIND_RANKING_LIMIT,
+          {
+            message: t('rankingLimitError'),
+          },
+        )
+        .optional(),
       isThemeMusicActive: z.boolean().optional(),
       isSnowActive: z.boolean().optional(),
       isAutoplayActive: z.boolean().optional(),
@@ -95,6 +108,13 @@ export default async function saveRewindSettings(
     }
 
     data.hiddenStories = formData.getAll('hiddenStories') as RewindStoryId[]
+
+    const rankingLimit = formData.get('rankingLimit')
+
+    if (typeof rankingLimit === 'string') {
+      data.rankingLimit = Number(rankingLimit)
+    }
+
     data.isThemeMusicActive = formData.get('isThemeMusicActive') === 'on'
     data.isSnowActive = formData.get('isSnowActive') === 'on'
     data.isAutoplayActive = formData.get('isAutoplayActive') === 'on'

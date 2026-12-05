@@ -9,6 +9,7 @@ type Props = {
   settings: PublicSettings
   // Left out when the story names a year of its own
   isYearShown?: boolean
+  isPlaybackShown?: boolean
 }
 
 // A title a story is about, with the user's watch time and plays of it in the
@@ -18,6 +19,7 @@ export default function TitleMomentCard({
   mediaServer,
   settings,
   isYearShown = true,
+  isPlaybackShown = true,
 }: Props) {
   return (
     <div className='text-base leading-normal font-normal tracking-normal'>
@@ -29,7 +31,9 @@ export default function TitleMomentCard({
         settings={settings}
         isRanked={false}
         activeStats={settings.general.activeItemStatistics.filter(
-          (stat) => isYearShown || stat !== 'year',
+          (stat) =>
+            (isYearShown || stat !== 'year') &&
+            (isPlaybackShown || (stat !== 'duration' && stat !== 'plays')),
         )}
       />
     </div>

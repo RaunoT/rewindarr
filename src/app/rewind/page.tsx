@@ -11,6 +11,7 @@ import { SocialItem } from '@/types/rewindSocial'
 import { ItemRow, Library, TopPerson } from '@/types/statsSource'
 import { TitleCard } from '@/types/titleMoments'
 import { PLAY_LIBRARY_TYPES, TIME_ZONE_COOKIE_NAME } from '@/utils/constants'
+import { enrichRewindAlbumYears } from '@/utils/enrichRewindAlbumYears'
 import {
   formatMonthYear,
   formatTimeSince,
@@ -51,6 +52,7 @@ import { getPlexThemeUrl, getPlexTrackUrl } from '@/utils/plexAudio'
 import { toPublicSettings } from '@/utils/publicSettings'
 import { getRewindMoments } from '@/utils/rewindMoments'
 import { getMusicUrl, getThemeSongUrl } from '@/utils/rewindMusic'
+import { getPersonalParity } from '@/utils/rewindParity'
 import {
   getLatestEditionYear,
   getRewindPeriod,
@@ -162,7 +164,7 @@ async function RewindContent({
   // admin's stay their own, as the years they pick from are read from them.
   const libraries = await getLibraries(
     true,
-    session?.user.isAdmin ? undefined : { userId: user.id },
+    session?.user.isAdmin && !isShared ? undefined : { userId: user.id },
   )
   const progress = await getHistoryProgress(period.since, libraries)
 
@@ -182,6 +184,7 @@ async function RewindContent({
   const rewind = getRewind(user, libraries, period, timeZone, {
     viewersRequest,
     totals,
+    isShared,
     // A shared Rewind leaves them out as it would for the user, whoever
     // opens it
     isOthersHidden:
@@ -307,6 +310,7 @@ async function getTotals(
 type SharedRequests = {
   viewersRequest: Promise<ItemRow[] | null>
   totals: Promise<RewindTotals>
+  isShared: boolean
   // The viewer sees only their own stats on the dashboard, so the stories
   // that name other users are left out too
   isOthersHidden: boolean
@@ -318,7 +322,12 @@ async function getRewind(
   libraries: Library[],
   period: RewindPeriod,
   timeZone: string | undefined,
-  { viewersRequest, totals: totalsRequest, isOthersHidden }: SharedRequests,
+  {
+    viewersRequest,
+    totals: totalsRequest,
+    isOthersHidden,
+    isShared,
+  }: SharedRequests,
 ): Promise<RewindData> {
   const settings = getSettings()
   const { since, until } = period
@@ -366,7 +375,13 @@ async function getRewind(
     getTopPeople(user.id, libraries, period),
     getGenres(user.id, libraries, period, !isOthersHidden),
     getTopTrack(user.id, libraries, period),
-    getRewindSocial(user.id, libraries, period),
+    viewersRequest.then((users) =>
+      getRewindSocial(user.id, libraries, period, {
+        isOthersHidden: isOthersHidden || isShared,
+        users,
+        limit: settings.rewind.rankingLimit,
+      }),
+    ),
     userPlaysRequest.then((plays) =>
       getRewindMoments(plays, {
         since,
@@ -381,7 +396,8 @@ async function getRewind(
   // The card for the first play needs its poster and ratings looked up. Its
   // all-time watch time and plays, up to an edition's end, wait for the whole
   // history to be read.
-  const hasFirstPlayTotals = (await getHistoryStatus()).isComplete
+  const history = await getHistoryStatus()
+  const hasFirstPlayTotals = history.isComplete
   const firstPlayItem = firstPlay?.play
     ? await getStatsSource(settings).getPlayItem(
         firstPlay.play,
@@ -414,7 +430,29 @@ async function getRewind(
     shows: topMediaItems.shows[0],
     movies: topMediaItems.movies[0],
   })
+  const referenceYear =
+    period.year ??
+    Number((period.today ?? toDateKey(Date.now(), timeZone)).slice(0, 4))
+  const parityPlays =
+    !history.reread &&
+    !settings.rewind.hiddenStories.includes('audio_oldest_album')
+      ? await enrichRewindAlbumYears(plays, settings)
+      : plays
+  const parity = getPersonalParity(
+    parityPlays,
+    settings.general.minPlayPercent,
+    settings.rewind.rankingLimit,
+    referenceYear,
+  )
+
+  if (history.reread) {
+    parity.music.albums = { duration: [], plays: [] }
+    parity.music.oldestAlbum = null
+    parity.movies.mostPaused = null
+  }
+
   const userRewind: UserRewind = {
+    parity,
     duration: totals.duration,
     usersTop: usersTop?.items ?? null,
     shows: { top: topMediaItems.shows, ...totals.shows },

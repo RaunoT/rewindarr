@@ -328,7 +328,20 @@
         "libraries": "Rozmiar i zawartość bibliotek",
         "first_play": "Pierwsze odtworzenie",
         "personality": "Twój typ widza",
-        "summary": "Podsumowanie"
+        "summary": "Podsumowanie",
+        "shows_longest_episode": "Odcinek z najdłuższym czasem oglądania",
+        "shows_buddy": "Towarzysz serialowy",
+        "shows_nostalgia": "Wiek gustu serialowego",
+        "movies_completion": "Średni postęp filmów",
+        "movies_paused": "Najczęściej zatrzymywany film",
+        "movies_oldest": "Najstarszy obejrzany film",
+        "movies_nostalgia": "Wiek gustu filmowego",
+        "audio_tracks": "Najpopularniejsze utwory",
+        "audio_albums": "Najpopularniejsze albumy",
+        "audio_oldest_album": "Najstarszy odsłuchany album",
+        "server_movies_top": "Najpopularniejsze filmy serwera",
+        "server_shows_top": "Najpopularniejsze seriale serwera",
+        "server_artists_top": "Najpopularniejsi artyści serwera"
       },
       "themeMusic": "Motywy muzyczne",
       "themeMusicDescription": "Odtwarza muzykę z ulubionych tytułów widza",
@@ -390,7 +403,9 @@
       "shareLinksResetDescription": "Wszystkie udostępnione dotąd linki przestaną działać",
       "shareLinksResetDone": "Wcześniej udostępnione linki już nie działają",
       "shareLinksResetError": "Nie udało się zresetować linków",
-      "shareLinksUsers": "Użytkownicy"
+      "shareLinksUsers": "Użytkownicy",
+      "rankingLimit": "Wierszy w rankingu",
+      "rankingLimitError": "Podaj liczbę całkowitą od 1 do 20"
     },
     "Email": {
       "title": "Ustawienia poczty",
@@ -547,6 +562,34 @@
     "loading": "Wczytywanie…"
   },
   "Rewind": {
+    "Parity": {
+      "sortBy": "Sortuj według",
+      "sortDuration": "Czas",
+      "sortPlays": "Odtworzenia",
+      "uniqueTracks": "{count, plural, one {# różny utwór} few {# różne utwory} many {# różnych utworów} other {# różnych utworów}}",
+      "uniqueMovies": "{count, plural, one {# różny film} few {# różne filmy} many {# różnych filmów} other {# różnych filmów}}",
+      "uniqueShows": "{count, plural, one {# różny serial} few {# różne seriale} many {# różnych seriali} other {# różnych seriali}}",
+      "oldestAlbum": "Najstarszy odsłuchany album",
+      "movieCompletion": "Średni postęp filmów",
+      "completionTitles": "Na podstawie ostatniego znanego postępu dla {count, plural, one {# filmu} other {# filmów}}",
+      "mostPaused": "Najczęściej zatrzymywany film",
+      "partialPause": "Na podstawie zapisanych pauz. Niektóre odtworzenia nie mają danych o pauzach.",
+      "oldestMovie": "Najstarszy obejrzany film",
+      "longestEpisode": "Odcinek z najdłuższym czasem oglądania",
+      "episodeNumber": "Sezon {season}, odcinek {episode}",
+      "showBuddy": "Towarzysz serialowy",
+      "buddyTime": "{time} łącznego czasu oglądania",
+      "movieTasteAge": "Wiek gustu filmowego",
+      "showTasteAge": "Wiek gustu serialowego",
+      "tasteAge": "{age, plural, one {# rok} few {# lata} many {# lat} other {# roku}}",
+      "tasteDecade": "Dekada gustu: lata {decade} · Dominujący rok wydania: {peak}",
+      "tasteExplanation": "Dla zabawy. Czas oglądania i powtórki wpływają na wykres. Szacunek przypisuje większą wagę starszym tytułom.",
+      "yearWeights": "Udział wagi oglądania według roku wydania",
+      "peakYear": " · Dominujący rok wydania",
+      "serverTime": "Czas serwera według rodzaju mediów",
+      "tasteDecadeEarly": "Dekada gustu przed 1900 rokiem · Dominujący rok wydania: {peak}",
+      "tasteDecadeRecent": "Dekada gustu od lat 2020 · Dominujący rok wydania: {peak}"
+    },
     "title": "Rewind",
     "close": "Zamknij Rewind",
     "Stories": {

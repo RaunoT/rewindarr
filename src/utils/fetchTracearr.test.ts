@@ -1960,6 +1960,11 @@ describe('getTracearrPlays', () => {
         title: 'Dune',
         showTitle: null,
         artistName: null,
+        parentRatingKey: null,
+        albumTitle: null,
+        albumYear: null,
+        albumThumb: null,
+        pausedMs: null,
         year: null,
         thumb: '',
         ratingKey: null,
@@ -2165,7 +2170,55 @@ describe('other servers', () => {
     const plays = await getTracearrPlays('2026-01-01')
 
     expect(plays.map((play) => play.id).sort()).toEqual(['p1', 'p2'])
+    expect(
+      plays.every(
+        (play) =>
+          play.albumTitle === null &&
+          play.parentRatingKey === null &&
+          play.albumYear === null &&
+          play.albumThumb === null &&
+          play.pausedMs === null,
+      ),
+    ).toBe(true)
     expect(new Set(historyServerIds())).toEqual(new Set(['s1', 's2']))
+  })
+
+  it('maps historical album metadata and scopes album keys to the chosen server', async () => {
+    const handlers = historyRoute()
+    const history = handlers.history!
+
+    route({
+      ...handlers,
+      history: (url) => {
+        const result = history(url) as { data: object[]; meta: object }
+
+        return {
+          ...result,
+          data: result.data.map((item) => ({
+            ...item,
+            media_type: 'track',
+            album_name: 'Album',
+            parent_rating_key: 'album-hex',
+          })),
+        }
+      },
+    })
+
+    const { getTracearrPlays } = await load('s1', ['s2'])
+    const plays = await getTracearrPlays('2026-01-01')
+
+    expect(plays.find((play) => play.id === 'p1')).toMatchObject({
+      albumTitle: 'Album',
+      parentRatingKey: 'album-hex',
+      albumYear: null,
+      pausedMs: null,
+    })
+    expect(plays.find((play) => play.id === 'p2')).toMatchObject({
+      albumTitle: 'Album',
+      parentRatingKey: null,
+      albumYear: null,
+      pausedMs: null,
+    })
   })
 
   it("keeps only the chosen server's rating keys", async () => {

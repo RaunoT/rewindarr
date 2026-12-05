@@ -1,6 +1,6 @@
 import { PlayMediaType } from '@/types/playHistory'
 import { HistoryPlay } from '@/types/statsSource'
-import { orderBy, sumBy, uniqBy } from 'lodash'
+import { groupBy, orderBy, sumBy, uniqBy } from 'lodash'
 import { getMediaUserIds, SeerrRequestItem } from './fetchSeerr'
 import { normalizeJellyfinId } from './mediaServer'
 import { getRatingKey, groupPlays, isCountedPlay } from './playStats'
@@ -414,5 +414,144 @@ export function getServerYear(
       : 0,
     movie: getTop('movie'),
     show: getTop('episode'),
+  }
+}
+
+// Extended rankings keep all durations in milliseconds until rows are made.
+export type RankedTitle = {
+  play: HistoryPlay
+  key: string
+  durationMs: number
+  plays: number
+  users: number
+}
+
+export function getSocialRankings(plays: HistoryPlay[], minPercent: number) {
+  const valid = plays.filter(
+    (play) => Number.isFinite(play.durationMs) && play.durationMs >= 0,
+  )
+  const duration = (items: HistoryPlay[]) => sumBy(items, 'durationMs')
+  const rank = (mediaType: PlayMediaType) => {
+    const groups = groupPlays(
+      valid.filter((play) => play.mediaType === mediaType),
+    )
+
+    return groups
+      .map((group): RankedTitle => {
+        const title = sumUp(group, minPercent)
+        const key = String(
+          title.play.mediaType === 'movie'
+            ? title.play.mediaId || title.play.ratingKey || title.play.title
+            : title.play.mediaType === 'episode'
+              ? title.play.showMediaId ||
+                title.play.grandparentRatingKey ||
+                title.play.showTitle ||
+                title.play.title
+              : title.play.grandparentRatingKey ||
+                title.play.artistName ||
+                title.play.title,
+        ).toLowerCase()
+
+        return {
+          play: title.play,
+          key,
+          durationMs: duration(group),
+          plays: title.plays,
+          users: title.users,
+        }
+      })
+      .filter((title) => title.plays > 0)
+  }
+
+  return {
+    moviesMs: duration(valid.filter((play) => play.mediaType === 'movie')),
+    showsMs: duration(valid.filter((play) => play.mediaType === 'episode')),
+    musicMs: duration(valid.filter((play) => play.mediaType === 'track')),
+    movies: rank('movie'),
+    shows: rank('episode'),
+    artists: rank('track'),
+  }
+}
+
+export function sortSocialTitles(
+  titles: RankedTitle[],
+  by: 'duration' | 'plays',
+): RankedTitle[] {
+  return [...titles].sort(
+    (a, b) =>
+      (by === 'duration'
+        ? b.durationMs - a.durationMs || b.plays - a.plays
+        : b.plays - a.plays || b.durationMs - a.durationMs) ||
+      a.key.localeCompare(b.key),
+  )
+}
+
+export function getShowBuddy(
+  plays: HistoryPlay[],
+  userId: string,
+  minPercent: number,
+) {
+  const shows = groupPlays(
+    plays.filter(
+      (play) =>
+        play.mediaType === 'episode' &&
+        Number.isFinite(play.durationMs) &&
+        play.durationMs >= 0,
+    ),
+  )
+  const ownShows = shows
+    .map((group) => {
+      const own = group.filter((play) => String(play.userId) === String(userId))
+
+      if (!own.some((play) => isCountedPlay(play, minPercent))) return null
+
+      const title = sumUp(own, minPercent)
+
+      return {
+        group,
+        title,
+        ms: sumBy(own, 'durationMs'),
+        key: String(
+          title.play.showMediaId ||
+            title.play.grandparentRatingKey ||
+            title.play.showTitle ||
+            title.play.title,
+        ).toLowerCase(),
+      }
+    })
+    .filter((show) => show !== null)
+    .sort(
+      (a, b) =>
+        b.ms - a.ms ||
+        b.title.plays - a.title.plays ||
+        a.key.localeCompare(b.key),
+    )
+  const show = ownShows[0]
+
+  if (!show) return null
+
+  const viewers = Object.values(
+    groupBy(
+      show.group.filter((play) => play.userId),
+      (play) => String(play.userId),
+    ),
+  )
+    .map((viewer) => ({
+      id: String(viewer[0].userId),
+      name: viewer[0].userName,
+      ms: sumBy(viewer, 'durationMs'),
+    }))
+    .sort((a, b) => b.ms - a.ms || a.id.localeCompare(b.id))
+  const index = viewers.findIndex((viewer) => viewer.id === String(userId))
+  const buddy = index > 0 ? viewers[index - 1] : viewers[index + 1]
+
+  if (index < 0 || !buddy?.name) return null
+
+  return {
+    play: show.title.play,
+    name: buddy.name,
+    ownMs: viewers[index].ms,
+    buddyMs: buddy.ms,
+    combinedMs: viewers[index].ms + buddy.ms,
   }
 }

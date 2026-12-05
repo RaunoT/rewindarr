@@ -14,6 +14,7 @@ type Props = {
   isRanked?: boolean
   // In place of the item statistics chosen in the settings
   activeStats?: string[]
+  showTotalPlays?: boolean
   // In a countdown, the index of the highest place shown. The places from it
   // down are listed first, so each new one comes in at the top, and the
   // places above it keep their room below them, unseen.
@@ -29,6 +30,7 @@ export default function MediaItems({
   loggedInUserId,
   isRanked,
   activeStats = settings.general.activeItemStatistics,
+  showTotalPlays,
   shownFrom,
 }: Props) {
   function renderItem(
@@ -47,6 +49,7 @@ export default function MediaItems({
         settings={settings}
         loggedInUserId={loggedInUserId}
         isRanked={isRanked}
+        showTotalPlays={showTotalPlays}
         countdown={countdown}
       />
     )

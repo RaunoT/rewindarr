@@ -25,6 +25,9 @@ With Tracearr, plays on more than one server can count together, Plex and Jellyf
 - 🔄 Fully dynamic - the data you're viewing will always be the latest available.
 - 🎭 Anonymization - anonymize user info for enhanced privacy.
 - 📆 Rewind - lets your users step through stories of their statistics and habits for a (customizable) time period, with a viewing personality and a summary to save as an image.
+  - Sort personal and server rankings by time or qualifying plays. The Rewind settings control how many rows each list shows.
+  - Distinct title counts sit alongside play counts. Average movie completion uses the latest valid progress for each movie. Movie and TV taste ages are playful estimates weighted by watch time, qualifying plays and release year.
+  - Tautulli supplies album information and recorded pause time. Oldest album needs a known release year from Tautulli's album metadata lookup (up to 100 distinct albums per recap). Recent Tracearr versions provide album names for rankings. Their public history currently omits album release years and paused duration.
 - 👀 Dashboard - provides an easily glanceable overview of activity on your server for all your libraries, personalized or general.
 - ⚡ Activity - see what's happening on your server in real time.
 - 🕘 History - browse and search past plays and requests, with binges grouped together.

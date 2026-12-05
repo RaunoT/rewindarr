@@ -122,6 +122,7 @@ describe('getSettings', () => {
     expect(settings.connection.mediaServerType).toBe('plex')
     expect(settings.connection.tautulliUrl).toBe('')
     expect(settings.dashboard).toEqual(DEFAULT_SETTINGS.dashboard)
+    expect(settings.rewind.rankingLimit).toBe(10)
     expect(readSavedSettings()).toEqual(settings)
   })
 

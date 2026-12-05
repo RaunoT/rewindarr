@@ -8,13 +8,15 @@ import {
   UserRewind,
 } from '@/types/rewind'
 import { PublicSettings } from '@/types/settings'
+import { ItemRow } from '@/types/statsSource'
 import { RewindStoryId } from '@/utils/constants'
 import { hasRewindPlays } from '@/utils/helpers'
+import { Ranked } from '@/utils/rewindParity'
+import { useTranslations } from 'next-intl'
 import { FC } from 'react'
 import Snow from './Snow'
 import Stories, { Story } from './Stories'
 import StoryAudio from './Stories/Audio'
-import StoryAudioTop from './Stories/AudioTop'
 import StoryBiggestDay from './Stories/BiggestDay'
 import StoryBinge from './Stories/Binge'
 import StoryComfortWatch from './Stories/ComfortWatch'
@@ -29,16 +31,24 @@ import StoryMovies from './Stories/Movies'
 import StoryMoviesActors from './Stories/MoviesActors'
 import StoryMoviesDirectors from './Stories/MoviesDirectors'
 import StoryMoviesGenres from './Stories/MoviesGenres'
-import StoryMoviesTop from './Stories/MoviesTop'
 import StoryOnlyYou from './Stories/OnlyYou'
+import {
+  LongestEpisode,
+  MostPaused,
+  MovieCompletion,
+  NostalgiaStory,
+  OldestAlbum,
+  OldestMovie,
+  ShowBuddy,
+} from './Stories/ParityHighlights'
 import StoryPersonality from './Stories/Personality'
+import { MediaRanking, MusicRanking } from './Stories/Rankings'
 import StoryRequests from './Stories/Requests'
 import StoryRequestsReach from './Stories/RequestsReach'
 import StoryServerYear from './Stories/ServerYear'
 import StoryShows from './Stories/Shows'
 import StoryShowsActors from './Stories/ShowsActors'
 import StoryShowsGenres from './Stories/ShowsGenres'
-import StoryShowsTop from './Stories/ShowsTop'
 import StorySummary from './Stories/Summary'
 import StoryTasteMatch from './Stories/TasteMatch'
 import StoryTimeTravel from './Stories/TimeTravel'
@@ -110,6 +120,7 @@ export default function RewindStories({
 }: Props) {
   const totals = usePromiseValue(totalsRequest)
   const rewind = usePromiseValue(rewindRequest)
+  const storyLabel = useTranslations('Settings.Rewind.stories')
   const music = track ? [track] : []
   const welcome: Story = {
     id: 'welcome',
@@ -130,7 +141,11 @@ export default function RewindStories({
     : { id: 'total', type: 'loading', music }
   const stories = removeHiddenStories(
     joinStorySections<Story>(
-      [[welcome], [total], rewind ? getStories(rewind, settings, track) : null],
+      [
+        [welcome],
+        [total],
+        rewind ? getStories(rewind, settings, track, storyLabel) : null,
+      ],
       { id: 'more', type: 'loading', music },
     ),
     settings.rewind.hiddenStories,
@@ -153,6 +168,7 @@ function getStories(
   { userRewind, themes: music }: RewindData,
   settings: PublicSettings,
   track: string | null,
+  storyLabel: (id: RewindStoryId) => string,
 ): Story[] {
   function createStory(
     id: RewindStoryId | 'goodbye',
@@ -169,6 +185,57 @@ function getStories(
       art: getStoryArt(id, userRewind),
     }
   }
+
+  const limit = settings.rewind.rankingLimit
+  const { music: audio, movies, shows } = userRewind.parity
+  const { serverRankings } = userRewind.social
+
+  function mediaRanking(
+    id: RewindStoryId,
+    type: 'movie' | 'show' | 'artist' | 'users',
+    ranking: Ranked<ItemRow> | undefined,
+    countdown?: ItemRow[],
+  ): Story[] {
+    if (!ranking?.duration.length) {
+      return []
+    }
+
+    return [
+      createStory(id, () => (
+        <MediaRanking
+          title={storyLabel(id)}
+          type={type}
+          ranking={ranking}
+          countdown={countdown?.slice(0, limit)}
+          mediaServer={userRewind.media_server}
+          settings={settings}
+          userId={userRewind.user.id}
+        />
+      )),
+    ]
+  }
+
+  function musicRanking(id: RewindStoryId, ranking: typeof audio.tracks) {
+    return ranking.duration.length
+      ? [
+          createStory(id, () => (
+            <MusicRanking
+              title={storyLabel(id)}
+              ranking={ranking}
+              mediaServer={userRewind.media_server}
+            />
+          )),
+        ]
+      : []
+  }
+
+  const oldest = userRewind.titleMoments.timeTravel?.oldest
+  const showsOldestMovieInTimeTravel =
+    !!movies.oldest &&
+    oldest?.type === 'movie' &&
+    oldest.item.title === movies.oldest.title &&
+    oldest.year === movies.oldest.year &&
+    !settings.rewind.hiddenStories.includes('time_travel')
 
   // The track also stands in for a title without a theme song
   function withTrack(themes: string[] = []): string[] {
@@ -187,11 +254,15 @@ function getStories(
         ]
       case 'shows_top':
         return getCountdownMusic(
-          userRewind.shows.top.map((_, i) => withTrack(music.showThemes[i])),
+          userRewind.shows.top
+            .slice(0, limit)
+            .map((_, i) => withTrack(music.showThemes[i])),
         )
       case 'movies_top':
         return getCountdownMusic(
-          userRewind.movies.top.map((_, i) => withTrack(music.movieThemes[i])),
+          userRewind.movies.top
+            .slice(0, limit)
+            .map((_, i) => withTrack(music.movieThemes[i])),
         )
       case 'shows_actors':
         return getPeopleMusic(
@@ -221,7 +292,9 @@ function getStories(
         ]
       case 'audio_top':
         return getCountdownMusic(
-          userRewind.audio.top.map((_, i) => withTrack(music.artistTracks[i])),
+          userRewind.audio.top
+            .slice(0, limit)
+            .map((_, i) => withTrack(music.artistTracks[i])),
         )
       default:
         return (STORY_TITLES[id as RewindStoryId] ?? []).map((slot) => ({
@@ -255,8 +328,19 @@ function getStories(
     ...(userRewind.duration.user && hasShowLibraries && userRewind.shows.top[0]
       ? [createStory('shows', StoryShows)]
       : []),
-    ...(userRewind.shows.top.length > 1 && hasShowLibraries
-      ? [createStory('shows_top', StoryShowsTop)]
+    ...mediaRanking('shows_top', 'show', shows.rankings, userRewind.shows.top),
+    ...(shows.longestEpisode
+      ? [createStory('shows_longest_episode', LongestEpisode)]
+      : []),
+    ...(userRewind.social.showBuddy
+      ? [createStory('shows_buddy', ShowBuddy)]
+      : []),
+    ...(shows.nostalgia
+      ? [
+          createStory('shows_nostalgia', () => (
+            <NostalgiaStory type='shows' data={shows.nostalgia!} />
+          )),
+        ]
       : []),
     ...(userRewind.people.showActors.length && hasShowLibraries
       ? [createStory('shows_actors', StoryShowsActors)]
@@ -269,8 +353,27 @@ function getStories(
     userRewind.movies.top[0]
       ? [createStory('movies', StoryMovies)]
       : []),
-    ...(userRewind.movies.top.length > 1 && hasMovieLibraries
-      ? [createStory('movies_top', StoryMoviesTop)]
+    ...mediaRanking(
+      'movies_top',
+      'movie',
+      movies.rankings,
+      userRewind.movies.top,
+    ),
+    ...(movies.averageCompletion
+      ? [createStory('movies_completion', MovieCompletion)]
+      : []),
+    ...(movies.mostPaused && movies.mostPaused.pausedMs > 0
+      ? [createStory('movies_paused', MostPaused)]
+      : []),
+    ...(movies.oldest && !showsOldestMovieInTimeTravel
+      ? [createStory('movies_oldest', OldestMovie)]
+      : []),
+    ...(movies.nostalgia
+      ? [
+          createStory('movies_nostalgia', () => (
+            <NostalgiaStory type='movies' data={movies.nostalgia!} />
+          )),
+        ]
       : []),
     ...(userRewind.people.directors.length && hasMovieLibraries
       ? [createStory('movies_directors', StoryMoviesDirectors)]
@@ -286,8 +389,11 @@ function getStories(
       : []),
     // The music story names the top track, so the top artists show even when
     // there's only one
-    ...(userRewind.audio.top.length && hasAudioLibraries
-      ? [createStory('audio_top', StoryAudioTop)]
+    ...musicRanking('audio_tracks', audio.tracks),
+    ...musicRanking('audio_albums', audio.albums),
+    ...mediaRanking('audio_top', 'artist', audio.artists, userRewind.audio.top),
+    ...(audio.oldestAlbum
+      ? [createStory('audio_oldest_album', OldestAlbum)]
       : []),
     ...(userRewind.titleMoments.comfortWatch
       ? [createStory('comfort_watch', StoryComfortWatch)]
@@ -315,9 +421,11 @@ function getStories(
       ? [createStory('only_you', StoryOnlyYou)]
       : []),
     // The other users and the server come after the viewer's own stories
-    ...(userRewind.usersTop && userRewind.usersTop.length > 1
-      ? [createStory('users_top', StoryUsersTop)]
-      : []),
+    ...(serverRankings?.users.duration.length
+      ? mediaRanking('users_top', 'users', serverRankings.users)
+      : userRewind.usersTop && userRewind.usersTop.length > 1
+        ? [createStory('users_top', StoryUsersTop)]
+        : []),
     ...(isSeerrActive && userRewind.requests
       ? [createStory('requests', StoryRequests)]
       : []),
@@ -327,6 +435,9 @@ function getStories(
     ...(userRewind.social.serverYear
       ? [createStory('server_year', StoryServerYear)]
       : []),
+    ...mediaRanking('server_movies_top', 'movie', serverRankings?.movies),
+    ...mediaRanking('server_shows_top', 'show', serverRankings?.shows),
+    ...mediaRanking('server_artists_top', 'artist', serverRankings?.artists),
     ...(userRewind.libraries_total_size
       ? [createStory('libraries', StoryLibraries)]
       : []),

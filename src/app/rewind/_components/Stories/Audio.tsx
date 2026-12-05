@@ -11,6 +11,7 @@ import RewindStat from '../RewindStat'
 import { TOP_TITLE_STEP } from '../storyMusic'
 
 export default function StoryAudio({ userRewind, settings }: RewindStory) {
+  const parity = useTranslations('Rewind.Parity')
   const t = useTranslations('Rewind.Audio')
   const { topTrack } = userRewind.audio
   const topArtist = userRewind.audio.top[0]
@@ -53,6 +54,11 @@ export default function StoryAudio({ userRewind, settings }: RewindStory) {
                   tracks: (chunks) => (
                     <span className='rewind-cat'>{chunks}</span>
                   ),
+                })}
+              </p>
+              <p className='mt-2 text-base font-normal tracking-normal text-neutral-300'>
+                {parity('uniqueTracks', {
+                  count: userRewind.parity.music.uniqueTracks,
                 })}
               </p>
             </RewindStat>

@@ -7,7 +7,25 @@ export type SocialItem = {
 }
 
 // How the user's year compares with everyone else's, without naming anyone
+export type SocialRankings = { duration: ItemRow[]; plays: ItemRow[] }
+
 export type RewindSocial = {
+  showBuddy: {
+    show: ItemRow
+    name: string
+    ownMs: number
+    buddyMs: number
+    combinedMs: number
+  } | null
+  serverRankings: {
+    moviesMs: number
+    showsMs: number
+    musicMs: number
+    movies: SocialRankings
+    shows: SocialRankings
+    artists: SocialRankings
+    users: SocialRankings
+  } | null
   // The titles the user watched that nobody else did. Null without any, or
   // when nobody else watched anything.
   onlyYou: {
