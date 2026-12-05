@@ -47,6 +47,11 @@ import {
   isObject,
   saveSnapshot,
 } from './sourceSnapshot'
+import {
+  getSavedTracearrOwner,
+  saveTracearrOwner,
+  TracearrOwner,
+} from './tracearrOwner'
 
 type QueryParams = {
   [key: string]: string | number | undefined
@@ -638,6 +643,9 @@ type ServerAccount = {
 
 type ServerUsers = {
   users: TracearrServerUser[]
+  // The selected Plex server's owner when Tracearr has no Plex account for
+  // them, with the plex.tv ID saved when they proved their ownership, if any
+  unlinkedOwner?: TracearrServerUser
   // Every server's, so a stream on another server is matched among that
   // server's own people
   accounts: ServerAccount[]
@@ -670,6 +678,7 @@ const getServerUsers = cached<ServerUsers>('users', async () => {
   }
 
   const isPlex = server.server_type === 'plex'
+  const unlinkedOwners: TracearrServerUser[] = []
   const users = pages.items.flatMap((user) => {
     const accounts = (user.accounts ?? []).filter(
       (account) =>
@@ -683,26 +692,46 @@ const getServerUsers = cached<ServerUsers>('users', async () => {
     const userId = isPlex
       ? getPlexUserId(user, accounts)
       : normalizeJellyfinId(accounts[0].external_user_id)
+    const serverUser = {
+      identityId: user.id,
+      userId: userId ?? '',
+      username: accounts[0].username,
+      friendlyName: user.identity_name || user.username,
+      email: user.email || '',
+      isAdmin: isPlex
+        ? accounts.some(
+            (account) => account.external_user_id === PLEX_OWNER_ACCOUNT_ID,
+          )
+        : null,
+    }
 
     if (!userId) {
+      if (serverUser.isAdmin) {
+        unlinkedOwners.push(serverUser)
+      }
+
       return []
     }
 
-    return [
-      {
-        identityId: user.id,
-        userId,
-        username: accounts[0].username,
-        friendlyName: user.identity_name || user.username,
-        email: user.email || '',
-        isAdmin: isPlex
-          ? accounts.some(
-              (account) => account.external_user_id === PLEX_OWNER_ACCOUNT_ID,
-            )
-          : null,
-      },
-    ]
+    return [serverUser]
   })
+
+  let unlinkedOwner =
+    unlinkedOwners.length === 1 ? unlinkedOwners[0] : undefined
+
+  const saved =
+    unlinkedOwner &&
+    getSavedTracearrOwner(getHistoryKey(getSettings(), server.server_id))
+
+  if (
+    unlinkedOwner &&
+    saved?.identityId === unlinkedOwner.identityId &&
+    !users.some((user) => user.userId === saved.plexId)
+  ) {
+    unlinkedOwner = { ...unlinkedOwner, userId: saved.plexId }
+    users.push(unlinkedOwner)
+  }
+
   const accounts = pages.items.flatMap((user) =>
     (user.accounts ?? [])
       .filter((account) => !account.removed_at)
@@ -713,7 +742,7 @@ const getServerUsers = cached<ServerUsers>('users', async () => {
       })),
   )
 
-  return { users, accounts, isComplete: pages.isComplete }
+  return { users, unlinkedOwner, accounts, isComplete: pages.isComplete }
 })
 
 // A list that stopped early is still good for the stats, which count who it
@@ -753,6 +782,36 @@ export async function getTracearrUser(
   const user = list.users.find((user) => user.userId === userId)
 
   return user ?? (list.isComplete ? undefined : null)
+}
+
+// Null when Tracearr couldn't be asked
+export async function getUnlinkedTracearrOwner(): Promise<
+  TracearrServerUser | null | undefined
+> {
+  const list = await getServerUsers()
+
+  return list ? list.unlinkedOwner : null
+}
+
+// Saves the plex.tv ID a Plex server owner proved on sign-in, or with null
+// forgets it. False when it couldn't be saved.
+export async function saveUnlinkedTracearrOwner(
+  owner: TracearrOwner | null,
+): Promise<boolean> {
+  const server = await getSelectedServer()
+
+  if (!server) {
+    return false
+  }
+
+  const saved = await saveTracearrOwner(
+    getHistoryKey(getSettings(), server.server_id),
+    owner,
+  )
+
+  state.cachedValues.delete('users')
+
+  return saved
 }
 
 // `/users` has no avatars, so they come from the plays already in memory.

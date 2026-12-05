@@ -219,7 +219,7 @@
       "token": "Token (optional)",
       "tokenDescription": "Damit Rewind Musik aus deiner Bibliothek abspielt. <link>Wie findest du es?</link>",
       "optionalService": "{service} (optional)",
-      "plexUrlHelp": "Fügt Links hinzu, die Titel in Plex öffnen",
+      "plexUrlHelp": "Fügt Links hinzu, die Titel in Plex öffnen, und ermöglicht die Anmeldung für einen nicht verknüpften Tracearr-Serverbesitzer",
       "jellyfinUrlHelp": "Für die Anmeldung und für Links, die Titel in Jellyfin öffnen",
       "test": "Testen",
       "testService": "{service} testen",

@@ -6,7 +6,7 @@ import { CredentialsConfig } from 'next-auth/providers/credentials'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SETTINGS } from '../utils/constants'
 import getSettings from '../utils/getSettings'
-import { getServerUser } from '../utils/statsSource'
+import { checkPlexOwner, getServerUser } from '../utils/statsSource'
 import {
   authOptions,
   authorizeJellyfinQuickConnect,
@@ -16,7 +16,10 @@ import {
 } from './auth'
 import { LoginError, toLoginErrorCode } from './loginError'
 
-vi.mock('../utils/statsSource', () => ({ getServerUser: vi.fn() }))
+vi.mock('../utils/statsSource', () => ({
+  checkPlexOwner: vi.fn(),
+  getServerUser: vi.fn(),
+}))
 vi.mock('../utils/getSettings', () => ({ default: vi.fn() }))
 
 const fetchMock = vi.fn()
@@ -98,6 +101,7 @@ beforeEach(() => {
     status: 'member',
     isAdmin: true,
   })
+  vi.mocked(checkPlexOwner).mockResolvedValue(true)
   fetchMock.mockResolvedValue(Response.json(PLEX_USER))
   vi.mocked(getSettings).mockReturnValue(cloneDeep(DEFAULT_SETTINGS))
 })
@@ -173,6 +177,40 @@ describe('authorizePlexUser', () => {
 
   it('fails with unknown when the server cannot be asked', async () => {
     vi.mocked(getServerUser).mockResolvedValue({ status: 'unavailable' })
+
+    await expect(loginErrorCode(authorizePlexUser('token'))).resolves.toBe(
+      'unknown',
+    )
+  })
+
+  it('gives the owner check the servers plex.tv says the user owns', async () => {
+    let owned: string[] | null = null
+
+    fetchMock.mockImplementation(async (url: string) =>
+      url.includes('/resources')
+        ? Response.json([
+            { clientIdentifier: 'mine', owned: true, provides: 'server' },
+            { clientIdentifier: 'shared', owned: false, provides: 'server' },
+            { clientIdentifier: 'phone', owned: true, provides: 'player' },
+          ])
+        : Response.json(PLEX_USER),
+    )
+    vi.mocked(checkPlexOwner).mockImplementation(
+      async (_userId, getOwnedServerIds) => {
+        owned = await getOwnedServerIds()
+
+        return true
+      },
+    )
+
+    await authorizePlexUser('token')
+
+    expect(checkPlexOwner).toHaveBeenCalledWith('12345', expect.any(Function))
+    expect(owned).toEqual(['mine'])
+  })
+
+  it('fails with unknown when the owner check could not be made', async () => {
+    vi.mocked(checkPlexOwner).mockResolvedValue(false)
 
     await expect(loginErrorCode(authorizePlexUser('token'))).resolves.toBe(
       'unknown',

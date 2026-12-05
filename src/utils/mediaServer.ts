@@ -1,5 +1,5 @@
 import { MediaServerType } from '@/types/settings'
-import { isTimeoutError } from './connectionErrors'
+import { isCertificateError, isTimeoutError } from './connectionErrors'
 import { isGatewayError, isHostDown, markHostDown } from './hostBackoff'
 
 const IDENTITY_TIMEOUT_MS = 10_000
@@ -70,6 +70,12 @@ export async function fetchMediaServerId(
     if (isTimeoutError(error)) {
       console.error(
         `${tag} - Getting server ID from ${url} timed out after ${IDENTITY_TIMEOUT_MS / 1000}s!`,
+      )
+    } else if (type === 'plex' && isCertificateError(error)) {
+      // Plex's own certificate only covers its *.plex.direct addresses
+      console.error(
+        `${tag} - ${url} has no valid certificate! For a local IP address use http://, or Plex's *.plex.direct address.`,
+        error,
       )
     } else {
       console.error(`${tag} - Couldn't get server ID from ${url}!`, error)

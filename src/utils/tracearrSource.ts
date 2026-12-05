@@ -16,7 +16,9 @@ import {
   getTracearrServerUsers,
   getTracearrUser,
   getTracearrUsers,
+  getUnlinkedTracearrOwner,
   isTracearrReachable,
+  saveUnlinkedTracearrOwner,
 } from './fetchTracearr'
 import { SourceMediaData } from './getMediaAdditionalData'
 import getSettings from './getSettings'
@@ -64,6 +66,56 @@ async function getServerUser(userId: string): Promise<ServerMembership> {
     : { status: 'notMember' }
 }
 
+// Tracearr has no Plex account for a server owner who signs in to it with a
+// local account, so the owner proves on sign-in that plex.tv lists the
+// configured server as theirs, and their ID is saved for the owner's row.
+// Shared users Tracearr already knows aren't asked.
+async function checkPlexOwner(
+  userId: string,
+  getOwnedServerIds: () => Promise<string[] | null>,
+): Promise<boolean> {
+  const owner = await getUnlinkedTracearrOwner()
+
+  if (!owner) {
+    return true
+  }
+
+  const user = await getTracearrUser(userId)
+
+  if (user && user.identityId !== owner.identityId) {
+    return true
+  }
+
+  if (!getSettings().connection.plexUrl) {
+    console.warn(
+      "[AUTH] - Tracearr has no Plex account for the server owner, so they can't sign in without a Plex URL to check their ownership against. Set one in the connection settings, or sign in to Tracearr with Plex.",
+    )
+
+    return true
+  }
+
+  const [server, ownedServerIds] = await Promise.all([
+    getMediaServer(),
+    getOwnedServerIds(),
+  ])
+
+  if (!server || !ownedServerIds) {
+    return false
+  }
+
+  if (ownedServerIds.includes(server.id)) {
+    return (
+      owner.userId === userId ||
+      saveUnlinkedTracearrOwner({
+        identityId: owner.identityId,
+        plexId: userId,
+      })
+    )
+  }
+
+  return owner.userId !== userId || saveUnlinkedTracearrOwner(null)
+}
+
 // Tracearr's plays already carry the poster.
 export async function getTracearrMediaData(
   item: ItemRow,
@@ -108,6 +160,7 @@ const tracearrSource: StatsSource = {
   getLibrariesSize: getTracearrLibrariesSize,
   getUsers: getTracearrUsers,
   getServerUser,
+  checkPlexOwner,
   getActivity: getTracearrActivity,
   getInactiveUser: getTracearrInactiveUser,
   getFirstPlay: getTracearrFirstPlay,

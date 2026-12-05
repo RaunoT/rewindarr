@@ -19,6 +19,10 @@ vi.mock('./sourceSnapshot', async (importOriginal) => ({
   hasSnapshot: vi.fn(),
   saveSnapshot: vi.fn(),
 }))
+vi.mock('./tracearrOwner', () => ({
+  getSavedTracearrOwner: vi.fn(),
+  saveTracearrOwner: vi.fn(),
+}))
 vi.mock('./playHistoryFile', () => ({
   getHistoryFilePath: () => '/app/config/play-history.json.gz',
   readHistoryFile: vi.fn(async () => new Map()),
@@ -106,12 +110,15 @@ beforeEach(async () => {
   // Mocked modules outlive resetModules too, so a test's answers would leak
   const backoff = await import('./hostBackoff')
   const snapshot = await import('./sourceSnapshot')
+  const owner = await import('./tracearrOwner')
 
   vi.mocked(backoff.isHostDown).mockReset()
   vi.mocked(backoff.markHostDown).mockReset()
   vi.mocked(snapshot.getSnapshot).mockReset()
   vi.mocked(snapshot.saveSnapshot).mockReset()
   vi.mocked(snapshot.dropStaleSnapshots).mockReset()
+  vi.mocked(owner.getSavedTracearrOwner).mockReset()
+  vi.mocked(owner.saveTracearrOwner).mockReset()
   vi.stubGlobal('fetch', fetchMock)
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -434,6 +441,96 @@ describe('getTracearrUser', () => {
     const { getTracearrUser } = await load()
 
     await expect(getTracearrUser('42')).resolves.toBeNull()
+  })
+
+  describe('an owner Tracearr has no Plex account for', () => {
+    const owner = user('s1', {
+      id: 'owner',
+      username: 'admin',
+      plex_account_id: null,
+      accounts: [
+        {
+          server_id: 's1',
+          username: 'admin',
+          external_user_id: '1',
+          removed_at: null,
+        },
+      ],
+    })
+
+    async function loadWithSaved(saved?: {
+      identityId: string
+      plexId: string
+    }) {
+      const { getSavedTracearrOwner } = await import('./tracearrOwner')
+
+      vi.mocked(getSavedTracearrOwner).mockReturnValue(saved)
+      route(usersRoute([user('s1'), owner]))
+
+      return load()
+    }
+
+    it('is found by the Plex ID they proved on sign-in', async () => {
+      const { getTracearrUser, getUnlinkedTracearrOwner } = await loadWithSaved(
+        {
+          identityId: 'owner',
+          plexId: '7',
+        },
+      )
+
+      await expect(getTracearrUser('7')).resolves.toMatchObject({
+        identityId: 'owner',
+        isAdmin: true,
+      })
+      await expect(getUnlinkedTracearrOwner()).resolves.toMatchObject({
+        identityId: 'owner',
+        userId: '7',
+      })
+    })
+
+    it('is not found before signing in', async () => {
+      const { getTracearrUser, getUnlinkedTracearrOwner } =
+        await loadWithSaved()
+
+      await expect(getTracearrUser('7')).resolves.toBeUndefined()
+      await expect(getUnlinkedTracearrOwner()).resolves.toMatchObject({
+        identityId: 'owner',
+        userId: '',
+      })
+    })
+
+    it('does not take an ID saved for someone else', async () => {
+      const { getTracearrUser } = await loadWithSaved({
+        identityId: 'other',
+        plexId: '7',
+      })
+
+      await expect(getTracearrUser('7')).resolves.toBeUndefined()
+    })
+
+    it("does not take another user's ID", async () => {
+      const { getTracearrUser } = await loadWithSaved({
+        identityId: 'owner',
+        plexId: '42',
+      })
+
+      await expect(getTracearrUser('42')).resolves.toMatchObject({
+        identityId: 'u1',
+      })
+    })
+
+    it('saves the ID for the selected server', async () => {
+      const { saveTracearrOwner } = await import('./tracearrOwner')
+      const { saveUnlinkedTracearrOwner } = await loadWithSaved()
+      const saved = { identityId: 'owner', plexId: '7' }
+
+      await saveUnlinkedTracearrOwner(saved)
+
+      expect(saveTracearrOwner).toHaveBeenCalledWith(
+        'tracearr|http://tracearr:3000|s1',
+        saved,
+      )
+    })
   })
 
   // Each page has its own user, and the cursor decides how paging ends

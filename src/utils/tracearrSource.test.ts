@@ -9,8 +9,11 @@ import {
   getTracearrServerUsers,
   getTracearrUser,
   getTracearrUsers,
+  getUnlinkedTracearrOwner,
+  saveUnlinkedTracearrOwner,
 } from './fetchTracearr'
 import getSettings from './getSettings'
+import { fetchMediaServerId } from './mediaServer'
 import tracearrSource, { getTracearrMediaData } from './tracearrSource'
 
 vi.mock('./fetchTracearr', async (importOriginal) => ({
@@ -20,8 +23,14 @@ vi.mock('./fetchTracearr', async (importOriginal) => ({
   getTracearrServerUsers: vi.fn(),
   getTracearrUser: vi.fn(),
   getTracearrUsers: vi.fn(),
+  getUnlinkedTracearrOwner: vi.fn(),
+  saveUnlinkedTracearrOwner: vi.fn(),
 }))
 vi.mock('./getSettings', () => ({ default: vi.fn() }))
+vi.mock('./mediaServer', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./mediaServer')>()),
+  fetchMediaServerId: vi.fn(),
+}))
 vi.mock('./fetchTmdb', () => ({ default: vi.fn() }))
 vi.mock('./sourceSnapshot', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./sourceSnapshot')>()),
@@ -382,6 +391,103 @@ describe('getServerUser', () => {
     await expect(tracearrSource.getServerUser('1', '')).resolves.toEqual({
       status: 'unavailable',
     })
+  })
+})
+
+describe('checkPlexOwner', () => {
+  const owner = {
+    identityId: 'owner',
+    userId: '',
+    username: 'admin',
+    friendlyName: 'Admin',
+    email: '',
+    isAdmin: true,
+  }
+
+  function check(owned: string[] | null = ['machine']) {
+    return tracearrSource.checkPlexOwner!('42', async () => owned)
+  }
+
+  beforeEach(() => {
+    const settings = cloneDeep(DEFAULT_SETTINGS)
+
+    settings.connection.mediaServerType = 'plex'
+    settings.connection.plexUrl = 'http://plex:32400'
+    vi.mocked(getSettings).mockReturnValue(settings)
+    vi.mocked(getUnlinkedTracearrOwner).mockResolvedValue(owner)
+    vi.mocked(fetchMediaServerId).mockResolvedValue('machine')
+    vi.mocked(saveUnlinkedTracearrOwner).mockResolvedValue(true)
+  })
+
+  it('saves the plex.tv ID of a user who owns the configured server', async () => {
+    await expect(check()).resolves.toBe(true)
+    expect(saveUnlinkedTracearrOwner).toHaveBeenCalledWith({
+      identityId: 'owner',
+      plexId: '42',
+    })
+  })
+
+  it('does not save a user who owns another server', async () => {
+    await expect(check(['other'])).resolves.toBe(true)
+    expect(saveUnlinkedTracearrOwner).not.toHaveBeenCalled()
+  })
+
+  it('forgets a saved owner who no longer owns the server', async () => {
+    vi.mocked(getUnlinkedTracearrOwner).mockResolvedValue({
+      ...owner,
+      userId: '42',
+    })
+    vi.mocked(getTracearrUser).mockResolvedValue({ ...owner, userId: '42' })
+
+    await expect(check(['other'])).resolves.toBe(true)
+    expect(saveUnlinkedTracearrOwner).toHaveBeenCalledWith(null)
+  })
+
+  it('does not ask Plex about a user Tracearr already knows', async () => {
+    const owned = vi.fn()
+
+    vi.mocked(getTracearrUser).mockResolvedValue({
+      ...owner,
+      identityId: 'alice',
+      userId: '42',
+      isAdmin: false,
+    })
+
+    await expect(tracearrSource.checkPlexOwner!('42', owned)).resolves.toBe(
+      true,
+    )
+    expect(owned).not.toHaveBeenCalled()
+  })
+
+  it('has nothing to check when Tracearr knows the owner', async () => {
+    vi.mocked(getUnlinkedTracearrOwner).mockResolvedValue(undefined)
+
+    await expect(check()).resolves.toBe(true)
+    expect(fetchMediaServerId).not.toHaveBeenCalled()
+  })
+
+  it('needs a Plex URL to check the owner', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.mocked(getSettings).mockReturnValue(cloneDeep(DEFAULT_SETTINGS))
+
+    await expect(check()).resolves.toBe(true)
+    expect(saveUnlinkedTracearrOwner).not.toHaveBeenCalled()
+  })
+
+  it('reports when the saved owner could not be forgotten', async () => {
+    vi.mocked(getUnlinkedTracearrOwner).mockResolvedValue({
+      ...owner,
+      userId: '42',
+    })
+    vi.mocked(getTracearrUser).mockResolvedValue({ ...owner, userId: '42' })
+    vi.mocked(saveUnlinkedTracearrOwner).mockResolvedValue(false)
+
+    await expect(check(['other'])).resolves.toBe(false)
+  })
+
+  it('reports when plex.tv does not answer', async () => {
+    await expect(check(null)).resolves.toBe(false)
+    expect(saveUnlinkedTracearrOwner).not.toHaveBeenCalled()
   })
 })
 

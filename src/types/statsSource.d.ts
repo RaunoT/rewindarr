@@ -317,6 +317,13 @@ export type StatsSource = {
   // Includes excluded users
   getUsers: () => Promise<SourceUser[]>
   getServerUser: (userId: string, email: string) => Promise<ServerMembership>
+  // Lets a Plex server owner the source has no Plex account for sign in.
+  // Given the machine IDs of the servers the user owns, null when plex.tv
+  // couldn't be asked. False when ownership couldn't be checked.
+  checkPlexOwner?: (
+    userId: string,
+    getOwnedServerIds: () => Promise<string[] | null>,
+  ) => Promise<boolean>
   getActivity: () => Promise<Activity | null>
   // In seconds. Excluded users are left out unless the query is for one user.
   getTotalDuration: (query: DurationQuery) => Promise<number>

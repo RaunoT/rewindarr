@@ -2,9 +2,9 @@ import { ServerMembership } from '@/types/statsSource'
 import { AuthOptions, User } from 'next-auth'
 import { JWT } from 'next-auth/jwt'
 import CredentialsProvider from 'next-auth/providers/credentials'
-import { PLEX_API_ENDPOINT } from '../utils/constants'
+import { PLEX_API_ENDPOINT, PLEX_PRODUCT_NAME } from '../utils/constants'
 import getSettings from '../utils/getSettings'
-import { getServerUser } from '../utils/statsSource'
+import { checkPlexOwner, getServerUser } from '../utils/statsSource'
 import {
   authenticateJellyfinQuickConnect,
   authenticateJellyfinUser,
@@ -27,6 +27,12 @@ type PlexUser = {
   title: string
   email: string
   thumb: string
+}
+
+type PlexResource = {
+  owned?: unknown
+  provides?: unknown
+  clientIdentifier?: unknown
 }
 
 async function getPlexUser(authToken: string): Promise<PlexUser | null> {
@@ -59,12 +65,62 @@ async function getPlexUser(authToken: string): Promise<PlexUser | null> {
   }
 }
 
+// The machine IDs of the Plex servers the account owns, null when plex.tv
+// couldn't be asked
+async function getOwnedPlexServerIds(
+  authToken: string,
+): Promise<string[] | null> {
+  try {
+    const res = await fetch(`${PLEX_API_ENDPOINT}/resources?includeRelay=0`, {
+      headers: {
+        Accept: 'application/json',
+        'X-Plex-Token': authToken,
+        'X-Plex-Product': PLEX_PRODUCT_NAME,
+        'X-Plex-Client-Identifier': PLEX_PRODUCT_NAME.toLowerCase(),
+      },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(PLEX_USER_TIMEOUT_MS),
+    })
+
+    if (!res.ok) {
+      await res.body?.cancel()
+      console.error(
+        '[AUTH] - Failed to fetch Plex servers!',
+        res.status,
+        res.statusText,
+      )
+
+      return null
+    }
+
+    const resources: unknown = await res.json()
+
+    if (!Array.isArray(resources)) {
+      return null
+    }
+
+    return resources.flatMap((resource: PlexResource | null) =>
+      resource?.owned === true &&
+      typeof resource.clientIdentifier === 'string' &&
+      typeof resource.provides === 'string' &&
+      resource.provides.split(',').includes('server')
+        ? [resource.clientIdentifier]
+        : [],
+    )
+  } catch (error) {
+    console.error('[AUTH] - Error getting Plex servers!', error)
+
+    return null
+  }
+}
+
 // Throws the reason a user can't sign in, for one the server doesn't have or
-// when the source can't be asked
-async function checkMembership(id: string, email: string) {
+// when the source can't be asked. `canCheck` is false when the server owner
+// check couldn't be made, which leaves an owner's saved ID unconfirmed.
+async function checkMembership(id: string, email: string, canCheck = true) {
   const serverUser = await getServerUser(id, email)
 
-  if (serverUser.status === 'unavailable') {
+  if (serverUser.status === 'unavailable' || !canCheck) {
     console.error(
       `[AUTH] - Couldn't check if user ${id} belongs to this server!`,
     )
@@ -96,7 +152,10 @@ export async function authorizePlexUser(authToken: string): Promise<User> {
 
   // Tautulli and Tracearr compare IDs as strings.
   const id = String(plexUser.id)
-  const serverUser = await checkMembership(id, plexUser.email)
+  const canCheck = await checkPlexOwner(id, () =>
+    getOwnedPlexServerIds(authToken),
+  )
+  const serverUser = await checkMembership(id, plexUser.email, canCheck)
 
   return {
     id,

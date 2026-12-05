@@ -193,6 +193,16 @@ export async function getServerUser(
   return getStatsSource().getServerUser(userId, email)
 }
 
+// False when the owner check couldn't reach the media server or plex.tv
+export async function checkPlexOwner(
+  userId: string,
+  getOwnedServerIds: () => Promise<string[] | null>,
+): Promise<boolean> {
+  const check = getStatsSource().checkPlexOwner
+
+  return check ? check(userId, getOwnedServerIds) : true
+}
+
 export async function getUsersCount(settings: Settings) {
   if (settings.dashboard.activeTotalStatistics.includes('count')) {
     const users = await getActiveUsers(settings)
