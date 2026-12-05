@@ -6,6 +6,10 @@ const UUID_V4 =
 const storage = new Map<string, string>()
 const fetchMock = vi.fn()
 
+function stubOrigin(origin: string) {
+  vi.stubGlobal('window', { location: { origin } })
+}
+
 beforeEach(() => {
   storage.clear()
   vi.stubGlobal('localStorage', {
@@ -15,6 +19,7 @@ beforeEach(() => {
     },
   })
   vi.stubGlobal('fetch', fetchMock)
+  stubOrigin('https://rewind.example')
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
@@ -28,7 +33,7 @@ describe('createPlexAuthUrl', () => {
   it('generates a UUIDv4 client ID and formats nested device params cleanly', async () => {
     fetchMock.mockResolvedValue(Response.json({ id: 99, code: 'ABCD' }))
 
-    const url = await createPlexAuthUrl('https://rewind.example', '/history')
+    const url = await createPlexAuthUrl('/history')
     const clientId = storage.get('plexClientId')
 
     expect(clientId).toMatch(UUID_V4)
@@ -41,10 +46,21 @@ describe('createPlexAuthUrl', () => {
     storage.set('plexClientId', 'existing-id')
     fetchMock.mockResolvedValue(Response.json({ id: 42, code: 'WXYZ' }))
 
-    const url = await createPlexAuthUrl('https://rewind.example')
+    const url = await createPlexAuthUrl()
 
     expect(url).toContain(
       'forwardUrl=https%3A%2F%2Frewind.example%3FplexPinId%3D42&',
+    )
+  })
+
+  it('forwards to the address the login was started from', async () => {
+    stubOrigin('http://192.0.2.10:8383')
+    fetchMock.mockResolvedValue(Response.json({ id: 42, code: 'WXYZ' }))
+
+    const url = await createPlexAuthUrl()
+
+    expect(url).toContain(
+      'forwardUrl=http%3A%2F%2F192.0.2.10%3A8383%3FplexPinId%3D42&',
     )
   })
 
@@ -54,7 +70,7 @@ describe('createPlexAuthUrl', () => {
     })
     fetchMock.mockResolvedValue(Response.json({ id: 7, code: 'HTTP' }))
 
-    const url = await createPlexAuthUrl('http://192.168.1.10:3000')
+    const url = await createPlexAuthUrl()
     const clientId = storage.get('plexClientId')
 
     expect(clientId).toMatch(UUID_V4)
@@ -64,9 +80,7 @@ describe('createPlexAuthUrl', () => {
   it('throws when Plex rejects the PIN request', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 503 }))
 
-    await expect(createPlexAuthUrl('https://rewind.example')).rejects.toThrow(
-      '503',
-    )
+    await expect(createPlexAuthUrl()).rejects.toThrow('503')
   })
 })
 
