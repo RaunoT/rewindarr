@@ -4,17 +4,9 @@ import { getServerSession } from 'next-auth'
 import { encode, JWT } from 'next-auth/jwt'
 import { CredentialsConfig } from 'next-auth/providers/credentials'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DEFAULT_SETTINGS, PLEX_PRODUCT_NAME } from '../utils/constants'
+import { DEFAULT_SETTINGS } from '../utils/constants'
 import getSettings from '../utils/getSettings'
-import {
-  claimPlexOwner,
-  getServerUser,
-  revalidatePlexOwner,
-} from '../utils/statsSource'
-import {
-  getOwnerBindingChangedAt,
-  getOwnerBindingStamp,
-} from '../utils/tracearrOwner'
+import { checkPlexOwner, getServerUser } from '../utils/statsSource'
 import {
   authOptions,
   authorizeJellyfinQuickConnect,
@@ -25,13 +17,8 @@ import {
 import { LoginError, toLoginErrorCode } from './loginError'
 
 vi.mock('../utils/statsSource', () => ({
-  claimPlexOwner: vi.fn(),
+  checkPlexOwner: vi.fn(),
   getServerUser: vi.fn(),
-  revalidatePlexOwner: vi.fn(),
-}))
-vi.mock('../utils/tracearrOwner', () => ({
-  getOwnerBindingChangedAt: vi.fn(() => 0),
-  getOwnerBindingStamp: vi.fn(() => 'missing:0'),
 }))
 vi.mock('../utils/getSettings', () => ({ default: vi.fn() }))
 
@@ -114,10 +101,7 @@ beforeEach(() => {
     status: 'member',
     isAdmin: true,
   })
-  vi.mocked(claimPlexOwner).mockResolvedValue({ status: 'notMember' })
-  vi.mocked(revalidatePlexOwner).mockResolvedValue({ status: 'notMember' })
-  vi.mocked(getOwnerBindingChangedAt).mockReturnValue(0)
-  vi.mocked(getOwnerBindingStamp).mockReturnValue('missing:0')
+  vi.mocked(checkPlexOwner).mockResolvedValue(true)
   fetchMock.mockResolvedValue(Response.json(PLEX_USER))
   vi.mocked(getSettings).mockReturnValue(cloneDeep(DEFAULT_SETTINGS))
 })
@@ -149,171 +133,6 @@ describe('authorizePlexUser', () => {
       isAdmin: true,
     })
     expect(getServerUser).toHaveBeenCalledWith('12345', 'jane@example.com')
-    expect(claimPlexOwner).not.toHaveBeenCalled()
-  })
-
-  it('claims an unlinked Plex owner via owned plex.tv resources when initial check returns notMember', async () => {
-    vi.mocked(getServerUser).mockResolvedValue({ status: 'notMember' })
-
-    let ownedServers: { id: string; accessToken: string }[] | null = null
-
-    vi.mocked(claimPlexOwner).mockImplementation(async (candidate) => {
-      ownedServers = await candidate.getOwnedServers()
-
-      return { status: 'member', isAdmin: true }
-    })
-    fetchMock
-      .mockResolvedValueOnce(Response.json(PLEX_USER))
-      .mockResolvedValueOnce(
-        Response.json([
-          {
-            owned: true,
-            provides: 'server',
-            clientIdentifier: 'owned-server-1',
-          },
-          {
-            owned: true,
-            provides: 'controller,server',
-            clientIdentifier: 'owned-server-1',
-            accessToken: 'server-token-1',
-          },
-          {
-            owned: true,
-            provides: 'server',
-            clientIdentifier: 'owned-server-1',
-            accessToken: 'secondary-token',
-          },
-          {
-            owned: true,
-            provides: 'server',
-            clientIdentifier: 'owned-server-2',
-          },
-          {
-            owned: false,
-            provides: 'server',
-            clientIdentifier: 'shared-server',
-            accessToken: 'shared-token',
-          },
-          {
-            owned: true,
-            provides: 'player',
-            clientIdentifier: 'plex-web-client',
-            accessToken: 'client-token',
-          },
-        ]),
-      )
-
-    await expect(authorizePlexUser('token')).resolves.toEqual({
-      id: '12345',
-      name: 'Jane',
-      email: 'jane@example.com',
-      image: 'https://plex.tv/users/a1b2c3/avatar',
-      isAdmin: true,
-    })
-    expect(claimPlexOwner).toHaveBeenCalledWith(
-      expect.objectContaining({
-        userId: '12345',
-      }),
-    )
-    expect(ownedServers).toEqual([
-      { id: 'owned-server-1', accessToken: 'server-token-1' },
-      { id: 'owned-server-2', accessToken: 'token' },
-    ])
-    expect(fetchMock).toHaveBeenNthCalledWith(
-      2,
-      'https://plex.tv/api/v2/resources?includeHttps=1&includeRelay=0',
-      expect.objectContaining({
-        headers: {
-          Accept: 'application/json',
-          'X-Plex-Token': 'token',
-          'X-Plex-Product': PLEX_PRODUCT_NAME,
-          'X-Plex-Client-Identifier': PLEX_PRODUCT_NAME.toLowerCase(),
-        },
-      }),
-    )
-  })
-
-  it('fails with unknown when claimPlexOwner cannot verify plex.tv resources', async () => {
-    vi.mocked(getServerUser).mockResolvedValue({ status: 'notMember' })
-    vi.mocked(claimPlexOwner).mockImplementation(async (candidate) => {
-      const servers = await candidate.getOwnedServers()
-
-      return servers === null
-        ? { status: 'unavailable' }
-        : { status: 'notMember' }
-    })
-
-    for (const resourcesResponse of [
-      () => Promise.resolve(new Response('error', { status: 500 })),
-      () => Promise.resolve(Response.json({ not: 'an-array' })),
-      () => Promise.reject(new TypeError('network down')),
-    ]) {
-      fetchMock
-        .mockResolvedValueOnce(Response.json(PLEX_USER))
-        .mockImplementationOnce(resourcesResponse)
-
-      await expect(loginErrorCode(authorizePlexUser('token'))).resolves.toBe(
-        'unknown',
-      )
-    }
-  })
-
-  it('revalidates only saved-binding members and invalidates cached session checks on revocation', async () => {
-    fetchMock.mockImplementation(() =>
-      Promise.resolve(Response.json(PLEX_USER)),
-    )
-
-    // Native admin skips Plex revalidation
-    await expect(authorizePlexUser('token')).resolves.toMatchObject({
-      id: '12345',
-      isAdmin: true,
-    })
-    expect(revalidatePlexOwner).not.toHaveBeenCalled()
-    expect(claimPlexOwner).not.toHaveBeenCalled()
-
-    // Seed cached check for user '12345' via stale session recheck
-    const staleFor12345 = { ...staleToken(), id: '12345' }
-
-    vi.mocked(getServerUser).mockResolvedValue({
-      status: 'member',
-      isAdmin: true,
-      needsOwnerRevalidation: true,
-    })
-    await jwt({ ...staleFor12345 })
-    await jwt({ ...staleFor12345 })
-
-    const lookupsBeforeRevocation = vi.mocked(getServerUser).mock.calls.length
-
-    // Saved-binding admin must pass revalidatePlexOwner
-    vi.mocked(revalidatePlexOwner).mockResolvedValueOnce({
-      status: 'member',
-      isAdmin: true,
-    })
-    await expect(authorizePlexUser('token')).resolves.toMatchObject({
-      id: '12345',
-      isAdmin: true,
-    })
-    expect(revalidatePlexOwner).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: '12345' }),
-    )
-
-    vi.mocked(revalidatePlexOwner).mockResolvedValueOnce({
-      status: 'unavailable',
-    })
-    await expect(loginErrorCode(authorizePlexUser('token'))).resolves.toBe(
-      'unknown',
-    )
-
-    // Failed revalidation forgets cached checks so the next stale recheck queries again
-    vi.mocked(revalidatePlexOwner).mockResolvedValueOnce({
-      status: 'notMember',
-    })
-    await expect(loginErrorCode(authorizePlexUser('token'))).resolves.toBe(
-      'noAccess',
-    )
-    vi.mocked(getServerUser).mockResolvedValueOnce({ status: 'notMember' })
-    await expect(jwt({ ...staleFor12345 })).rejects.toThrow()
-    expect(getServerUser).toHaveBeenCalledTimes(lookupsBeforeRevocation + 4)
   })
 
   it('fails with plexAccount when plex.tv rejects the token', async () => {
@@ -362,7 +181,41 @@ describe('authorizePlexUser', () => {
     await expect(loginErrorCode(authorizePlexUser('token'))).resolves.toBe(
       'unknown',
     )
-    expect(claimPlexOwner).not.toHaveBeenCalled()
+  })
+
+  it('gives the owner check the servers plex.tv says the user owns', async () => {
+    let owned: string[] | null = null
+
+    fetchMock.mockImplementation(async (url: string) =>
+      url.includes('/resources')
+        ? Response.json([
+            { clientIdentifier: 'mine', owned: true, provides: 'server' },
+            { clientIdentifier: 'shared', owned: false, provides: 'server' },
+            { clientIdentifier: 'phone', owned: true, provides: 'player' },
+          ])
+        : Response.json(PLEX_USER),
+    )
+    vi.mocked(checkPlexOwner).mockImplementation(
+      async (_userId, getOwnedServerIds) => {
+        owned = await getOwnedServerIds()
+
+        return true
+      },
+    )
+
+    await authorizePlexUser('token')
+
+    expect(checkPlexOwner).toHaveBeenCalledWith('12345', expect.any(Function))
+    expect(owned).toEqual(['mine'])
+  })
+
+  it('fails with unknown when the owner check could not be made', async () => {
+    vi.mocked(checkPlexOwner).mockResolvedValue(false)
+    vi.mocked(getServerUser).mockResolvedValue({ status: 'notMember' })
+
+    await expect(loginErrorCode(authorizePlexUser('token'))).resolves.toBe(
+      'unknown',
+    )
   })
 })
 
@@ -571,31 +424,6 @@ describe('jwt', () => {
     expect(getServerUser).not.toHaveBeenCalled()
   })
 
-  it('rechecks admin tokens immediately when owner bindings changed after checkedAt', async () => {
-    const adminToken = {
-      ...staleToken(),
-      isAdmin: true,
-      checkedAt: Date.now() - 5 * MINUTE,
-    }
-    const memberToken = {
-      ...staleToken(),
-      isAdmin: false,
-      checkedAt: Date.now() - 5 * MINUTE,
-    }
-
-    vi.mocked(getOwnerBindingChangedAt).mockReturnValue(Date.now() - MINUTE)
-    vi.mocked(getOwnerBindingStamp).mockReturnValue('disk:changed')
-    vi.mocked(getServerUser).mockResolvedValueOnce({ status: 'notMember' })
-
-    await expect(jwt(memberToken)).resolves.toEqual(memberToken)
-    expect(getServerUser).not.toHaveBeenCalled()
-
-    await expect(jwt(adminToken)).rejects.toThrow(
-      `User ${adminToken.id} no longer belongs to this server`,
-    )
-    expect(getServerUser).toHaveBeenCalledTimes(1)
-  })
-
   it('updates the admin rights of a user still on the server', async () => {
     const token = staleToken()
 
@@ -609,18 +437,6 @@ describe('jwt', () => {
       checkedAt: Date.now(),
     })
     expect(getServerUser).toHaveBeenCalledWith(token.id, 'jane@example.com')
-  })
-
-  it('keeps token.id unchanged and never claims or revalidates an owner during recheck', async () => {
-    const token = staleToken()
-    const previousId = token.id
-
-    vi.mocked(getServerUser).mockResolvedValue({ status: 'notMember' })
-
-    await expect(jwt(token)).rejects.toThrow()
-    expect(token.id).toBe(previousId)
-    expect(claimPlexOwner).not.toHaveBeenCalled()
-    expect(revalidatePlexOwner).not.toHaveBeenCalled()
   })
 
   it("keeps the admin rights when the source can't tell", async () => {

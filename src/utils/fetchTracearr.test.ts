@@ -19,16 +19,14 @@ vi.mock('./sourceSnapshot', async (importOriginal) => ({
   hasSnapshot: vi.fn(),
   saveSnapshot: vi.fn(),
 }))
+vi.mock('./tracearrOwner', () => ({
+  getSavedTracearrOwner: vi.fn(),
+  saveTracearrOwner: vi.fn(),
+}))
 vi.mock('./playHistoryFile', () => ({
   getHistoryFilePath: () => '/app/config/play-history.json.gz',
   readHistoryFile: vi.fn(async () => new Map()),
   writeHistoryFile: vi.fn(async () => undefined),
-}))
-vi.mock('./tracearrOwner', () => ({
-  claimOwnerBinding: vi.fn(async () => true),
-  clearOwnerBinding: vi.fn(async () => true),
-  getOwnerBindingStamp: vi.fn(() => 'missing:0'),
-  getSavedOwnerBinding: vi.fn(),
 }))
 
 const fetchMock = vi.fn()
@@ -111,21 +109,16 @@ beforeEach(async () => {
 
   // Mocked modules outlive resetModules too, so a test's answers would leak
   const backoff = await import('./hostBackoff')
-  const owner = await import('./tracearrOwner')
   const snapshot = await import('./sourceSnapshot')
+  const owner = await import('./tracearrOwner')
 
   vi.mocked(backoff.isHostDown).mockReset()
   vi.mocked(backoff.markHostDown).mockReset()
-  vi.mocked(owner.claimOwnerBinding).mockReset()
-  vi.mocked(owner.claimOwnerBinding).mockResolvedValue(true)
-  vi.mocked(owner.clearOwnerBinding).mockReset()
-  vi.mocked(owner.clearOwnerBinding).mockResolvedValue(true)
-  vi.mocked(owner.getOwnerBindingStamp).mockReset()
-  vi.mocked(owner.getOwnerBindingStamp).mockReturnValue('missing:0')
-  vi.mocked(owner.getSavedOwnerBinding).mockReset()
   vi.mocked(snapshot.getSnapshot).mockReset()
   vi.mocked(snapshot.saveSnapshot).mockReset()
   vi.mocked(snapshot.dropStaleSnapshots).mockReset()
+  vi.mocked(owner.getSavedTracearrOwner).mockReset()
+  vi.mocked(owner.saveTracearrOwner).mockReset()
   vi.stubGlobal('fetch', fetchMock)
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -426,632 +419,6 @@ describe('getTracearrUser', () => {
     await expect(getTracearrUser('7')).resolves.toBeUndefined()
   })
 
-  it('omits an unlinked Plex owner from server users and exact user lookups', async () => {
-    route({
-      servers: () => ({
-        data: [plexServer('s1'), plexServer('s2'), jellyfinServer('s3')],
-      }),
-      users: () => ({
-        data: [
-          user('s1', {
-            id: 'owner-uuid',
-            username: 'tracearr-local-login',
-            identity_name: 'Owner Name',
-            email: 'Owner@Example.com',
-            plex_account_id: null,
-            accounts: [
-              {
-                server_id: 's3',
-                server_type: 'jellyfin',
-                username: 'jf-owner',
-                external_user_id: 'jf-123',
-                removed_at: null,
-              },
-              {
-                server_id: 's1',
-                server_type: 'plex',
-                username: 'PlexOwner',
-                external_user_id: '1',
-                removed_at: null,
-              },
-              {
-                server_id: 's2',
-                server_type: 'plex',
-                username: 'OtherServerUser',
-                external_user_id: '3135018',
-                removed_at: null,
-              },
-            ],
-          }),
-        ],
-        meta: { nextCursor: null, pageSize: 100 },
-      }),
-    })
-
-    const { getTracearrServerUsers, getTracearrUser } = await load('s1')
-
-    await expect(getTracearrServerUsers()).resolves.toEqual([])
-    await expect(getTracearrUser('owner-uuid')).resolves.toBeUndefined()
-    await expect(getTracearrUser('3135018')).resolves.toBeUndefined()
-    await expect(getTracearrUser('jf-123')).resolves.toBeUndefined()
-  })
-
-  it('finds a single claimable Plex owner via getClaimableTracearrOwner and supports fresh lookups', async () => {
-    const owner = await import('./tracearrOwner')
-
-    route(
-      usersRoute([
-        user('s1', {
-          id: 'owner-uuid',
-          email: 'Owner@Example.com',
-          plex_account_id: null,
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'PlexOwner',
-              external_user_id: '1',
-              removed_at: null,
-            },
-          ],
-        }),
-        user('s1', {
-          id: 'member-uuid',
-          plex_account_id: '42',
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'member',
-              external_user_id: '42',
-              removed_at: null,
-            },
-          ],
-        }),
-      ]),
-    )
-
-    const { getClaimableTracearrOwner, getTracearrServerUsers } =
-      await load('s1')
-
-    await expect(getClaimableTracearrOwner('3135018')).resolves.toEqual({
-      status: 'found',
-      owner: {
-        historyKey: 'tracearr|http://tracearr:3000|s1',
-        serverId: 's1',
-        identityId: 'owner-uuid',
-        resolvedFromSavedBinding: false,
-      },
-    })
-    // Native members cannot claim the owner slot
-    await expect(getClaimableTracearrOwner('42')).resolves.toEqual({
-      status: 'none',
-    })
-
-    // Fresh lookup bypasses the cached users list when the roster changes
-    await getTracearrServerUsers()
-    route(
-      usersRoute([
-        user('s1', {
-          id: 'owner-uuid-2',
-          email: 'Owner2@Example.com',
-          plex_account_id: null,
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'PlexOwner2',
-              external_user_id: '1',
-              removed_at: null,
-            },
-          ],
-        }),
-      ]),
-    )
-    await expect(
-      getClaimableTracearrOwner('3135018', { fresh: true }),
-    ).resolves.toEqual({
-      status: 'found',
-      owner: {
-        historyKey: 'tracearr|http://tracearr:3000|s1',
-        serverId: 's1',
-        identityId: 'owner-uuid-2',
-        resolvedFromSavedBinding: false,
-      },
-    })
-
-    // Saved-bound owner surfaces its storedBinding and provenance
-    const bound = await (async () => {
-      vi.resetModules()
-      delete (globalThis as { rewindarrTracearr?: unknown }).rewindarrTracearr
-
-      return load('s1')
-    })()
-
-    vi.mocked(owner.getSavedOwnerBinding).mockReturnValue({
-      identityId: 'owner-uuid',
-      plexId: '3135018',
-    })
-    route(
-      usersRoute([
-        user('s1', {
-          id: 'owner-uuid',
-          plex_account_id: null,
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'PlexOwner',
-              external_user_id: '1',
-              removed_at: null,
-            },
-          ],
-        }),
-      ]),
-    )
-    await expect(bound.getClaimableTracearrOwner('999999')).resolves.toEqual({
-      status: 'found',
-      owner: {
-        historyKey: 'tracearr|http://tracearr:3000|s1',
-        serverId: 's1',
-        identityId: 'owner-uuid',
-        storedBinding: { identityId: 'owner-uuid', plexId: '3135018' },
-        resolvedFromSavedBinding: true,
-      },
-    })
-
-    // Even when savedOwner collides with a regular member or points at an old identity,
-    // storedBinding is still exposed with resolvedFromSavedBinding: false for strict CAS
-    const collidingTransfer = await (async () => {
-      vi.resetModules()
-      delete (globalThis as { rewindarrTracearr?: unknown }).rewindarrTracearr
-
-      return load('s1')
-    })()
-
-    vi.mocked(owner.getSavedOwnerBinding).mockReturnValue({
-      identityId: 'old-owner-uuid',
-      plexId: '3135018',
-    })
-    route(
-      usersRoute([
-        user('s1', {
-          id: 'owner-uuid',
-          plex_account_id: null,
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'PlexOwner',
-              external_user_id: '1',
-              removed_at: null,
-            },
-          ],
-        }),
-        user('s1', {
-          id: 'member-uuid',
-          plex_account_id: '3135018',
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'member',
-              external_user_id: '3135018',
-              removed_at: null,
-            },
-          ],
-        }),
-      ]),
-    )
-    await expect(
-      collidingTransfer.getClaimableTracearrOwner('999999'),
-    ).resolves.toEqual({
-      status: 'found',
-      owner: {
-        historyKey: 'tracearr|http://tracearr:3000|s1',
-        serverId: 's1',
-        identityId: 'owner-uuid',
-        storedBinding: { identityId: 'old-owner-uuid', plexId: '3135018' },
-        resolvedFromSavedBinding: false,
-      },
-    })
-
-    const multiple = await (async () => {
-      vi.resetModules()
-      delete (globalThis as { rewindarrTracearr?: unknown }).rewindarrTracearr
-
-      return load()
-    })()
-
-    vi.mocked(owner.getSavedOwnerBinding).mockReturnValue(undefined)
-    route(
-      usersRoute([
-        user('s1', {
-          id: 'owner-1',
-          plex_account_id: null,
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'Owner1',
-              external_user_id: '1',
-              removed_at: null,
-            },
-          ],
-        }),
-        user('s1', {
-          id: 'owner-2',
-          plex_account_id: null,
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'Owner2',
-              external_user_id: '1',
-              removed_at: null,
-            },
-          ],
-        }),
-      ]),
-    )
-    await expect(
-      multiple.getClaimableTracearrOwner('3135018'),
-    ).resolves.toEqual({ status: 'none' })
-
-    const incomplete = await (async () => {
-      vi.resetModules()
-      delete (globalThis as { rewindarrTracearr?: unknown }).rewindarrTracearr
-
-      return load()
-    })()
-
-    route({
-      servers: () => ({ data: [plexServer('s1')] }),
-      users: () => ({
-        data: [
-          user('s1', {
-            id: 'owner-uuid',
-            plex_account_id: null,
-            accounts: [
-              {
-                server_id: 's1',
-                server_type: 'plex',
-                username: 'PlexOwner',
-                external_user_id: '1',
-                removed_at: null,
-              },
-            ],
-          }),
-        ],
-        meta: { nextCursor: 'same-cursor', pageSize: 100 },
-      }),
-    })
-    await expect(
-      incomplete.getClaimableTracearrOwner('3135018'),
-    ).resolves.toEqual({ status: 'unavailable' })
-  })
-
-  it('restores a bound Plex owner with their plexId and ignores stale or conflicting bindings', async () => {
-    const owner = await import('./tracearrOwner')
-
-    vi.mocked(owner.getSavedOwnerBinding).mockReturnValue({
-      identityId: 'owner-uuid',
-      plexId: '3135018',
-    })
-    route(
-      usersRoute([
-        user('s1', {
-          id: 'owner-uuid',
-          email: 'owner@example.com',
-          plex_account_id: null,
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'PlexOwner',
-              external_user_id: '1',
-              removed_at: null,
-            },
-          ],
-        }),
-      ]),
-    )
-
-    const { getTracearrServerUsers, getTracearrUser } = await load()
-
-    await expect(getTracearrServerUsers()).resolves.toEqual([
-      {
-        identityId: 'owner-uuid',
-        userId: '3135018',
-        username: 'PlexOwner',
-        friendlyName: 'Jane',
-        email: 'owner@example.com',
-        isAdmin: true,
-      },
-    ])
-    await expect(getTracearrUser('3135018')).resolves.toMatchObject({
-      identityId: 'owner-uuid',
-      userId: '3135018',
-      isAdmin: true,
-      fromSavedBinding: true,
-    })
-
-    // A conflicting active member keeps the saved binding from shadowing them
-    const conflict = await (async () => {
-      vi.resetModules()
-      delete (globalThis as { rewindarrTracearr?: unknown }).rewindarrTracearr
-
-      return load()
-    })()
-
-    route(
-      usersRoute([
-        user('s1', {
-          id: 'owner-uuid',
-          plex_account_id: null,
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'PlexOwner',
-              external_user_id: '1',
-              removed_at: null,
-            },
-          ],
-        }),
-        user('s1', {
-          id: 'member-uuid',
-          plex_account_id: '3135018',
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'member',
-              external_user_id: '3135018',
-              removed_at: null,
-            },
-          ],
-        }),
-      ]),
-    )
-    await expect(
-      conflict.getTracearrUser('3135018'),
-    ).resolves.not.toHaveProperty('fromSavedBinding')
-
-    // Removed owner accounts are never restored by a saved binding
-    const removed = await (async () => {
-      vi.resetModules()
-      delete (globalThis as { rewindarrTracearr?: unknown }).rewindarrTracearr
-
-      return load()
-    })()
-
-    route(
-      usersRoute([
-        user('s1', {
-          id: 'owner-uuid',
-          plex_account_id: null,
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'PlexOwner',
-              external_user_id: '1',
-              removed_at: '2026-10-01T00:00:00.000Z',
-            },
-          ],
-        }),
-      ]),
-    )
-    await expect(removed.getTracearrUser('3135018')).resolves.toBeUndefined()
-
-    // Incomplete rosters must never apply saved owner bindings
-    const incomplete = await (async () => {
-      vi.resetModules()
-      delete (globalThis as { rewindarrTracearr?: unknown }).rewindarrTracearr
-
-      return load()
-    })()
-
-    vi.mocked(owner.getSavedOwnerBinding).mockReturnValue({
-      identityId: 'owner-uuid',
-      plexId: '3135018',
-    })
-    route({
-      servers: () => ({ data: [plexServer('s1')] }),
-      users: () => ({
-        data: [
-          user('s1', {
-            id: 'owner-uuid',
-            plex_account_id: null,
-            accounts: [
-              {
-                server_id: 's1',
-                server_type: 'plex',
-                username: 'PlexOwner',
-                external_user_id: '1',
-                removed_at: null,
-              },
-            ],
-          }),
-        ],
-        meta: { nextCursor: 'same-cursor', pageSize: 100 },
-      }),
-    })
-    await expect(incomplete.getTracearrUser('3135018')).resolves.toBeNull()
-  })
-
-  it('prefers account-level plex_account_id over identity-level plex_account_id', async () => {
-    route(
-      usersRoute([
-        user('s1', {
-          id: 'owner-uuid',
-          plex_account_id: '999999',
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'PlexOwner',
-              external_user_id: '1',
-              plex_account_id: '3135018',
-              removed_at: null,
-            },
-          ],
-        }),
-      ]),
-    )
-
-    const { getTracearrServerUsers, getTracearrUser } = await load()
-
-    await expect(getTracearrServerUsers()).resolves.toEqual([
-      expect.objectContaining({
-        identityId: 'owner-uuid',
-        userId: '3135018',
-        isAdmin: true,
-      }),
-    ])
-    await expect(getTracearrUser('3135018')).resolves.toMatchObject({
-      identityId: 'owner-uuid',
-      userId: '3135018',
-      isAdmin: true,
-    })
-    await expect(getTracearrUser('999999')).resolves.toBeUndefined()
-  })
-
-  it('claimTracearrOwner and clearTracearrOwner update cache atomically and stamp changes reload users', async () => {
-    const owner = await import('./tracearrOwner')
-
-    let saved: { identityId: string; plexId: string } | undefined
-    let stamp = 'missing:0'
-
-    vi.mocked(owner.getOwnerBindingStamp).mockImplementation(() => stamp)
-    vi.mocked(owner.getSavedOwnerBinding).mockImplementation(() => saved)
-    vi.mocked(owner.claimOwnerBinding).mockImplementation(
-      async (_key, binding, options) => {
-        if (options?.canCommit && !options.canCommit()) {
-          return false
-        }
-
-        if (options?.expectedPrevious) {
-          if (
-            saved?.identityId !== options.expectedPrevious.identityId ||
-            saved?.plexId !== options.expectedPrevious.plexId
-          ) {
-            return false
-          }
-        } else if (
-          saved &&
-          saved.identityId === binding.identityId &&
-          saved.plexId !== binding.plexId
-        ) {
-          return false
-        }
-
-        saved = binding
-        stamp = `disk:${stamp.split(':')[1] === '0' ? '1' : 'next'}`
-
-        return true
-      },
-    )
-    vi.mocked(owner.clearOwnerBinding).mockImplementation(
-      async (_key, expected) => {
-        if (
-          saved?.identityId !== expected.identityId ||
-          saved?.plexId !== expected.plexId
-        ) {
-          return false
-        }
-
-        saved = undefined
-        stamp = 'disk:cleared'
-
-        return true
-      },
-    )
-    route(
-      usersRoute([
-        user('s1', {
-          id: 'owner-uuid',
-          plex_account_id: null,
-          accounts: [
-            {
-              server_id: 's1',
-              server_type: 'plex',
-              username: 'PlexOwner',
-              external_user_id: '1',
-              removed_at: null,
-            },
-          ],
-        }),
-      ]),
-    )
-
-    const { claimTracearrOwner, clearTracearrOwner, getTracearrUser } =
-      await load('s1')
-    const historyKey = 'tracearr|http://tracearr:3000|s1'
-
-    await expect(getTracearrUser('3135018')).resolves.toBeUndefined()
-
-    await expect(
-      claimTracearrOwner(historyKey, 'owner-uuid', '3135018', {
-        canCommit: () => true,
-      }),
-    ).resolves.toBe(true)
-    expect(owner.claimOwnerBinding).toHaveBeenCalledWith(
-      historyKey,
-      { identityId: 'owner-uuid', plexId: '3135018' },
-      expect.objectContaining({ canCommit: expect.any(Function) }),
-    )
-    await expect(
-      claimTracearrOwner(historyKey, 'owner-uuid', '999999'),
-    ).resolves.toBe(false)
-    await expect(getTracearrUser('3135018')).resolves.toMatchObject({
-      identityId: 'owner-uuid',
-      userId: '3135018',
-      isAdmin: true,
-    })
-
-    // Transfer with matching expectedPrevious succeeds
-    await expect(
-      claimTracearrOwner(historyKey, 'owner-uuid', '999999', {
-        expectedPrevious: { identityId: 'owner-uuid', plexId: '3135018' },
-      }),
-    ).resolves.toBe(true)
-    await expect(getTracearrUser('999999')).resolves.toMatchObject({
-      userId: '999999',
-      isAdmin: true,
-    })
-    await expect(getTracearrUser('3135018')).resolves.toBeUndefined()
-
-    // clearTracearrOwner removes matching binding, forwards options, and invalidates cache
-    const clearOptions = { canCommit: () => true }
-
-    await expect(
-      clearTracearrOwner(
-        historyKey,
-        {
-          identityId: 'owner-uuid',
-          plexId: '999999',
-        },
-        clearOptions,
-      ),
-    ).resolves.toBe(true)
-    expect(owner.clearOwnerBinding).toHaveBeenCalledWith(
-      historyKey,
-      { identityId: 'owner-uuid', plexId: '999999' },
-      clearOptions,
-    )
-    await expect(getTracearrUser('999999')).resolves.toBeUndefined()
-
-    // External writes in another bundle change only the stamp and invalidate cache
-    saved = { identityId: 'owner-uuid', plexId: '888777' }
-    stamp = 'disk:2'
-    await expect(getTracearrUser('888777')).resolves.toMatchObject({
-      userId: '888777',
-      isAdmin: true,
-    })
-  })
-
   it('does not find a user removed from the server', async () => {
     const [account] = user('s1').accounts
 
@@ -1074,6 +441,96 @@ describe('getTracearrUser', () => {
     const { getTracearrUser } = await load()
 
     await expect(getTracearrUser('42')).resolves.toBeNull()
+  })
+
+  describe('an owner Tracearr has no Plex account for', () => {
+    const owner = user('s1', {
+      id: 'owner',
+      username: 'admin',
+      plex_account_id: null,
+      accounts: [
+        {
+          server_id: 's1',
+          username: 'admin',
+          external_user_id: '1',
+          removed_at: null,
+        },
+      ],
+    })
+
+    async function loadWithSaved(saved?: {
+      identityId: string
+      plexId: string
+    }) {
+      const { getSavedTracearrOwner } = await import('./tracearrOwner')
+
+      vi.mocked(getSavedTracearrOwner).mockReturnValue(saved)
+      route(usersRoute([user('s1'), owner]))
+
+      return load()
+    }
+
+    it('is found by the Plex ID they proved on sign-in', async () => {
+      const { getTracearrUser, getUnlinkedTracearrOwner } = await loadWithSaved(
+        {
+          identityId: 'owner',
+          plexId: '7',
+        },
+      )
+
+      await expect(getTracearrUser('7')).resolves.toMatchObject({
+        identityId: 'owner',
+        isAdmin: true,
+      })
+      await expect(getUnlinkedTracearrOwner()).resolves.toMatchObject({
+        identityId: 'owner',
+        userId: '7',
+      })
+    })
+
+    it('is not found before signing in', async () => {
+      const { getTracearrUser, getUnlinkedTracearrOwner } =
+        await loadWithSaved()
+
+      await expect(getTracearrUser('7')).resolves.toBeUndefined()
+      await expect(getUnlinkedTracearrOwner()).resolves.toMatchObject({
+        identityId: 'owner',
+        userId: '',
+      })
+    })
+
+    it('does not take an ID saved for someone else', async () => {
+      const { getTracearrUser } = await loadWithSaved({
+        identityId: 'other',
+        plexId: '7',
+      })
+
+      await expect(getTracearrUser('7')).resolves.toBeUndefined()
+    })
+
+    it("does not take another user's ID", async () => {
+      const { getTracearrUser } = await loadWithSaved({
+        identityId: 'owner',
+        plexId: '42',
+      })
+
+      await expect(getTracearrUser('42')).resolves.toMatchObject({
+        identityId: 'u1',
+      })
+    })
+
+    it('saves the ID for the selected server', async () => {
+      const { saveTracearrOwner } = await import('./tracearrOwner')
+      const { saveUnlinkedTracearrOwner } = await loadWithSaved()
+      const saved = { identityId: 'owner', plexId: '7' }
+
+      await saveUnlinkedTracearrOwner(saved)
+
+      expect(saveTracearrOwner).toHaveBeenCalledWith(
+        'tracearr|http://tracearr:3000|s1',
+        saved,
+      )
+    })
   })
 
   // Each page has its own user, and the cursor decides how paging ends
@@ -1106,9 +563,7 @@ describe('getTracearrUser', () => {
     })
   }
 
-  it('is null for an unlisted user when a cursor repeats and does not save the snapshot', async () => {
-    const { saveSnapshot } = await import('./sourceSnapshot')
-
+  it('is null for an unlisted user when a cursor repeats', async () => {
     pagedUsersRoute(() => 'same')
 
     const { getTracearrUser, getTracearrServerUsers } = await load()
@@ -1117,7 +572,6 @@ describe('getTracearrUser', () => {
     await expect(getTracearrUser('2')).resolves.toBeNull()
     await expect(getTracearrUser('1')).resolves.toMatchObject({ userId: '1' })
     await expect(getTracearrServerUsers()).resolves.toHaveLength(2)
-    expect(saveSnapshot).not.toHaveBeenCalled()
   })
 
   it('is null for an unlisted user at the page limit', async () => {

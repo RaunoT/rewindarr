@@ -1,18 +1,10 @@
-import { OwnedPlexServer, ServerMembership } from '@/types/statsSource'
+import { ServerMembership } from '@/types/statsSource'
 import { AuthOptions, User } from 'next-auth'
 import { JWT } from 'next-auth/jwt'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { PLEX_API_ENDPOINT, PLEX_PRODUCT_NAME } from '../utils/constants'
 import getSettings from '../utils/getSettings'
-import {
-  claimPlexOwner,
-  getServerUser,
-  revalidatePlexOwner,
-} from '../utils/statsSource'
-import {
-  getOwnerBindingChangedAt,
-  getOwnerBindingStamp,
-} from '../utils/tracearrOwner'
+import { checkPlexOwner, getServerUser } from '../utils/statsSource'
 import {
   authenticateJellyfinQuickConnect,
   authenticateJellyfinUser,
@@ -35,6 +27,12 @@ type PlexUser = {
   title: string
   email: string
   thumb: string
+}
+
+type PlexResource = {
+  owned?: unknown
+  provides?: unknown
+  clientIdentifier?: unknown
 }
 
 async function getPlexUser(authToken: string): Promise<PlexUser | null> {
@@ -67,58 +65,27 @@ async function getPlexUser(authToken: string): Promise<PlexUser | null> {
   }
 }
 
-type PlexServerResource = {
-  clientIdentifier: string
-  accessToken?: string
-}
-
-function isOwnedPlexServerResource(
-  value: unknown,
-): value is PlexServerResource {
-  if (typeof value !== 'object' || value === null) {
-    return false
-  }
-
-  const resource = value as {
-    owned?: unknown
-    provides?: unknown
-    clientIdentifier?: unknown
-  }
-
-  return (
-    resource.owned === true &&
-    typeof resource.clientIdentifier === 'string' &&
-    resource.clientIdentifier.length > 0 &&
-    typeof resource.provides === 'string' &&
-    resource.provides
-      .split(',')
-      .map((part) => part.trim())
-      .includes('server')
-  )
-}
-
-async function getOwnedPlexServers(
+// The machine IDs of the Plex servers the account owns, null when plex.tv
+// couldn't be asked
+async function getOwnedPlexServerIds(
   authToken: string,
-): Promise<OwnedPlexServer[] | null> {
+): Promise<string[] | null> {
   try {
-    const res = await fetch(
-      `${PLEX_API_ENDPOINT}/resources?includeHttps=1&includeRelay=0`,
-      {
-        headers: {
-          Accept: 'application/json',
-          'X-Plex-Token': authToken,
-          'X-Plex-Product': PLEX_PRODUCT_NAME,
-          'X-Plex-Client-Identifier': PLEX_PRODUCT_NAME.toLowerCase(),
-        },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(PLEX_USER_TIMEOUT_MS),
+    const res = await fetch(`${PLEX_API_ENDPOINT}/resources?includeRelay=0`, {
+      headers: {
+        Accept: 'application/json',
+        'X-Plex-Token': authToken,
+        'X-Plex-Product': PLEX_PRODUCT_NAME,
+        'X-Plex-Client-Identifier': PLEX_PRODUCT_NAME.toLowerCase(),
       },
-    )
+      cache: 'no-store',
+      signal: AbortSignal.timeout(PLEX_USER_TIMEOUT_MS),
+    })
 
     if (!res.ok) {
       await res.body?.cancel()
       console.error(
-        '[AUTH] - Failed to fetch owned Plex servers!',
+        '[AUTH] - Failed to fetch Plex servers!',
         res.status,
         res.statusText,
       )
@@ -129,75 +96,34 @@ async function getOwnedPlexServers(
     const resources: unknown = await res.json()
 
     if (!Array.isArray(resources)) {
-      console.error('[AUTH] - Unexpected Plex resources response!')
-
       return null
     }
 
-    const servers = new Map<string, OwnedPlexServer>()
-    const withExplicitToken = new Set<string>()
-
-    for (const resource of resources) {
-      if (!isOwnedPlexServerResource(resource)) {
-        continue
-      }
-
-      const explicitToken =
-        typeof resource.accessToken === 'string' &&
-        resource.accessToken.length > 0
-          ? resource.accessToken
-          : ''
-
-      if (servers.has(resource.clientIdentifier)) {
-        if (
-          !explicitToken ||
-          withExplicitToken.has(resource.clientIdentifier)
-        ) {
-          continue
-        }
-      }
-
-      if (explicitToken) {
-        withExplicitToken.add(resource.clientIdentifier)
-      }
-
-      servers.set(resource.clientIdentifier, {
-        id: resource.clientIdentifier,
-        accessToken: explicitToken || authToken,
-      })
-    }
-
-    return Array.from(servers.values())
+    return resources.flatMap((resource: PlexResource | null) =>
+      resource?.owned === true &&
+      typeof resource.clientIdentifier === 'string' &&
+      typeof resource.provides === 'string' &&
+      resource.provides.split(',').includes('server')
+        ? [resource.clientIdentifier]
+        : [],
+    )
   } catch (error) {
-    console.error('[AUTH] - Error getting owned Plex servers!', error)
+    console.error('[AUTH] - Error getting Plex servers!', error)
 
     return null
   }
 }
 
 // Throws the reason a user can't sign in, for one the server doesn't have or
-// when the source can't be asked
-async function checkMembership(
-  id: string,
-  email: string,
-  plexOwner?: {
-    claim: () => Promise<ServerMembership>
-    revalidate: () => Promise<ServerMembership>
-  },
-) {
-  let serverUser = await getServerUser(id, email)
+// when the source can't be asked. `canCheck` is false when the server owner
+// check couldn't be made, which may be why the user isn't found.
+async function checkMembership(id: string, email: string, canCheck = true) {
+  const serverUser = await getServerUser(id, email)
 
-  if (serverUser.status === 'notMember' && plexOwner) {
-    serverUser = await plexOwner.claim()
-  } else if (
-    serverUser.status === 'member' &&
-    serverUser.needsOwnerRevalidation &&
-    plexOwner
+  if (
+    serverUser.status === 'unavailable' ||
+    (serverUser.status === 'notMember' && !canCheck)
   ) {
-    serverUser = await plexOwner.revalidate()
-  }
-
-  if (serverUser.status === 'unavailable') {
     console.error(
       `[AUTH] - Couldn't check if user ${id} belongs to this server!`,
     )
@@ -206,7 +132,6 @@ async function checkMembership(
   }
 
   if (serverUser.status === 'notMember') {
-    forgetUserChecks(id)
     console.error(`[AUTH] - User ${id} does not belong to this server!`)
 
     throw new LoginError('noAccess')
@@ -230,14 +155,10 @@ export async function authorizePlexUser(authToken: string): Promise<User> {
 
   // Tautulli and Tracearr compare IDs as strings.
   const id = String(plexUser.id)
-  const candidate = {
-    userId: id,
-    getOwnedServers: () => getOwnedPlexServers(authToken),
-  }
-  const serverUser = await checkMembership(id, plexUser.email, {
-    claim: () => claimPlexOwner(candidate),
-    revalidate: () => revalidatePlexOwner(candidate),
-  })
+  const canCheck = await checkPlexOwner(id, () =>
+    getOwnedPlexServerIds(authToken),
+  )
+  const serverUser = await checkMembership(id, plexUser.email, canCheck)
 
   return {
     id,
@@ -347,18 +268,8 @@ function rememberCheck(key: string, check: Check) {
   }
 }
 
-function forgetUserChecks(userId: string) {
-  const prefix = `${userId}|`
-
-  for (const key of checks.keys()) {
-    if (key.startsWith(prefix)) {
-      checks.delete(key)
-    }
-  }
-}
-
 async function checkServerUser(token: JWT): Promise<Check> {
-  const key = `${token.id}|${token.email ?? ''}|${getOwnerBindingStamp()}`
+  const key = `${token.id}|${token.email ?? ''}`
   const known = checks.get(key)
 
   if (known && isCurrent(known)) {
@@ -397,14 +308,7 @@ async function checkServerUser(token: JWT): Promise<Check> {
 // ends a session in next-auth v4: the session cookie is cleared and
 // getServerSession returns null.
 export async function recheckServerUser(token: JWT): Promise<JWT> {
-  const previousCheckedAt = token.checkedAt ?? 0
-  const bindingChanged =
-    !!token.isAdmin && getOwnerBindingChangedAt() > previousCheckedAt
-
-  if (
-    !bindingChanged &&
-    Date.now() - previousCheckedAt <= USER_RECHECK_INTERVAL
-  ) {
+  if (Date.now() - (token.checkedAt ?? 0) <= USER_RECHECK_INTERVAL) {
     return token
   }
 

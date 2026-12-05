@@ -5,7 +5,6 @@ import {
   LibrariesQuery,
   Library,
   MediaServer,
-  PlexOwnerCandidate,
   ServerMembership,
   SourceUser,
   StatsSource,
@@ -194,20 +193,14 @@ export async function getServerUser(
   return getStatsSource().getServerUser(userId, email)
 }
 
-export async function claimPlexOwner(
-  candidate: PlexOwnerCandidate,
-): Promise<ServerMembership> {
-  const claim = getStatsSource().claimPlexOwner
+// False when the owner check couldn't reach the media server or plex.tv
+export async function checkPlexOwner(
+  userId: string,
+  getOwnedServerIds: () => Promise<string[] | null>,
+): Promise<boolean> {
+  const check = getStatsSource().checkPlexOwner
 
-  return claim ? claim(candidate) : { status: 'notMember' }
-}
-
-export async function revalidatePlexOwner(
-  candidate: PlexOwnerCandidate,
-): Promise<ServerMembership> {
-  const revalidate = getStatsSource().revalidatePlexOwner
-
-  return revalidate ? revalidate(candidate) : { status: 'notMember' }
+  return check ? check(userId, getOwnedServerIds) : true
 }
 
 export async function getUsersCount(settings: Settings) {

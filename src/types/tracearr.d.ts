@@ -38,7 +38,6 @@ export type TracearrUserAccount = {
   server_type: TracearrServerType
   server_user_id: string
   external_user_id: string
-  plex_account_id?: string | null
   username: string
   removed_at: string | null
 }
