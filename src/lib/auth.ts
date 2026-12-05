@@ -116,14 +116,11 @@ async function getOwnedPlexServerIds(
 
 // Throws the reason a user can't sign in, for one the server doesn't have or
 // when the source can't be asked. `canCheck` is false when the server owner
-// check couldn't be made, which may be why the user isn't found.
+// check couldn't be made, which leaves an owner's saved ID unconfirmed.
 async function checkMembership(id: string, email: string, canCheck = true) {
   const serverUser = await getServerUser(id, email)
 
-  if (
-    serverUser.status === 'unavailable' ||
-    (serverUser.status === 'notMember' && !canCheck)
-  ) {
+  if (serverUser.status === 'unavailable' || !canCheck) {
     console.error(
       `[AUTH] - Couldn't check if user ${id} belongs to this server!`,
     )

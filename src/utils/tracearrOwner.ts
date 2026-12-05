@@ -46,11 +46,11 @@ export function getSavedTracearrOwner(key: string): TracearrOwner | undefined {
   return isOwner(owner) ? owner : undefined
 }
 
-// Null removes the server's owner
+// Null removes the server's owner. False when the file couldn't be written.
 export async function saveTracearrOwner(
   key: string,
   owner: TracearrOwner | null,
-): Promise<void> {
+): Promise<boolean> {
   const owners = readOwners()
 
   if (owner) {
@@ -61,7 +61,11 @@ export async function saveTracearrOwner(
 
   try {
     await replaceFile(getFilePath(), JSON.stringify(owners, undefined, 2))
+
+    return true
   } catch (error) {
     console.error("[TRACEARR] - Couldn't save the server owner!", error)
+
+    return false
   }
 }

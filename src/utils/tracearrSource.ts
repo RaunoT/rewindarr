@@ -104,17 +104,16 @@ async function checkPlexOwner(
   }
 
   if (ownedServerIds.includes(server.id)) {
-    if (owner.userId !== userId) {
-      await saveUnlinkedTracearrOwner({
+    return (
+      owner.userId === userId ||
+      saveUnlinkedTracearrOwner({
         identityId: owner.identityId,
         plexId: userId,
       })
-    }
-  } else if (owner.userId === userId) {
-    await saveUnlinkedTracearrOwner(null)
+    )
   }
 
-  return true
+  return owner.userId !== userId || saveUnlinkedTracearrOwner(null)
 }
 
 // Tracearr's plays already carry the poster.

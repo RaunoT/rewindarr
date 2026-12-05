@@ -211,7 +211,6 @@ describe('authorizePlexUser', () => {
 
   it('fails with unknown when the owner check could not be made', async () => {
     vi.mocked(checkPlexOwner).mockResolvedValue(false)
-    vi.mocked(getServerUser).mockResolvedValue({ status: 'notMember' })
 
     await expect(loginErrorCode(authorizePlexUser('token'))).resolves.toBe(
       'unknown',

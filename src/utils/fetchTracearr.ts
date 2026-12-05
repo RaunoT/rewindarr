@@ -784,30 +784,34 @@ export async function getTracearrUser(
   return user ?? (list.isComplete ? undefined : null)
 }
 
-// Null when Tracearr couldn't be asked, or when the list stopped early and
-// may have the owner on an unread page
+// Null when Tracearr couldn't be asked
 export async function getUnlinkedTracearrOwner(): Promise<
   TracearrServerUser | null | undefined
 > {
   const list = await getServerUsers()
 
-  return list?.isComplete ? list.unlinkedOwner : null
+  return list ? list.unlinkedOwner : null
 }
 
 // Saves the plex.tv ID a Plex server owner proved on sign-in, or with null
-// forgets it
+// forgets it. False when it couldn't be saved.
 export async function saveUnlinkedTracearrOwner(
   owner: TracearrOwner | null,
-): Promise<void> {
+): Promise<boolean> {
   const server = await getSelectedServer()
 
-  if (server) {
-    await saveTracearrOwner(
-      getHistoryKey(getSettings(), server.server_id),
-      owner,
-    )
-    state.cachedValues.delete('users')
+  if (!server) {
+    return false
   }
+
+  const saved = await saveTracearrOwner(
+    getHistoryKey(getSettings(), server.server_id),
+    owner,
+  )
+
+  state.cachedValues.delete('users')
+
+  return saved
 }
 
 // `/users` has no avatars, so they come from the plays already in memory.

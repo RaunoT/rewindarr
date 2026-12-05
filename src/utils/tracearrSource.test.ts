@@ -416,6 +416,7 @@ describe('checkPlexOwner', () => {
     vi.mocked(getSettings).mockReturnValue(settings)
     vi.mocked(getUnlinkedTracearrOwner).mockResolvedValue(owner)
     vi.mocked(fetchMediaServerId).mockResolvedValue('machine')
+    vi.mocked(saveUnlinkedTracearrOwner).mockResolvedValue(true)
   })
 
   it('saves the plex.tv ID of a user who owns the configured server', async () => {
@@ -471,6 +472,17 @@ describe('checkPlexOwner', () => {
 
     await expect(check()).resolves.toBe(true)
     expect(saveUnlinkedTracearrOwner).not.toHaveBeenCalled()
+  })
+
+  it('reports when the saved owner could not be forgotten', async () => {
+    vi.mocked(getUnlinkedTracearrOwner).mockResolvedValue({
+      ...owner,
+      userId: '42',
+    })
+    vi.mocked(getTracearrUser).mockResolvedValue({ ...owner, userId: '42' })
+    vi.mocked(saveUnlinkedTracearrOwner).mockResolvedValue(false)
+
+    await expect(check(['other'])).resolves.toBe(false)
   })
 
   it('reports when plex.tv does not answer', async () => {
