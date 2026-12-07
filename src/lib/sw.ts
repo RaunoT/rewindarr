@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist'
+
 import {
   CacheFirst,
   cacheNames,
@@ -7,6 +7,7 @@ import {
   NetworkOnly,
   Serwist,
 } from 'serwist'
+import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist'
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
