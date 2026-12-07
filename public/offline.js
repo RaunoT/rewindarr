@@ -7,6 +7,7 @@
     fr: { title: 'Vous êtes hors ligne', retry: 'Réessayer' },
     it: { title: 'Sei offline', retry: 'Riprova' },
     pl: { title: 'Brak połączenia z internetem', retry: 'Spróbuj ponownie' },
+    uk: { title: 'Немає з’єднання з інтернетом', retry: 'Спробувати ще раз' },
   }
 
   function getCookieLocale() {

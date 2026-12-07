@@ -1,0 +1,1030 @@
+{
+  "Home": {
+    "title": "Головна",
+    "setupRequired": "Потрібне налаштування",
+    "setupRequiredDescription": "Адміністратор має налаштувати застосунок.",
+    "loginWithPlex": "Увійти через <plex>Plex</plex>",
+    "loginWithJellyfin": "Увійти через <jellyfin>Jellyfin</jellyfin>",
+    "loginStats": "Дізнайтеся, що дивилися й слухали на сервері.",
+    "username": "Ім’я користувача",
+    "password": "Пароль",
+    "loginError": {
+      "plexUnavailable": "Не вдалося з’єднатися з Plex. Спробуйте трохи згодом.",
+      "plexNotConfirmed": "Plex не підтвердив вхід. Спробуйте ще раз.",
+      "plexAccount": "Не вдалося завантажити ваш обліковий запис Plex. Спробуйте ще раз.",
+      "jellyfinUnavailable": "Не вдалося з’єднатися з Jellyfin. Спробуйте трохи згодом.",
+      "jellyfinCredentials": "Неправильне ім’я користувача або пароль.",
+      "jellyfinQuickConnectDisabled": "На цьому сервері Jellyfin вимкнено Quick Connect.",
+      "jellyfinQuickConnectExpired": "Термін дії коду минув. Отримайте новий код.",
+      "noAccess": "Цей обліковий запис не має доступу до сервера.",
+      "unknown": "Не вдалося ввійти. Спробуйте ще раз."
+    },
+    "useQuickConnect": "Скористатися Quick Connect",
+    "quickConnectDescription": "На пристрої, де ви вже ввійшли в Jellyfin, відкрийте Quick Connect у налаштуваннях і введіть цей код.",
+    "quickConnectWaiting": "Очікуємо на введення коду…",
+    "quickConnectRetry": "Отримати новий код",
+    "usePassword": "Увійти за паролем",
+    "rewind": "Переглянути Rewind",
+    "signOut": "Вийти",
+    "greeting": "Привіт, {name} 👋",
+    "rewindDescription": "Найцікавіше з ваших переглядів у коротких історіях.",
+    "rewindEdition": "Ваш Rewind за {year} рік уже тут. Гортайте історії!",
+    "earlierRewinds": "Попередні роки",
+    "streams": "{count, plural, one {# потік} few {# потоки} many {# потоків} other {# потоків}}",
+    "mostWatched": "Найбільше дивилися",
+    "mostListened": "Найбільше слухали",
+    "emptyTitle": "Поки що порожньо",
+    "emptyDescription": "Тут поки нічого немає. Завітайте пізніше.",
+    "emptyAdminDescription": "Увімкніть Rewind, активність або панель статистики в налаштуваннях і виберіть хоча б одну бібліотеку",
+    "openSettings": "Відкрити налаштування"
+  },
+  "Activity": {
+    "title": "Активність",
+    "anonymousAvatar": "Анонімний аватар",
+    "anonymous": "Анонім №{number}",
+    "container": "Контейнер",
+    "quality": "Якість",
+    "video": "Відео",
+    "audio": "Аудіо",
+    "subtitles": "Субтитри",
+    "location": "Розташування",
+    "bandwidth": "Пропускна здатність",
+    "streamDetails": "Відомості про потік",
+    "noActivity": "Зараз нічого не відтворюється",
+    "loadError": "Не вдалося завантажити дані про активність",
+    "paused": "Призупинено",
+    "buffering": "Буферизація",
+    "endsAt": "Завершення о {time}",
+    "convertedTo": "перетворено на",
+    "decision": {
+      "directPlay": "Пряме відтворення",
+      "directStream": "Пряма трансляція",
+      "transcode": "Перекодування",
+      "burnedIn": "Вбудовано у відео"
+    }
+  },
+  "Dashboard": {
+    "sizePartial": "{size} (частково)",
+    "noActivity": "За цей період активності не було",
+    "showMore": "Показати більше",
+    "title": "Панель статистики",
+    "usersTitle": "Користувачі",
+    "users": "{count, plural, one {# користувач} few {# користувачі} many {# користувачів} other {# користувачів}}"
+  },
+  "DashboardFilters": {
+    "type": "Статистика для",
+    "general": "Усі користувачі",
+    "personal": "Лише я",
+    "sortByLabel": "Сортувати за",
+    "sort": "Сортування",
+    "playThreshold": "Якщо відтворено менше ніж {percent, number, percent}, враховується лише час, а кількість відтворень не змінюється."
+  },
+  "DashboardNavContent": {
+    "label": "Навігація панеллю статистики",
+    "users": "Користувачі"
+  },
+  "Error": {
+    "title": "Щось пішло не так!",
+    "cta": "Спробувати ще раз",
+    "sourceUnreachable": "Не вдалося з’єднатися з {source}",
+    "sourceUnreachableDescription": "Переконайтеся, що {source} працює й доступний із Rewindarr, і спробуйте ще раз",
+    "connectionSettings": "Перевірити налаштування з’єднання",
+    "sourceOutage": "Не вдалося з’єднатися з {source}. Статистику востаннє оновлено {time}. Дані могли застаріти.",
+    "sourceOutageNoTime": "Не вдалося з’єднатися з {source}. Статистика могла застаріти."
+  },
+  "History": {
+    "syncingTitle": "Синхронізація історії відтворень",
+    "syncingDescription": "Початкова синхронізація історії з {source} може тривати кілька хвилин. {count, plural, =0 {Синхронізація щойно почалася.} other {Уже опрацьовано відтворень: #. Найдавніша дата: {date}.}} Сторінка оновлюється автоматично.",
+    "syncingShort": "Синхронізація історії відтворень…",
+    "title": "Історія",
+    "libraryLabel": "Бібліотека",
+    "noPlays": "Ще нічого не відтворювали",
+    "poster": "Постер «{title}»",
+    "anonymous": "Анонім",
+    "unknownUser": "Невідомий користувач",
+    "onlyMine": "Лише мої",
+    "search": "Пошук за назвою",
+    "clearSearch": "Очистити пошук",
+    "noMatches": "За цим запитом або фільтрами відтворень не знайдено",
+    "pagination": "Сторінки",
+    "page": "Сторінка {page}",
+    "pageOf": "{page} з {pageCount}",
+    "previousPage": "Попередня сторінка",
+    "nextPage": "Наступна сторінка",
+    "episodeNumber": "С{season} · Е{episode}",
+    "episodeOnly": "Е{episode}",
+    "episodeRange": "С{season} · Е{first}–Е{last}",
+    "range": "{from} – {to}",
+    "episodeCount": "{count, plural, one {# епізод} few {# епізоди} many {# епізодів} other {# епізодів}}",
+    "trackCount": "{count, plural, one {# трек} few {# треки} many {# треків} other {# треків}}",
+    "rowsLabel": "Рядків на сторінці",
+    "rowsOption": "{count} на сторінці",
+    "kindLabel": "Тип",
+    "plays": "Відтворення",
+    "requests": "Запити",
+    "requested": "Надіслано запит",
+    "unknownTitle": "Невідома назва",
+    "season": "Сезон {season}",
+    "seasonCount": "{count, plural, one {# сезон} few {# сезони} many {# сезонів} other {# сезонів}}",
+    "requestsFailed": "Не вдалося завантажити запити із Seerr",
+    "requestStatus": {
+      "pending": "На розгляді",
+      "approved": "Схвалено",
+      "declined": "Відхилено",
+      "failed": "Помилка",
+      "partiallyAvailable": "Частково доступно",
+      "available": "Доступно"
+    },
+    "requestStatusLabel": "{status}: відкрити «{title}» у Seerr"
+  },
+  "MediaServerDeeplink": {
+    "openLabel": "Відкрити «{title}» у {server}"
+  },
+  "PeriodSelectContent": {
+    "7days": "7 днів",
+    "pastYear": "Останній рік",
+    "allTime": "За весь час",
+    "days": "{count, plural, one {# день} few {# дні} many {# днів} other {# днів}}"
+  },
+  "NotFound": {
+    "title": "Сторінку не знайдено",
+    "cta": "На головну"
+  },
+  "AppProvider": {
+    "updateAvailable": "Доступне оновлення",
+    "closeSettings": "Закрити налаштування",
+    "openSettings": "Відкрити налаштування"
+  },
+  "Sidebar": {
+    "label": "Основна навігація"
+  },
+  "Settings": {
+    "title": "Налаштування",
+    "getStarted": "Почнімо",
+    "saved": "Налаштування збережено!",
+    "savedChooseLibraries": "Налаштування збережено! Виберіть бібліотеки в розділі «Загальні».",
+    "savedLibrariesActive": "Налаштування збережено! Усі бібліотеки активні. Це можна змінити в розділі «Загальні».",
+    "genericError": "Щось пішло не так. Спробуйте ще раз.",
+    "save": "Зберегти",
+    "continue": "Продовжити",
+    "unsavedChanges": "Незбережені зміни",
+    "discardChanges": "Відкинути",
+    "leaveTitle": "Вийти без збереження?",
+    "leaveDescription": "Зміни на цій сторінці ще не збережено.",
+    "leave": "Вийти зі сторінки",
+    "stay": "Залишитися",
+    "setupFinished": "Усе готово!",
+    "reenterApiKey": "Після зміни URL введіть ключ API повторно.",
+    "reenterToken": "Після зміни URL введіть токен повторно.",
+    "apiKey": "Ключ API",
+    "invalidApiKey": "Недійсний ключ API.",
+    "invalidToken": "Недійсний токен.",
+    "tokenNeedsUrl": "Введіть URL, щоб скористатися токеном.",
+    "enterUrl": "Введіть URL.",
+    "enterApiKey": "Введіть ключ API.",
+    "unableToConnect": "Не вдалося з’єднатися. Перевірте URL і переконайтеся, що сервер працює.",
+    "noMediaServer": "Серверів Plex або Jellyfin не знайдено.",
+    "chooseMediaServer": "Виберіть сервер для роботи.",
+    "mediaServerUrlRequired": "Введіть URL Jellyfin, через який входитимуть користувачі.",
+    "notMediaServer": "{server} не відповідає за цією адресою.",
+    "urlNotFound": "Нічого не знайдено. Перевірте URL, зокрема базовий шлях.",
+    "redirected": "Цей URL переспрямовує на іншу адресу. Введіть кінцеву адресу.",
+    "unexpectedResponse": "Неочікувана відповідь (HTTP {status}).",
+    "certificateError": "Помилка сертифіката HTTPS. Переконайтеся, що сертифікат чинний і відповідає адресі.",
+    "invalidField": "Перевірте {field, select, tautulliUrl {URL Tautulli} tautulliApiKey {ключ API Tautulli} tracearrUrl {URL Tracearr} tracearrApiKey {ключ API Tracearr} plexUrl {URL Plex} jellyfinUrl {URL Jellyfin} plexToken {токен Plex} seerrUrl {URL Seerr} seerrApiKey {ключ API Seerr} googleAnalyticsId {ідентифікатор Google Analytics} other {налаштування}}.",
+    "becomeASponsor": "Стати спонсором",
+    "buyMeABeer": "Пригостити пивом",
+    "reportAnIssue": "Повідомити про проблему",
+    "Nav": {
+      "label": "Навігація",
+      "connection": "З’єднання",
+      "general": "Загальні",
+      "rewind": "Rewind",
+      "dashboard": "Панель статистики",
+      "activity": "Активність",
+      "history": "Історія",
+      "email": "Електронна пошта",
+      "complete": "Завершено",
+      "incomplete": "Не завершено",
+      "connectionRequired": "Спочатку налаштуйте з’єднання"
+    },
+    "Connection": {
+      "title": "Налаштування з’єднання",
+      "statistics": "Статистика",
+      "source": "Джерело",
+      "server": "Сервер",
+      "chooseServer": "Виберіть сервер",
+      "otherServers": "Також враховувати відтворення із серверів",
+      "otherServersHelp": "Для входу, списків користувачів і бібліотек та посилань використовується вибраний сервер. Зв’яжіть облікові записи кожного користувача в Tracearr, щоб об’єднати його відтворення.",
+      "token": "Токен (необов’язково)",
+      "tokenDescription": "Дає змогу відтворювати музику з вашої бібліотеки в Rewind. <link>Як знайти токен?</link>",
+      "optionalService": "{service} (необов’язково)",
+      "plexUrlHelp": "Додає посилання на вміст у Plex і дає змогу власнику сервера Tracearr увійти без прив’язаного облікового запису",
+      "jellyfinUrlHelp": "Для входу й відкриття вмісту за посиланнями в Jellyfin",
+      "test": "Перевірити",
+      "testService": "Перевірити {service}",
+      "testing": "Перевірка…",
+      "connected": "З’єднання встановлено",
+      "connectedWithoutToken": "З’єднання встановлено. Токен для перевірки відсутній.",
+      "connectedWithToken": "З’єднання встановлено. Токен дійсний.",
+      "history": "Історія відтворень",
+      "historyDescription": "Нові відтворення додаються автоматично",
+      "historySyncing": "Синхронізація історії…",
+      "historyComplete": "Дані актуальні",
+      "historyResyncing": "Повторна синхронізація всіх даних у фоновому режимі",
+      "historySaveFailed": "Не вдалося зберегти історію в папці config. Після перезапуску її буде синхронізовано знову.",
+      "sync": "Синхронізувати історію",
+      "resync": "Синхронізувати знову",
+      "continueSync": "Продовжити синхронізацію",
+      "historyFailed": "{source} не відповідає. Наступна спроба за хвилину.",
+      "historyPaused": "Призупинено",
+      "historyNotSynced": "Ще не синхронізовано",
+      "historyPlaysSoFar": "{count, plural, =0 {Відтворень поки немає} other {Уже опрацьовано відтворень: #. Найдавніша дата: {date}}}",
+      "historyPlaysSince": "{count, plural, =0 {Відтворень поки немає} other {Відтворень із {date}: #}}",
+      "historyRereadPlays": "Уже опрацьовано відтворень: {count, number}",
+      "retry": "Спробувати ще раз"
+    },
+    "Dashboard": {
+      "title": "Налаштування панелі статистики",
+      "customPeriodError": "Тривалість періоду має бути цілим числом від 1 до 3000.",
+      "customPeriodBuiltInError": "У фільтрі вже є 7 днів і останній рік (365 днів). Виберіть іншу кількість днів.",
+      "startDateError": "Перевірте дату початку.",
+      "usersPage": "Сторінка користувачів",
+      "statistics": "Статистика",
+      "totals": "Загальні показники",
+      "customPeriod": "Власний період",
+      "inDays": "Замінює період у 30 днів",
+      "startDateHelperText": "Власна дата початку для «За весь час»"
+    },
+    "Activity": {
+      "title": "Налаштування активності"
+    },
+    "History": {
+      "title": "Налаштування історії"
+    },
+    "General": {
+      "title": "Загальні налаштування",
+      "config": "Конфігурація",
+      "serverName": "Назва сервера",
+      "libraries": "Бібліотеки",
+      "activeLibraries": "Активні бібліотеки",
+      "moveUp": "Перемістити «{name}» вгору",
+      "moveDown": "Перемістити «{name}» вниз",
+      "movedTo": "«{name}» тепер на позиції {position} із {total}",
+      "noLibrariesMessage1": "Щоб продовжити, створіть бібліотеку на медіасервері",
+      "noLibrariesMessage2": "Для роботи Rewindarr потрібна хоча б одна бібліотека",
+      "media": "Медіа",
+      "tmdbOnlyPosters": "Постери лише з TMDB",
+      "links": "Посилання",
+      "linksDescription": "Постери завжди ведуть до {server}",
+      "linksDescriptionSeerr": "Постери ведуть до {server}, а після видалення вмісту — до Seerr",
+      "seerrStatus": "Статус у Seerr",
+      "itemStatistics": "Статистика твору",
+      "itemStatisticsDescription": "Оцінки завжди ведуть на сайт джерела",
+      "minPlayPercent": "Мінімальна частка для зарахування відтворення, %",
+      "minPlayPercentDescription": "Для коротших відтворень враховується лише час",
+      "minPlayPercentError": "Поріг зарахування має бути цілим числом від 0 до 100.",
+      "privacy": "Приватність",
+      "excludedUsers": "Виключені користувачі",
+      "outsideAccess": "Дозволити зовнішній доступ",
+      "outsideAccessDescription": "Дозволити доступ без входу",
+      "anonymizeUsers": "Приховувати імена користувачів",
+      "analytics": "Аналітика"
+    },
+    "Rewind": {
+      "title": "Налаштування Rewind",
+      "startsOnRewind": "Користувачі одразу потрапляють у Rewind, бо це єдина доступна їм сторінка.",
+      "startsOnHome": "Користувачі починають із головної сторінки. Щоб вони одразу потрапляли в Rewind, вимкніть ці сторінки або залиште доступ лише адміністраторам: <pages></pages>.",
+      "cards": "Історії",
+      "hiddenStories": "Приховані історії",
+      "stories": {
+        "total": "Загальний час",
+        "months": "Найактивніший місяць",
+        "year_over_year": "Роком раніше",
+        "shows": "Серіали",
+        "shows_top": "Улюблені серіали",
+        "shows_actors": "Актори серіалів",
+        "shows_genres": "Жанри серіалів",
+        "movies": "Фільми",
+        "movies_top": "Улюблені фільми",
+        "movies_directors": "Режисери",
+        "movies_actors": "Кіноактори",
+        "movies_genres": "Жанри фільмів",
+        "audio": "Музика",
+        "audio_top": "Улюблені виконавці",
+        "comfort_watch": "До чого ви поверталися",
+        "time_travel": "Подорож у часі",
+        "discoveries": "Відкриття",
+        "binge": "Найдовший серіальний марафон",
+        "biggest_day": "Рекорд дня",
+        "habits_day": "Улюблений день",
+        "habits_hour": "Улюблена година",
+        "taste_match": "Спільні смаки",
+        "only_you": "Тільки ви",
+        "users_top": "Найактивніші користувачі",
+        "requests": "Запити",
+        "requests_reach": "Хто дивився замовлене вами",
+        "server_year": "Рік сервера",
+        "libraries": "Розмір і вміст бібліотек",
+        "first_play": "Перше відтворення",
+        "personality": "Ваш глядацький тип",
+        "summary": "Підсумок"
+      },
+      "themeMusic": "Музичні теми",
+      "themeMusicDescription": "Відтворює музику з улюблених творів глядача",
+      "musicTrack": "Фоновий трек",
+      "musicTrackDescription": "До {size}",
+      "musicFileDetails": "{format} · {size}",
+      "musicUpload": "Завантажити файл",
+      "musicReplace": "Замінити",
+      "musicPlay": "Відтворити трек",
+      "musicStop": "Зупинити трек",
+      "musicDownload": "Завантажити на пристрій",
+      "musicRemove": "Вилучити",
+      "musicSaving": "Збереження…",
+      "musicTypeError": "Виберіть файл MP3, M4A, AAC, OGG, Opus, WAV або FLAC.",
+      "musicSizeError": "Розмір файлу перевищує {size}.",
+      "musicError": "Не вдалося оновити трек. Спробуйте ще раз.",
+      "snow": "Сніг",
+      "autoplay": "Автовідтворення",
+      "autoplayDefault": "Типово ввімкнено",
+      "autoplaySpeed": "Швидкість",
+      "autoplaySpeeds": {
+        "slow": "Повільно",
+        "normal": "Звичайна",
+        "fast": "Швидко"
+      },
+      "period": "Період",
+      "covers": "Охоплення",
+      "periods": {
+        "calendarYear": "Календарні роки",
+        "pastYear": "Останній рік",
+        "specificYear": "Окремий рік",
+        "custom": "Від заданої дати"
+      },
+      "periodDescriptions": {
+        "calendarYear": "З 1 січня до 31 грудня. Щороку виходить новий випуск, а попередні залишаються доступними.",
+        "pastYear": "Останні 365 днів включно із сьогоднішнім",
+        "specificYear": "З 1 січня до 31 грудня вибраного року",
+        "custom": "Від заданої дати до сьогодні"
+      },
+      "releaseDate": "Дата виходу",
+      "releaseDateDescription": "Коли вийде випуск за {year} рік",
+      "releaseDateError": "Перевірте дату виходу.",
+      "yearError": "Перевірте рік.",
+      "startDateError": "Перевірте дату початку.",
+      "shareLinks": "Посилання для поширення",
+      "shareLinksDescription": "Кожен користувач має власне посилання на свій Rewind",
+      "shareLogin": "Вимагати входу для перегляду за посиланням",
+      "shareLoginDescription": "Якщо ввімкнено, посилання на Rewind відкриваються лише після входу. Якщо вимкнено, будь-хто з посиланням зможе його відкрити, навіть коли зовнішній доступ вимкнено.",
+      "shareLinksSearch": "Пошук користувачів",
+      "shareLinksNoUsers": "Користувачів не знайдено",
+      "shareLinksError": "Не вдалося отримати список користувачів",
+      "copyLink": "Скопіювати посилання",
+      "copyLinkLabel": "Скопіювати посилання на Rewind для {name}",
+      "share": "Поділитися",
+      "shareLabel": "Поділитися Rewind для {name}",
+      "copied": "Скопійовано",
+      "copyError": "Не вдалося скопіювати посилання: {url}",
+      "shareLinksReset": "Скинути посилання",
+      "shareLinksResetDescription": "Усі попередні посилання перестануть працювати",
+      "shareLinksResetDone": "Попередні посилання більше не працюють",
+      "shareLinksResetError": "Не вдалося скинути посилання",
+      "shareLinksUsers": "Користувачі"
+    },
+    "Email": {
+      "title": "Налаштування пошти",
+      "mailServer": "Поштовий сервер",
+      "host": "Хост",
+      "port": "Порт",
+      "security": "Захист з’єднання",
+      "securities": {
+        "none": "Без захисту",
+        "starttls": "STARTTLS",
+        "tls": "TLS/SSL"
+      },
+      "user": "Ім’я користувача",
+      "password": "Пароль",
+      "fromAddress": "Адреса відправника",
+      "fromName": "Ім’я відправника",
+      "testEmail": "Тестовий лист",
+      "testAddress": "Адреса одержувача тестового листа",
+      "sendTest": "Надіслати тестовий лист",
+      "sending": "Надсилання…",
+      "testSent": "Надіслано на {address}. Якщо листа немає у вхідних, перевірте папку зі спамом.",
+      "emails": "Листи",
+      "appUrl": "Адреса застосунку",
+      "appUrlDescription": "На цю адресу ведуть посилання в листах. Вона має бути доступна користувачам.",
+      "language": "Мова",
+      "users": "Користувачі",
+      "recipients": "Одержувачі",
+      "recipientsDescription": "Користувачі можуть будь-коли відписатися",
+      "recipientsSearch": "Пошук користувачів",
+      "recipientsNone": "Користувачів не знайдено",
+      "recipientsError": "Не вдалося отримати список користувачів. Перевірте налаштування з’єднання.",
+      "loading": "Завантаження користувачів…",
+      "noAddress": "Адресу не вказано",
+      "addressLabel": "Електронна адреса для {name}",
+      "subscribedLabel": "Розсилка для {name}",
+      "invite": "Запрошення до Rewind",
+      "invitedLabel": "Запрошення до Rewind для {name}",
+      "invites": "Запрошення до Rewind",
+      "invitesDescription": "У день виходу надсилає користувачам запрошення переглянути свій Rewind",
+      "invitesNext": "Наступне надсилання: {date}.",
+      "invitesNeedMailServer": "Спочатку налаштуйте поштовий сервер",
+      "invitesNeedRewind": "Запрошення надсилаються в день виходу Rewind. Відкрийте користувачам доступ до Rewind і виберіть період «Календарні роки» в <link>налаштуваннях Rewind</link>.",
+      "newsletter": "Розсилка",
+      "frequency": "Частота",
+      "frequencies": {
+        "weekly": "Щотижня",
+        "monthly": "Щомісяця",
+        "quarterly": "Щокварталу"
+      },
+      "frequencyDescriptions": {
+        "weekly": "Охоплює 7 днів до дня надсилання",
+        "monthly": "Охоплює попередній місяць",
+        "quarterly": "Надсилається в січні, квітні, липні й жовтні та охоплює попередні 3 місяці"
+      },
+      "weekday": "День",
+      "monthDay": "День місяця",
+      "hour": "Час",
+      "sectionsLabel": "Вміст",
+      "sectionsOwnOnly": "На панелі статистики користувачі бачать лише власні дані, тому розсилка не містить статистики сервера й рейтингу користувачів",
+      "sections": {
+        "personal": "Особиста статистика",
+        "server": "Статистика сервера",
+        "topUsers": "Найактивніші користувачі"
+      },
+      "nextSend": "Наступний випуск: {date}.",
+      "lastRun": "Останнє надсилання ({date}): надіслано — {sent}, помилок — {failed}, пропущено — {skipped}.",
+      "lastRunError": "Остання спроба ({date}): {error}",
+      "preview": "Попередній перегляд",
+      "sendToMe": "Надіслати мені",
+      "rewindNotShared": "Щоб надіслати запрошення, увімкніть Rewind і відкрийте доступ користувачам.",
+      "sendSummary": "Надіслано листів: {sent, number}{failed, plural, =0 {} other {, помилок: #}}{skipped, plural, =0 {} other {, пропущено: #}}.",
+      "skipReasons": {
+        "noAddress": "Електронну адресу не вказано",
+        "noPlays": "За цей період нічого не відтворювали",
+        "nothingToShow": "За цей період на сервері нічого не відтворювали"
+      },
+      "mailAuthRequired": "Для поштового сервера потрібні ім’я користувача й пароль",
+      "mailAuthFailed": "Поштовий сервер відхилив ім’я користувача або пароль",
+      "mailUnableToConnect": "Не вдалося з’єднатися з поштовим сервером. Перевірте хост, порт і захист з’єднання.",
+      "mailCertificateError": "Не вдалося встановити TLS-з’єднання з поштовим сервером. Перевірте порт і захист з’єднання.",
+      "mailRejected": "Поштовий сервер відхилив адресу",
+      "mailFailed": "Поштовий сервер не зміг надіслати лист",
+      "mailServerMissing": "Спочатку вкажіть хост, порт і адресу відправника",
+      "appUrlMissing": "Спочатку вкажіть адресу застосунку для посилань у листах",
+      "historyReading": "Історія відтворень ще завантажується. Спробуйте за кілька хвилин.",
+      "sendFailed": "Не вдалося сформувати листи. Перевірте доступність джерела статистики.",
+      "reenterPassword": "Хост або ім’я користувача змінилися. Введіть пароль повторно.",
+      "newsletterNeedsMailServer": "Перш ніж увімкнути розсилку, налаштуйте поштовий сервер",
+      "portError": "Порт має бути в діапазоні від 1 до 65535",
+      "fromAddressError": "Некоректна електронна адреса відправника",
+      "appUrlError": "Некоректний URL застосунку",
+      "addressError": "Одна з електронних адрес некоректна",
+      "sectionsError": "Виберіть хоча б один розділ для розсилки",
+      "previewNoUser": "Цього користувача немає на сервері або його виключено."
+    }
+  },
+  "LocaleSelect": {
+    "label": "Вибрати мову"
+  },
+  "UserSelect": {
+    "label": "Вибрати користувача"
+  },
+  "YearSelect": {
+    "label": "Вибрати рік"
+  },
+  "Common": {
+    "dismiss": "Закрити",
+    "none": "Без захисту",
+    "selectAll": "Вибрати все",
+    "clear": "Очистити",
+    "showMoreCount": "Показати ще {count}",
+    "showLess": "Показати менше",
+    "enabled": "Увімкнено",
+    "adminOnly": "Лише адміністратори",
+    "ownOnly": "Користувачі бачать лише власні дані",
+    "ownOnlyForAdmin": "Також для адміністраторів",
+    "ownOnlyForAdminDescription": "Інакше адміністратори бачать дані всіх користувачів",
+    "status": "Статус",
+    "year": "Рік",
+    "ratingBy": "Оцінка {provider}",
+    "rottenTomatoesCritics": "Оцінка критиків Rotten Tomatoes",
+    "rottenTomatoesAudience": "Оцінка глядачів Rotten Tomatoes",
+    "duration": "Час перегляду",
+    "plays": "Відтворення",
+    "users": "Користувачі",
+    "requests": "Запити",
+    "requestsWatched": "Переглянуто за запитами",
+    "count": "Кількість",
+    "size": "Розмір",
+    "defaults": "Типові значення",
+    "startDate": "Дата початку",
+    "profilePictureAlt": "Зображення профілю {name}",
+    "time": {
+      "zero": "0 хв",
+      "day": "{count, plural, one {# день} few {# дні} many {# днів} other {# днів}}",
+      "hr": "{count, number} год",
+      "min": "{count, number} хв",
+      "sec": "{count, number} с"
+    },
+    "timeShort": {
+      "zero": "0 хв",
+      "day": "{count} д",
+      "hr": "{count} год",
+      "min": "{count} хв",
+      "sec": "{count} с"
+    },
+    "fileSize": "{value, number} {unit}"
+  },
+  "DatePicker": {
+    "clear": "Очистити дату",
+    "open": "Відкрити календар"
+  },
+  "Loader": {
+    "loading": "Завантаження…"
+  },
+  "Rewind": {
+    "title": "Rewind",
+    "close": "Закрити Rewind",
+    "Stories": {
+      "goToStory": "Перейти до історії {index}",
+      "previous": "Назад",
+      "next": "Далі",
+      "autoplay": "Автовідтворення",
+      "sound": "Звук",
+      "fullscreen": "На весь екран",
+      "label": "Історії Rewind",
+      "storyPosition": "Історія {current} з {total}",
+      "storyNumber": "Історія {current}",
+      "introTitle": "Торкайтеся екрана, щоб гортати історії",
+      "introBack": "Назад",
+      "introForward": "Далі",
+      "introDismiss": "Зрозуміло"
+    },
+    "Common": {
+      "topShows": "Ваші фаворити серед серіалів: <top>{count, plural, one {# серіал} few {# серіали} many {# серіалів} other {# серіалів}}</top>",
+      "topShowActors": "Вам складали компанію в серіалах: <top>{count, plural, one {# актор} few {# актори} many {# акторів} other {# акторів}}</top>",
+      "topShowGenres": "Ваш вибір серед серіалів: <top>{count, plural, one {# улюблений жанр} few {# улюблені жанри} many {# улюблених жанрів} other {# улюблених жанрів}}</top>",
+      "topMovies": "Барабанний дріб! У вашій добірці: <top>{count, plural, one {# фільм} few {# фільми} many {# фільмів} other {# фільмів}}</top>",
+      "topDirectors": "За камерою: <top>{count, plural, one {# улюблений режисер} few {# улюблені режисери} many {# улюблених режисерів} other {# улюблених режисерів}}</top>",
+      "topMovieActors": "На кіноекрані вам найчастіше траплялися: <top>{count, plural, one {# кінозірка} few {# кінозірки} many {# кінозірок} other {# кінозірок}}</top>",
+      "topMovieGenres": "Ваші кіновечори в жанрах: <top>{count, plural, one {# фаворит} few {# фаворити} many {# фаворитів} other {# фаворитів}}</top>",
+      "topArtists": "Ваш музичний вибір: <top>{count, plural, one {# улюблений виконавець} few {# улюблені виконавці} many {# улюблених виконавців} other {# улюблених виконавців}}</top>",
+      "percentage": "Це <percentage>{percentageValue}</percentage> від усього часу відтворення",
+      "shows": "Серіали",
+      "movies": "Фільми",
+      "audio": "Музика",
+      "you": "Ви",
+      "allUsers": "Усі користувачі",
+      "averageUser": "У середньому на користувача"
+    },
+    "Welcome": {
+      "welcome": "<user>{userValue}!</user> Вітаємо у вашому <rewind>{hasServerName, select, true {Rewind на {serverName}} other {Rewind}}</rewind>",
+      "welcomeEdition": "<user>{userValue}!</user> Вітаємо у вашому <rewind>{hasServerName, select, true {Rewind на {serverName}} other {Rewind}} за {year} рік</rewind>",
+      "takeYouThrough": "Згадаймо найцікавіше",
+      "letsGetStarted": "Почнімо!",
+      "forPastYear": "за <pastYear>останній рік.</pastYear>",
+      "forYear": "за <year>{yearValue} рік.</year>",
+      "singleDate": "за <singleDate>{singleDateValue}</singleDate>.",
+      "dateRange": "з <startDate>{startDateValue}</startDate> до <endDate>{endDateValue}</endDate>."
+    },
+    "Total": {
+      "duration": "<total>Загалом</total> ви провели на {serverName} <duration>{durationValue}</duration>!",
+      "averageMore": "Це <difference>на {percent, number, percent} більше</difference>, ніж у середньому на користувача (<duration>{durationValue}</duration>)",
+      "averageTimes": "Це <difference>у {times, number} раза більше</difference>, ніж у середньому на користувача (<duration>{durationValue}</duration>)",
+      "averageLess": "Це <difference>на {percent, number, percent} менше</difference>, ніж у середньому на користувача (<duration>{durationValue}</duration>)",
+      "averageSame": "Це <difference>приблизно стільки ж</difference>, як у середньому на користувача (<duration>{durationValue}</duration>)",
+      "topPercent": "Ви серед <top>{percent, number, percent} найактивніших</top> глядачів на {serverName}!",
+      "noData": "Ви нічого не відтворювали на {serverName} <emoji>😫</emoji>",
+      "breakdown": "Ось на що пішов цей час:"
+    },
+    "Users": {
+      "top": "Ваші показники порівняно з іншими <users>користувачами</users>"
+    },
+    "Audio": {
+      "duration": "Ви слухали <audio>музику</audio> протягом <duration>{durationValue}</duration>",
+      "count": "Загалом ви прослухали <count>{countValue, number}</count> <tracks>{countValue, plural, one {трек} few {треки} many {треків} other {треків}}</tracks>!",
+      "favorite": "Ваш фаворит",
+      "only": "Єдиний виконавець, якого ви слухали",
+      "mostTime": "Найдовше ви слухали",
+      "topTrack": "Ваш улюблений трек — <track>«{title}»</track> у виконанні <by>{artist}</by>",
+      "topTrackWithoutArtist": "Ваш улюблений трек — <track>«{title}»</track>",
+      "onlyTrack": "Ви слухали лише <track>«{title}»</track> у виконанні <by>{artist}</by>",
+      "onlyTrackWithoutArtist": "Ви слухали лише <track>«{title}»</track>",
+      "mostTimeTrack": "Найдовше ви слухали <track>«{title}»</track> у виконанні <by>{artist}</by>",
+      "mostTimeTrackWithoutArtist": "Найдовше ви слухали <track>«{title}»</track>",
+      "topTrackPlays": "Ви вмикали його <count>{countValue, plural, one {# раз} few {# рази} many {# разів} other {# разів}}</count>",
+      "noData": "Ви не слухали <audio>музику</audio> на <from>{serverName}</from>"
+    },
+    "ComfortWatch": {
+      "movie": "Для <comfort>затишного перегляду</comfort> ви вибирали цей фільм <count>{countValue, plural, one {# раз} few {# рази} many {# разів} other {# разів}}</count>",
+      "episode": "Для <comfort>затишного перегляду</comfort> ви вибирали цей епізод <count>{countValue, plural, one {# раз} few {# рази} many {# разів} other {# разів}}</count>",
+      "episodeTitle": "Це <title>«{titleValue}»</title> із серіалу <show>«{showValue}»</show>"
+    },
+    "TimeTravel": {
+      "decade": "На твори <decade>{decadeValue}-х</decade> припало <share>{shareValue, number, percent}</share> часу перегляду",
+      "oldest": "Найдавніша зупинка — <year>{yearValue} рік</year> із <title>«{titleValue}»</title>"
+    },
+    "Discoveries": {
+      "shows": "Ви відкрили для себе <showsCount>{showsValue, number}</showsCount> <shows>{showsValue, plural, one {новий серіал} few {нові серіали} many {нових серіалів} other {нових серіалів}}</shows>",
+      "artists": "Ви відкрили для себе <artistsCount>{artistsValue, number}</artistsCount> <artists>{artistsValue, plural, one {нового виконавця} few {нових виконавців} many {нових виконавців} other {нових виконавців}}</artists>",
+      "showsAndArtists": "Ви відкрили для себе <showsCount>{showsValue, number}</showsCount> <shows>{showsValue, plural, one {новий серіал} few {нові серіали} many {нових серіалів} other {нових серіалів}}</shows> і <artistsCount>{artistsValue, number}</artistsCount> <artists>{artistsValue, plural, one {нового виконавця} few {нових виконавців} many {нових виконавців} other {нових виконавців}}</artists>",
+      "top": "Ваше головне відкриття — <title>«{titleValue}»</title>. За ним ви провели <duration>{durationValue}</duration>",
+      "only": "Це <title>«{titleValue}»</title>. За ним ви провели <duration>{durationValue}</duration>",
+      "after": "Після <headline>«{headlineValue}»</headline> вашим головним відкриттям стало <title>«{titleValue}»</title> — <duration>{durationValue}</duration> вашого часу",
+      "gaveUp": "До фіналу не дійшли: ви зупинилися на <percent>{percentValue, number, percent}</percent> твору <title>«{titleValue}»</title>. Може, наступного разу?"
+    },
+    "Libraries": {
+      "filesize": "Знаєте, скільки <filesize>місця</filesize> займає все на {serverName}? <size>{sizeValue}</size>!",
+      "sizePartial": "Для деяких бібліотек розмір невідомий. Увімкніть «Calculate Total File Sizes» у Tautulli.",
+      "sizePartialTracearr": "У Tracearr немає даних про розмір деяких бібліотек.",
+      "libraries": "Зараз у бібліотеках:",
+      "movies": "{count, plural, one {фільм} few {фільми} many {фільмів} other {фільмів}}",
+      "episodes": "{count, plural, one {епізод} few {епізоди} many {епізодів} other {епізодів}}",
+      "tracks": "{count, plural, one {трек} few {треки} many {треків} other {треків}}"
+    },
+    "Shows": {
+      "duration": "На <library>серіали</library> у вас пішло <duration>{durationValue}</duration> на {serverName}",
+      "count": "Загалом ви переглянули <count>{countValue, number}</count> <episodes>{countValue, plural, one {епізод} few {епізоди} many {епізодів} other {епізодів}}</episodes>!",
+      "favorite": "Ваш фаворит",
+      "only": "Єдиний серіал, який ви дивилися",
+      "mostTime": "Найдовше ви дивилися серіал",
+      "previousFavorite": "{period, select, year {Роком раніше} other {Минулого разу}} це був <title>«{titleValue}»</title>",
+      "sameFavorite": "Це був ваш фаворит і <before>{period, select, year {роком раніше} other {минулого разу}}</before>!",
+      "noData": "Ви не дивилися <shows>серіалів</shows> на {serverName} <emoji>😥</emoji>"
+    },
+    "Requests": {
+      "noData": "<requests>Запитів</requests> не було <emoji>😲</emoji>",
+      "noUserData": "Ви не надсилали <requests>запитів</requests>. Це можна зробити через <requestLink>{requestLinkValue}</requestLink>.",
+      "count": "Ви надіслали <count>{countValue, number}</count> <requests>{countValue, plural, one {запит} few {запити} many {запитів} other {запитів}}</requests>",
+      "averageMore": "Це <difference>на {percent, number, percent} більше</difference>, ніж у середньому на користувача (<count>{countValue, plural, one {# запит} few {# запити} many {# запитів} other {# запитів}}</count>)",
+      "averageTimes": "Це <difference>у {times, number} раза більше</difference>, ніж у середньому на користувача (<count>{countValue, plural, one {# запит} few {# запити} many {# запитів} other {# запитів}}</count>)",
+      "averageLess": "Це <difference>на {percent, number, percent} менше</difference>, ніж у середньому на користувача (<count>{countValue, plural, one {# запит} few {# запити} many {# запитів} other {# запитів}}</count>)",
+      "averageSame": "Це <difference>приблизно стільки ж</difference>, як у середньому на користувача (<count>{countValue, plural, one {# запит} few {# запити} many {# запитів} other {# запитів}}</count>)",
+      "countTotal": "Загалом за цей період користувачі надіслали <count>{countValue, plural, one {# запит} few {# запити} many {# запитів} other {# запитів}}</count>",
+      "watchedSome": "Ви переглянули <count>{watchedValue, number}</count> із <count>{addedValue, number}</count> доданих за запитами",
+      "watchedAll": "Ви переглянули все додане за вашими запитами: <count>{addedValue, number}</count> із {addedValue, number} <emoji>🍿</emoji>",
+      "watchedNone": "Із доданого за вашими запитами ви не переглянули нічого: <count>0 із {addedValue, number}</count> <emoji>👀</emoji>",
+      "userBreakdown": "Ось що ви замовляли:",
+      "breakdown": "Докладніше:"
+    },
+    "Movies": {
+      "duration": "На перегляд <movies>фільмів</movies> ви витратили <duration>{durationValue}</duration>",
+      "count": "Загалом ви переглянули <count>{countValue, number}</count> <movies>{countValue, plural, one {фільм} few {фільми} many {фільмів} other {фільмів}}</movies>!",
+      "favorite": "Ваш фаворит",
+      "only": "Єдиний фільм, який ви дивилися",
+      "mostTime": "Найдовше ви дивилися фільм",
+      "previousFavorite": "{period, select, year {Роком раніше} other {Минулого разу}} це був <title>«{titleValue}»</title>",
+      "sameFavorite": "Це був ваш фаворит і <before>{period, select, year {роком раніше} other {минулого разу}}</before>!",
+      "noData": "Ви не дивилися <movies>фільмів</movies> на {serverName} <emoji>😵‍💫</emoji>"
+    },
+    "People": {
+      "movies": "{count, plural, one {# фільм} few {# фільми} many {# фільмів} other {# фільмів}}",
+      "shows": "{count, plural, one {# серіал} few {# серіали} many {# серіалів} other {# серіалів}}",
+      "together": "Разом із {names}",
+      "more": "ще",
+      "seeMore": "Показати більше",
+      "seeLess": "Показати менше"
+    },
+    "TasteMatch": {
+      "closest": "На {serverName} найближчі до ваших смаки має <user>{userValue}</user>",
+      "score": "Ваші улюблені жанри збігаються на <score>{scoreValue}</score>",
+      "genres": "Вам обом подобаються <genres>{genresValue}</genres>"
+    },
+    "OnlyYou": {
+      "count": "З усього переглянутого <only>тільки ви</only> дивилися <count>{countValue, plural, one {# твір} few {# твори} many {# творів} other {# творів}}</count>",
+      "nobodyElse": "На {serverName} {countValue, plural, one {його} other {їх}} більше ніхто не дивився",
+      "nobodyElseShare": "На {serverName} {countValue, plural, one {його} other {їх}} більше ніхто не дивився. Це <share>{shareValue}</share> від усього, що ви переглянули.",
+      "top": "{countValue, plural, one {Серед переглянутого — <title>«{titleValue}»</title>} other {Ваш фаворит серед них — <title>«{titleValue}»</title>}}",
+      "topMostTime": "Найдовше ви дивилися <title>«{titleValue}»</title>"
+    },
+    "RequestsReach": {
+      "users": "Кількість інших глядачів, які дивилися <requests>замовлене вами</requests>: <count>{usersValue, number}</count>",
+      "duration": "{usersValue, plural, one {На перегляд} other {Разом на перегляд}} {requestsValue, plural, one {цього твору} other {цих творів}} пішло <duration>{durationValue}</duration>",
+      "top": "{requestsValue, plural, one {Це <title>«{titleValue}»</title>} other {Найбільше людей переглянули <title>«{titleValue}»</title>}}",
+      "unwatched": "А ви самі <still>досі цього не переглянули</still> <emoji>🙈</emoji>"
+    },
+    "ServerYear": {
+      "duration": "За цей час на {serverName} кількість глядачів сягнула <users>{usersValue, number}</users>, а загальний час — <duration>{durationValue}</duration>",
+      "durationAway": "Поки вас не було, на {serverName} зібралося глядачів: <users>{usersValue, number}</users>. Разом вони провели тут <duration>{durationValue}</duration>",
+      "share": "Ваша частка — <share>{shareValue}</share>",
+      "movie": "Найпопулярніший <movies>фільм</movies> — <title>«{titleValue}»</title>",
+      "show": "Найпопулярніший <shows>серіал</shows> — <title>«{titleValue}»</title>"
+    },
+    "Moments": {
+      "month": "Ваш найактивніший місяць — <month>{monthValue}</month>: <duration>{durationValue}</duration> відтворення",
+      "hours": "Години",
+      "monthChart": "Діаграма часу відтворення за місяцями. Найактивніший місяць — {monthValue}: {durationValue}.",
+      "binge": "Ваш <binge>найдовший серіальний марафон</binge> відбувся <date>{dateValue}</date>",
+      "bingeEpisodes": "Ви переглянули <count>{countValue, plural, one {# епізод} few {# епізоди} many {# епізодів} other {# епізодів}}</count> поспіль за <duration>{durationValue}</duration>",
+      "bingeShow": "Це був серіал <show>«{showValue}»</show>",
+      "day": "Ваш <day>денний рекорд</day> — <duration>{durationValue}</duration> за <date>{dateValue}</date>",
+      "dayTitles": "Ось на що пішов цей час",
+      "moreTitles": "Ще {count, number}",
+      "streak": "Ваша найдовша серія — <days>{count, plural, one {# день} few {# дні} many {# днів} other {# днів}} поспіль</days>, із <start>{startValue}</start> до <end>{endValue}</end>"
+    },
+    "YearOverYear": {
+      "yearBefore": "<before>Роком раніше</before> ви провели на {serverName} <duration>{durationValue}</duration>",
+      "yearBeforeSoFar": "<before>На цю дату роком раніше</before> ви вже провели на {serverName} <duration>{durationValue}</duration>",
+      "rangeBefore": "<before>Із {startValue} до {endValue}</before> ви провели на {serverName} <duration>{durationValue}</duration>",
+      "monthBefore": "<before>За {startValue}</before> ви провели на {serverName} <duration>{durationValue}</duration>",
+      "averageMore": "Цього разу — <difference>на {percent, number, percent} більше</difference>",
+      "averageTimes": "Цього разу — <difference>у {times, number} раза більше</difference>",
+      "averageLess": "Цього разу — <difference>на {percent, number, percent} менше</difference>",
+      "averageSame": "Цього разу — <difference>приблизно стільки ж</difference>"
+    },
+    "Habits": {
+      "day": "Ваш улюблений день для перегляду — <day>{dayValue}</day>",
+      "hour": "Найчастіше ви починали перегляд близько <hour>{hourValue}</hour>",
+      "dayChart": "Діаграма відтворень за днями тижня. Найактивніший день — {dayValue}: {count, plural, one {# відтворення} few {# відтворення} many {# відтворень} other {# відтворень}}.",
+      "hourChart": "Діаграма відтворень за годинами. Найактивніша година — {hourValue}: {count, plural, one {# відтворення} few {# відтворення} many {# відтворень} other {# відтворень}}."
+    },
+    "FirstPlay": {
+      "since": "Ви дивитеся на {serverName} з <date>{dateValue}</date>",
+      "timeSince": "Уже <timeSince>{timeSinceValue}</timeSince>, і це ще не кінець!",
+      "title": "Усе почалося з <title>«{titleValue}»</title>"
+    },
+    "Personality": {
+      "intro": "Ми підбили підсумки. Ваш <personality>глядацький тип</personality> — це…",
+      "earnedBy": "Ось що вас видало:",
+      "types": {
+        "nightOwl": {
+          "name": "Нічна сова",
+          "description": "Коли всі лягають спати, ваш екран засвічується. Найкращі епізоди починаються після заходу сонця."
+        },
+        "earlyBird": {
+          "name": "Рання пташка",
+          "description": "Чайник ще не закипів, а ви вже натиснули «Відтворити». Навіщо вам ранкові телешоу?"
+        },
+        "weekendWarrior": {
+          "name": "Глядач вихідного дня",
+          "description": "Будні для роботи, а субота й неділя — для дивана."
+        },
+        "binger": {
+          "name": "Майстер серіальних марафонів",
+          "description": "«Ще один епізод» — це ваш спосіб життя."
+        },
+        "marathoner": {
+          "name": "Марафонець",
+          "description": "День за днем ви продовжували свою серію переглядів."
+        },
+        "completionist": {
+          "name": "До останніх титрів",
+          "description": "Усе, що починаєте, ви додивляєтеся. Жодного покинутого фільму."
+        },
+        "explorer": {
+          "name": "Першовідкривач",
+          "description": "Нові серіали, нові звуки, нові світи. Вашому списку перегляду вже потрібен закордонний паспорт."
+        },
+        "timeTraveller": {
+          "name": "Мандрівник у часі",
+          "description": "Навіщо обмежуватися сьогоденням, коли поруч стільки класики?"
+        },
+        "loyalist": {
+          "name": "Вірний шанувальник",
+          "description": "Коли вам щось до душі, ви до цього повертаєтеся. Знову і знову."
+        },
+        "cinephile": {
+          "name": "Кіноман",
+          "description": "Світло вимкнено, телефон відкладено. Спочатку кіно, а решта зачекає."
+        },
+        "seriesDevotee": {
+          "name": "Знавець серіалів",
+          "description": "Несподівані розв’язки, сюжетні лінії та фінали сезонів — ви із серіалом надовго."
+        },
+        "musicLover": {
+          "name": "Меломан",
+          "description": "Сервер для вас — колекція платівок, а гучність завжди на максимумі."
+        },
+        "freeSpirit": {
+          "name": "Вільний дух",
+          "description": "Без правил і розкладу. Дивитеся що хочете й коли хочете. У цьому весь смак."
+        }
+      },
+      "stats": {
+        "peakHour": "Найчастіше ви натискали «Відтворити» близько <stat>{hourValue}</stat>",
+        "hoursShare": "<stat>{share, number, percent}</stat> відтворень почалися між {fromValue} і {toValue}",
+        "weekendShare": "<stat>{share, number, percent}</stat> відтворень припали на вихідні",
+        "peakDay": "Ваш улюблений день — <stat>{dayValue}</stat>",
+        "binge": "<stat>{episodes, plural, one {# епізод} few {# епізоди} many {# епізодів} other {# епізодів}}</stat> серіалу <title>«{titleValue}»</title> за один раз",
+        "streak": "Ви щось вмикали <stat>{days, plural, one {# день} few {# дні} many {# днів} other {# днів}}</stat> поспіль",
+        "completion": "Ви додивилися <stat>{finished, number} із {started, number}</stat> розпочатих фільмів",
+        "newShows": "Ви відкрили для себе <stat>{count, plural, one {# новий серіал} few {# нові серіали} many {# нових серіалів} other {# нових серіалів}}</stat>",
+        "newArtists": "Ви відкрили для себе <stat>{count, plural, one {# нового виконавця} few {# нових виконавців} many {# нових виконавців} other {# нових виконавців}}</stat>",
+        "titles": "Загалом у вашій історії <stat>{count, plural, one {# твір} few {# різні твори} many {# різних творів} other {# різних творів}}</stat>",
+        "decade": "<stat>{share, number, percent}</stat> часу перегляду припало на твори <title>{decade}-х</title>",
+        "oldest": "Найдавніший твір — <title>«{titleValue}»</title>, <stat>{year} рік</stat>",
+        "comfortWatch": "Ви переглянули <title>«{titleValue}»</title> <stat>{watches, plural, one {# раз} few {# рази} many {# разів} other {# разів}}</stat>",
+        "comfortWatchEpisode": "Ви переглянули <title>«{titleValue}»</title> із серіалу «{showValue}» <stat>{watches, plural, one {# раз} few {# рази} many {# разів} other {# разів}}</stat>",
+        "topTitle": "На <title>«{titleValue}»</title> припало <stat>{share, number, percent}</stat> вашого часу",
+        "share": {
+          "shows": "На серіали припало <stat>{share, number, percent}</stat> вашого часу",
+          "movies": "На фільми припало <stat>{share, number, percent}</stat> вашого часу",
+          "audio": "На музику припало <stat>{share, number, percent}</stat> вашого часу"
+        },
+        "count": {
+          "shows": "Ви переглянули <stat>{count, plural, one {# епізод} few {# епізоди} many {# епізодів} other {# епізодів}}</stat>",
+          "movies": "Ви переглянули <stat>{count, plural, one {# фільм} few {# фільми} many {# фільмів} other {# фільмів}}</stat>",
+          "audio": "Ви прослухали <stat>{count, plural, one {# трек} few {# треки} many {# треків} other {# треків}}</stat>"
+        },
+        "total": "Загальний час відтворення — <stat>{durationValue}</stat>"
+      }
+    },
+    "Summary": {
+      "title": {
+        "server": "Rewind на {serverName} за {period}",
+        "default": "Rewind за {period}"
+      },
+      "top": {
+        "show": "Улюблений серіал",
+        "movie": "Улюблений фільм",
+        "artist": "Улюблений виконавець"
+      },
+      "totalTime": "Загальний час",
+      "highlights": {
+        "topPercent": {
+          "label": "Серед глядачів",
+          "value": "Топ {percent, number, percent}"
+        },
+        "genre": {
+          "label": "Улюблений жанр"
+        },
+        "binge": {
+          "label": "Найдовший серіальний марафон",
+          "value": "{count, plural, one {# епізод} few {# епізоди} many {# епізодів} other {# епізодів}}"
+        },
+        "streak": {
+          "label": "Найдовша серія",
+          "value": "{count, plural, one {# день} few {# дні} many {# днів} other {# днів}}"
+        },
+        "month": {
+          "label": "Найактивніший місяць"
+        },
+        "day": {
+          "label": "Улюблений день"
+        }
+      },
+      "personality": "Ваш глядацький тип",
+      "save": "Зберегти зображення",
+      "saving": "Збереження…",
+      "share": "Поділитися",
+      "failed": "Не вдалося створити зображення. Спробуйте ще раз."
+    },
+    "Goodbye": {
+      "thanks": "<user>{userValue}!</user> Дякуємо, що переглянули свій {hasServerName, select, true {Rewind на {serverName}} other {Rewind}}",
+      "sorry": "Шкода, що цього разу ви нічого не знайшли для перегляду чи прослуховування. Може, пощастить наступного разу!",
+      "weWillBeBack": "Наступного разу ми повернемося",
+      "weWillBeHere": "Хай там як, ми знову будемо тут",
+      "insightsAndStats": "і підготуємо ще більше <insightsAndStats>цікавих фактів і статистики.</insightsAndStats>",
+      "untilThen": "А поки відкривайте для себе все цікаве на {serverName}.",
+      "watchAgain": "Переглянути ще раз",
+      "backToHome": "На головну",
+      "journey": {
+        "movies": "Ваші улюблені <movies>фільми</movies> точно запам’ятаються.",
+        "shows": "Ці захопливі <shows>серіали</shows> точно запам’ятаються.",
+        "audio": "Ці <tracks>треки</tracks> ще довго звучатимуть у пам’яті.",
+        "moviesShows": "Улюблені <movies>фільми</movies> й захопливі <shows>серіали</shows> — є що згадати.",
+        "moviesAudio": "Улюблені <movies>фільми</movies> й незабутні <tracks>треки</tracks> — є що згадати.",
+        "showsAudio": "Захопливі <shows>серіали</shows> й незабутні <tracks>треки</tracks> — є що згадати.",
+        "moviesShowsAudio": "Улюблені <movies>фільми</movies>, захопливі <shows>серіали</shows> й незабутні <tracks>треки</tracks> — є що згадати.",
+        "none": "Ця подорож точно запам’ятається."
+      }
+    }
+  },
+  "MediaItem": {
+    "request": "Запит",
+    "deleted": "Видалено",
+    "anonymous": "Анонім",
+    "statPlays": "{count, plural, one {# відтворення} few {# відтворення} many {# відтворень} other {# відтворень}}",
+    "statUsers": "{count, plural, one {# користувач} few {# користувачі} many {# користувачів} other {# користувачів}}",
+    "statRequests": "{count, plural, one {# запит} few {# запити} many {# запитів} other {# запитів}}",
+    "statRequestsWatched": "Переглянуто {share, number, percent}",
+    "statSince": "Від {date}",
+    "labelShows": "Серіали",
+    "labelMovies": "Фільми",
+    "labelAudio": "Музика",
+    "labelRequests": "Запити",
+    "you": "(ви)",
+    "requestLabel": "Замовити «{title}»",
+    "openRequestLabel": "Відкрити запит на «{title}» у Seerr",
+    "externalLinkLabel": "«{title}» на {site}",
+    "externalSearchLabel": "Шукати «{title}» на {site}"
+  },
+  "Totals": {
+    "playTime": "Час відтворення",
+    "listenTime": "Час прослуховування",
+    "movies": "Фільми",
+    "episodes": "Епізоди",
+    "tracks": "Треки",
+    "moviesWatched": "Переглянуто фільмів",
+    "episodesWatched": "Переглянуто епізодів",
+    "tracksPlayed": "Прослухано треків"
+  },
+  "Filters": {
+    "title": "Фільтри",
+    "titleWithCount": "Фільтри, активних: {count, number}",
+    "clearAll": "Очистити все",
+    "done": "Готово",
+    "period": "Період",
+    "all": "Усі"
+  },
+  "Email": {
+    "plays": "{count, plural, one {# відтворення} few {# відтворення} many {# відтворень} other {# відтворень}}",
+    "yourTopShows": "Ваші улюблені серіали",
+    "yourTopMovies": "Ваші улюблені фільми",
+    "yourTopArtists": "Ваші улюблені виконавці",
+    "anonymous": "Анонім №{number}",
+    "Rewind": {
+      "subject": "{name}, ваш Rewind уже тут",
+      "subjectYear": "{name}, ваш Rewind за {year} рік уже тут",
+      "preheader": "Згадайте, що ви дивилися й слухали",
+      "eyebrow": "Rewind",
+      "eyebrowYear": "Rewind за {year} рік",
+      "title": "Ваш Rewind уже тут, {name}",
+      "intro": "Згадайте улюблені серіали, фільми й музику, дізнайтеся більше про свої звички та приготуйтеся до кількох сюрпризів.",
+      "teaser": {
+        "watchTime": "Час перегляду",
+        "topShow": "Улюблений серіал",
+        "personality": "Глядацький тип"
+      },
+      "button": "Переглянути мій Rewind",
+      "footer": "За цим посиланням ваш Rewind можна відкрити без входу. Діліться ним лише з тими, кому хочете його показати.",
+      "footerLogin": "За цим посиланням ваш Rewind можна відкрити після входу. Інші користувачі сервера також можуть його відкрити, тож діліться ним лише з тими, кому хочете його показати.",
+      "unsubscribe": "Відписатися від запрошень до Rewind"
+    },
+    "Newsletter": {
+      "subject": {
+        "weekly": "Ваш тиждень на {server}",
+        "monthly": "Ваш місяць на {server}: {month}",
+        "quarterly": "Ваш квартал на {server}"
+      },
+      "eyebrow": {
+        "weekly": "Підсумки тижня",
+        "monthly": "Підсумки місяця",
+        "quarterly": "Підсумки кварталу"
+      },
+      "title": {
+        "weekly": "{name}, ось ваш тиждень",
+        "monthly": "{name}, ось ваші підсумки за {month}",
+        "quarterly": "{name}, ось ваш квартал"
+      },
+      "preheader": "Що ви та інші користувачі відтворювали на {server}",
+      "noPlays": {
+        "weekly": "Цього тижня ви нічого не відтворювали.",
+        "monthly": "Цього місяця ви нічого не відтворювали.",
+        "quarterly": "Цього кварталу ви нічого не відтворювали."
+      },
+      "onServer": "На {server}",
+      "viewers": "Глядачі",
+      "topShows": "Найпопулярніші серіали",
+      "topMovies": "Найпопулярніші фільми",
+      "topArtists": "Найпопулярніші виконавці",
+      "topUsers": "Хто дивився найбільше",
+      "yourRank": "Ви на {rank}-му місці з {count}.",
+      "button": "Більше статистики",
+      "footer": {
+        "weekly": "Ви отримуєте щотижневі підсумки із сервера {server}.",
+        "monthly": "Ви отримуєте щомісячні підсумки із сервера {server}.",
+        "quarterly": "Ви отримуєте щоквартальні підсумки із сервера {server}."
+      },
+      "unsubscribe": "Відписатися"
+    },
+    "Test": {
+      "subject": "Тестовий лист від {app}",
+      "title": "Усе працює",
+      "body": "Поштовий сервер налаштовано. Тепер можна надсилати запрошення до Rewind і розсилки."
+    },
+    "Unsubscribe": {
+      "button": "Відписатися",
+      "invalid": {
+        "title": "Це посилання не працює",
+        "body": "Можливо, посилання скопійовано не повністю. Спробуйте посилання з іншого листа від {server}."
+      },
+      "newsletter": {
+        "eyebrow": "Розсилка",
+        "confirm": {
+          "title": "Відписатися від розсилки?",
+          "body": "Ви більше не отримуватимете підсумків із сервера {server}."
+        },
+        "done": {
+          "title": "Ви відписалися",
+          "body": "Ви більше не отримуватимете підсумків із сервера {server}. Щоб знову підписатися, зверніться до адміністратора."
+        }
+      },
+      "invite": {
+        "eyebrow": "Rewind",
+        "confirm": {
+          "title": "Відписатися від запрошень до Rewind?",
+          "body": "Ви не отримаєте листа від {server}, коли вийде ваш наступний Rewind."
+        },
+        "done": {
+          "title": "Ви відписалися від запрошень до Rewind",
+          "body": "Ви більше не отримуватимете запрошень до Rewind із сервера {server}. Щоб знову підписатися, зверніться до адміністратора."
+        }
+      }
+    }
+  }
+}

@@ -11,7 +11,17 @@ import {
   ChevronUpDownIcon,
 } from '@heroicons/react/24/outline'
 import clsx from 'clsx'
-import { DE, EE, ES, FR, GB, IT, PL, US } from 'country-flag-icons/react/1x1'
+import {
+  DE,
+  EE,
+  ES,
+  FR,
+  GB,
+  IT,
+  PL,
+  UA,
+  US,
+} from 'country-flag-icons/react/1x1'
 import { useSession } from 'next-auth/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { startTransition } from 'react'
@@ -42,6 +52,7 @@ const LOCALE_FLAGS: Record<Locale, typeof GB> = {
   it: IT,
   es: ES,
   pl: PL,
+  uk: UA,
 }
 
 function LocaleFlag({ code }: { code: string }) {
