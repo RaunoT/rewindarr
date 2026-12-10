@@ -97,6 +97,7 @@ describe('toTautulliPlay', () => {
       episodeNumber: null,
       transcodeDecision: null,
       lengthMs: null,
+      libraryId: null,
     })
   })
 
@@ -133,6 +134,7 @@ describe('toTautulliPlay', () => {
       episodeNumber: 3,
       transcodeDecision: 'copy',
       lengthMs: null,
+      libraryId: null,
     })
   })
 

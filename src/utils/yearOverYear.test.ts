@@ -43,6 +43,7 @@ function play(
     mediaType: 'movie',
     durationMs: 90 * MINUTE,
     lengthMs: null,
+    libraryId: null,
     percentComplete: 100,
     title: id,
     showTitle: null,

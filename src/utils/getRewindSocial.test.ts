@@ -42,6 +42,7 @@ function play(id: string, userId: string, title: string): HistoryPlay {
     episodeNumber: null,
     transcodeDecision: null,
     lengthMs: null,
+    libraryId: null,
     userId,
     userName: '',
   }

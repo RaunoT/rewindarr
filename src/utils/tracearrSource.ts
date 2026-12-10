@@ -1,9 +1,14 @@
+import { authOptions } from '@/lib/auth'
 import {
   ItemRow,
+  LibrariesQuery,
+  Library,
   MediaServer,
   ServerMembership,
   StatsSource,
 } from '@/types/statsSource'
+import { getServerSession } from 'next-auth'
+import { getJellyfinLibraryAccess } from './fetchJellyfin'
 import {
   getTracearrActivity,
   getTracearrFirstPlay,
@@ -17,19 +22,16 @@ import {
   getTracearrUser,
   getTracearrUsers,
   getUnlinkedTracearrOwner,
+  isInTracearrLibraries,
+  isMediaTypeLibrary,
   isTracearrReachable,
   saveUnlinkedTracearrOwner,
 } from './fetchTracearr'
 import { SourceMediaData } from './getMediaAdditionalData'
 import getSettings from './getSettings'
-import { fetchMediaServerId } from './mediaServer'
+import { fetchMediaServerId, normalizeJellyfinId } from './mediaServer'
 import { getMediaServerUrl } from './mediaServerName'
-import {
-  createPlayStats,
-  filterPlays,
-  LIBRARY_PLAY_TYPES,
-  toInactiveUserRow,
-} from './playStats'
+import { createPlayStats, filterPlays, toInactiveUserRow } from './playStats'
 import { getSnapshot, isString, saveSnapshot } from './sourceSnapshot'
 
 // The saved ID stands in while the media server is down
@@ -140,23 +142,64 @@ async function getTracearrInactiveUser(
   return toInactiveUserRow(user)
 }
 
-// Tracearr's libraries each span every library of a media type
+// Tracearr doesn't know which libraries are shared with a user, but Jellyfin
+// does when it has an API key. Libraries that each span a media type show to
+// everyone.
+async function getLibraries({ userId, isAll }: LibrariesQuery = {}): Promise<
+  Library[]
+> {
+  const libraries = await getTracearrLibraries()
+  const settings = getSettings()
+
+  if (
+    isAll ||
+    settings.general.isOutsideAccess ||
+    !settings.setupComplete ||
+    libraries.every(isMediaTypeLibrary)
+  ) {
+    return libraries
+  }
+
+  const viewerId = userId ?? (await getServerSession(authOptions))?.user.id
+
+  if (!viewerId) {
+    return []
+  }
+
+  const access = await getJellyfinLibraryAccess(viewerId)
+
+  if (!access) {
+    console.warn(
+      `[JELLYFIN] - Couldn't get the libraries of user ID ${viewerId}!`,
+    )
+
+    return []
+  }
+
+  return access === 'all'
+    ? libraries
+    : libraries.filter((library) =>
+        access.includes(normalizeJellyfinId(library.section_id)),
+      )
+}
+
 const playStats = createPlayStats({
-  getPlays: async (since, libraries) =>
-    filterPlays(await getTracearrPlays(since), {
-      since,
-      mediaTypes: libraries?.map(
-        (library) => LIBRARY_PLAY_TYPES[library.section_type],
-      ),
-    }),
+  getPlays: async (since, libraries) => {
+    const plays = filterPlays(await getTracearrPlays(since), { since })
+
+    return libraries
+      ? plays.filter((play) =>
+          isInTracearrLibraries(play.libraryId, play.mediaType, libraries),
+        )
+      : plays
+  },
   getUsers: getTracearrServerUsers,
   getMediaData: getTracearrMediaData,
 })
 const tracearrSource: StatsSource = {
   ...playStats,
   getMediaServer,
-  // Tracearr doesn't know which libraries are shared with a user.
-  getLibraries: getTracearrLibraries,
+  getLibraries,
   getLibrariesSize: getTracearrLibrariesSize,
   getUsers: getTracearrUsers,
   getServerUser,

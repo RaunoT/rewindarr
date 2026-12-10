@@ -39,6 +39,7 @@ function play(id: string, hoursAgo: number, overrides: Partial<Play> = {}) {
     episodeNumber: null,
     transcodeDecision: null,
     lengthMs: null,
+    libraryId: null,
     ...overrides,
   } satisfies Play
 }

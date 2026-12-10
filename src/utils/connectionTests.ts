@@ -6,6 +6,7 @@ import {
   getStatusError,
   getTautulliResultError,
 } from './connectionErrors'
+import { getJellyfinHeaders } from './fetchJellyfin'
 import { toServerOptions } from './fetchTracearr'
 import { isGatewayError, markHostUp } from './hostBackoff'
 import { getIdentityPath, readServerId } from './mediaServer'
@@ -250,6 +251,46 @@ export async function testPlexToken(
   }
 
   const responseError = await getResponseError('Plex', response)
+
+  if (responseError) {
+    return responseError
+  }
+
+  await response.body?.cancel()
+
+  return null
+}
+
+export async function testJellyfinApiKey(
+  url: string,
+  apiKey: string,
+): Promise<ConnectionError | null> {
+  if (!url) {
+    return { key: 'enterUrl' }
+  }
+
+  // A redirect isn't followed, as the API key would go with it
+  const { response, error } = await testRequest(
+    'Jellyfin',
+    url,
+    '/Library/VirtualFolders',
+    {
+      headers: getJellyfinHeaders(apiKey),
+      redirect: 'manual',
+    },
+  )
+
+  if (error) {
+    return error
+  }
+
+  if (response.status === 401 || response.status === 403) {
+    await response.body?.cancel()
+
+    return { key: 'invalidApiKey' }
+  }
+
+  const responseError = await getResponseError('Jellyfin', response)
 
   if (responseError) {
     return responseError

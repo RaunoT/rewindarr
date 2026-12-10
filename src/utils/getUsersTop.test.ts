@@ -92,6 +92,7 @@ function play(userId: number, mediaType: PlayMediaType, seconds = 60): Play {
     episodeNumber: null,
     transcodeDecision: null,
     lengthMs: null,
+    libraryId: null,
   }
 }
 

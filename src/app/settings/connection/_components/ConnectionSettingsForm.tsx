@@ -295,7 +295,24 @@ export default function ConnectionSettingsForm({
             {isTracearr && <small>{t('Connection.plexUrlHelp')}</small>}
           </span>
         </label>
-        {/* Only one of these shows, for the server in use */}
+        <label className={clsx('input-wrapper', { hidden: !isJellyfin })}>
+          <input
+            key={`jellyfin-url-${connectionSettings.jellyfinUrl}`}
+            type='url'
+            className='input'
+            placeholder='https://jellyfin.example.com'
+            name='jellyfinUrl'
+            required={isTracearr && isJellyfin}
+            defaultValue={connectionSettings.jellyfinUrl}
+          />
+          <span className='label'>
+            {/* oxlint-disable-next-line react/jsx-no-literals */}
+            <span className='label-wrapper'>URL</span>
+            <small>{t('Connection.jellyfinUrlHelp')}</small>
+          </span>
+        </label>
+        {/* Only one of these shows, for the server in use. The test result
+            goes under its optional token or API key. */}
         <ConnectionTest
           service='mediaServer'
           serviceName={mediaServerName}
@@ -304,18 +321,18 @@ export default function ConnectionSettingsForm({
         >
           <label className={clsx('input-wrapper', { hidden: !isJellyfin })}>
             <input
-              key={`jellyfin-url-${connectionSettings.jellyfinUrl}`}
-              type='url'
+              key={`jellyfin-api-key-${connectionSettings.jellyfinApiKey}`}
+              type='password'
               className='input'
-              placeholder='https://jellyfin.example.com'
-              name='jellyfinUrl'
-              required={isTracearr && isJellyfin}
-              defaultValue={connectionSettings.jellyfinUrl}
+              name='jellyfinApiKey'
+              autoComplete='off'
+              defaultValue={connectionSettings.jellyfinApiKey}
             />
             <span className='label'>
-              {/* oxlint-disable-next-line react/jsx-no-literals */}
-              <span className='label-wrapper'>URL</span>
-              <small>{t('Connection.jellyfinUrlHelp')}</small>
+              <span className='label-wrapper'>
+                {t('Connection.jellyfinApiKey')}
+              </span>
+              <small>{t('Connection.jellyfinApiKeyDescription')}</small>
             </span>
           </label>
           <label className={clsx('input-wrapper', { hidden: isJellyfin })}>

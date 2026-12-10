@@ -1,9 +1,12 @@
 import { Play } from '@/types/playHistory'
 import { ItemRow, Library } from '@/types/statsSource'
 import { cloneDeep } from 'lodash'
+import { getServerSession } from 'next-auth'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SETTINGS } from './constants'
+import { getJellyfinLibraryAccess } from './fetchJellyfin'
 import {
+  getTracearrLibraries,
   getTracearrMedia,
   getTracearrPlays,
   getTracearrServerUsers,
@@ -18,6 +21,7 @@ import tracearrSource, { getTracearrMediaData } from './tracearrSource'
 
 vi.mock('./fetchTracearr', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./fetchTracearr')>()),
+  getTracearrLibraries: vi.fn(),
   getTracearrMedia: vi.fn(),
   getTracearrPlays: vi.fn(),
   getTracearrServerUsers: vi.fn(),
@@ -27,6 +31,9 @@ vi.mock('./fetchTracearr', async (importOriginal) => ({
   saveUnlinkedTracearrOwner: vi.fn(),
 }))
 vi.mock('./getSettings', () => ({ default: vi.fn() }))
+vi.mock('./fetchJellyfin', () => ({ getJellyfinLibraryAccess: vi.fn() }))
+vi.mock('@/lib/auth', () => ({ authOptions: {} }))
+vi.mock('next-auth', () => ({ getServerSession: vi.fn() }))
 vi.mock('./mediaServer', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./mediaServer')>()),
   fetchMediaServerId: vi.fn(),
@@ -78,6 +85,7 @@ function play(overrides: Partial<Play>): Play {
     episodeNumber: null,
     transcodeDecision: null,
     lengthMs: null,
+    libraryId: null,
     ...overrides,
   }
 }
@@ -139,6 +147,100 @@ describe('getMediaStats', () => {
       shows: { count: 0, duration: null },
       audio: { count: 0, duration: null },
     })
+  })
+})
+
+describe('Jellyfin libraries', () => {
+  const MOVIES = 'f137a2dd21bbc1b99aa5c0f6bf02a805'
+  const ANIME = 'abebc196cc1b8bbf6f8bb5ca7b5ad6f1'
+
+  function namedLibrary(id: string, name: string): Library {
+    return { ...library('movie'), section_id: id, section_name: name }
+  }
+
+  const NAMED = [
+    namedLibrary(ANIME, 'Anime Movies'),
+    namedLibrary(MOVIES, 'Movies'),
+  ]
+
+  beforeEach(() => {
+    const settings = cloneDeep(DEFAULT_SETTINGS)
+
+    settings.setupComplete = true
+    vi.mocked(getSettings).mockReturnValue(settings)
+    vi.mocked(getTracearrLibraries).mockResolvedValue(NAMED)
+    vi.mocked(getServerSession).mockResolvedValue({ user: { id: '1' } })
+  })
+
+  async function libraryIds(
+    query?: Parameters<typeof tracearrSource.getLibraries>[0],
+  ) {
+    return (await tracearrSource.getLibraries(query)).map(
+      (library) => library.section_id,
+    )
+  }
+
+  it('only lists the libraries Jellyfin lets the signed-in user open', async () => {
+    vi.mocked(getJellyfinLibraryAccess).mockResolvedValue([MOVIES])
+
+    await expect(libraryIds()).resolves.toEqual([MOVIES])
+    expect(getJellyfinLibraryAccess).toHaveBeenCalledWith('1')
+  })
+
+  it('lists the libraries of the user asked for', async () => {
+    vi.mocked(getJellyfinLibraryAccess).mockResolvedValue([ANIME])
+
+    await expect(libraryIds({ userId: '2' })).resolves.toEqual([ANIME])
+    expect(getJellyfinLibraryAccess).toHaveBeenCalledWith('2')
+  })
+
+  it('lists every library for a user who can open them all', async () => {
+    vi.mocked(getJellyfinLibraryAccess).mockResolvedValue('all')
+
+    await expect(libraryIds()).resolves.toEqual([ANIME, MOVIES])
+  })
+
+  it('lists no libraries when Jellyfin cannot say', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.mocked(getJellyfinLibraryAccess).mockResolvedValue(null)
+
+    await expect(libraryIds()).resolves.toEqual([])
+  })
+
+  it('lists every library for the emails and with outside access', async () => {
+    await expect(libraryIds({ isAll: true })).resolves.toEqual([ANIME, MOVIES])
+
+    const settings = cloneDeep(DEFAULT_SETTINGS)
+
+    settings.setupComplete = true
+    settings.general.isOutsideAccess = true
+    vi.mocked(getSettings).mockReturnValue(settings)
+
+    await expect(libraryIds()).resolves.toEqual([ANIME, MOVIES])
+    expect(getJellyfinLibraryAccess).not.toHaveBeenCalled()
+  })
+
+  it('shows libraries that each span a media type to everyone', async () => {
+    vi.mocked(getTracearrLibraries).mockResolvedValue(LIBRARIES)
+
+    await expect(libraryIds()).resolves.toEqual(['movie', 'show', 'artist'])
+    expect(getJellyfinLibraryAccess).not.toHaveBeenCalled()
+  })
+
+  it("counts only the plays in the libraries' own items", async () => {
+    vi.mocked(getTracearrPlays).mockResolvedValue([
+      play({ id: 'movie', libraryId: MOVIES }),
+      play({ id: 'anime', libraryId: ANIME }),
+      // From another server, whose libraries aren't known
+      play({ id: 'other', libraryId: null }),
+    ])
+
+    const plays = await tracearrSource.getHistoryPlays({
+      since: '2026-01-01',
+      libraries: [NAMED[1]],
+    })
+
+    expect(plays.map((play) => play.id).sort()).toEqual(['movie', 'other'])
   })
 })
 

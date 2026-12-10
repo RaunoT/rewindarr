@@ -11,6 +11,7 @@ import { readConnectionForm } from '@/utils/connectionForm'
 import { maskApiKeys, restoreApiKeys } from '@/utils/connectionSecrets'
 import {
   testMediaServerUrl,
+  testJellyfinApiKey,
   testPlexToken,
   testSeerr,
   testTautulli,
@@ -47,6 +48,7 @@ const baseSchema = z.object({
   plexUrl: httpUrl.or(z.literal('')),
   jellyfinUrl: httpUrl.or(z.literal('')),
   plexToken: z.string().optional(),
+  jellyfinApiKey: z.string().optional(),
   complete: z.boolean(),
 })
 const schema = z.discriminatedUnion('statisticsSource', [
@@ -175,12 +177,24 @@ async function testAndSave(
       }
     }
 
-    // Jellyfin keeps the token for switching back, but has no use for it
+    // Each server keeps the other's token or key for switching back, but has
+    // no use for it
     if (data.mediaServerType === 'plex' && data.plexToken) {
       const error = await testPlexToken(data.plexUrl, data.plexToken)
 
       if (error) {
         return fail('Plex', error)
+      }
+    }
+
+    if (data.mediaServerType === 'jellyfin' && data.jellyfinApiKey) {
+      const error = await testJellyfinApiKey(
+        data.jellyfinUrl,
+        data.jellyfinApiKey,
+      )
+
+      if (error) {
+        return fail('Jellyfin', error)
       }
     }
   } catch (error) {

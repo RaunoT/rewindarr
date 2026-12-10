@@ -92,6 +92,8 @@ type TracearrMediaFields = {
   rating_key: string | null
   parent_rating_key: string | null
   grandparent_rating_key: string | null
+  // Missing from older Tracearr versions
+  library_id?: string | null
 }
 
 export type TracearrDecision = 'directplay' | 'copy' | 'transcode'

@@ -105,6 +105,9 @@ beforeEach(async () => {
   // The module keeps its state on globalThis, which outlives resetModules
   delete (globalThis as { rewindarrTracearr?: unknown }).rewindarrTracearr
   delete (globalThis as { rewindarrPlayHistory?: unknown }).rewindarrPlayHistory
+  ;(
+    globalThis as { rewindarrJellyfin?: Map<string, unknown> }
+  ).rewindarrJellyfin?.clear()
   vi.resetModules()
 
   // Mocked modules outlive resetModules too, so a test's answers would leak
@@ -722,6 +725,180 @@ describe('Jellyfin', () => {
     await expect(
       getTracearrUser('eeccd0072d56458298fc1eb02f4ac421'),
     ).resolves.toMatchObject({ username: 'jane' })
+  })
+})
+
+describe('Jellyfin libraries', () => {
+  const MOVIES = 'f137a2dd21bbc1b99aa5c0f6bf02a805'
+  const ANIME = 'abebc196cc1b8bbf6f8bb5ca7b5ad6f1'
+  const SHOWS = 'a656b907eb3a73532e40e44b968d0225'
+
+  function rollup(libraryId: string, counts: Record<string, number>) {
+    return {
+      server_id: 's1',
+      server_type: 'jellyfin',
+      library_id: libraryId,
+      item_count: 0,
+      movie_count: 0,
+      episode_count: 0,
+      show_count: 0,
+      track_count: 0,
+      total_file_size: 100,
+      ...counts,
+    }
+  }
+
+  const rollups = [
+    rollup(MOVIES, { item_count: 3, movie_count: 3 }),
+    rollup(ANIME, { item_count: 2, movie_count: 2 }),
+    rollup(SHOWS, { item_count: 12, show_count: 2, episode_count: 10 }),
+  ]
+
+  function libraryRoute(
+    folders: unknown = [
+      { ItemId: MOVIES, Name: 'Movies' },
+      { ItemId: ANIME, Name: 'Anime Movies' },
+      { ItemId: SHOWS, Name: 'Shows' },
+    ],
+  ): Handlers {
+    return {
+      servers: () => ({ data: [jellyfinServer('s1')] }),
+      libraries: () => ({ data: rollups }),
+      '/Library/VirtualFolders': () => folders,
+    }
+  }
+
+  async function loadWithApiKey(apiKey = 'jellyfin-key') {
+    const { default: getSettings } = await import('./getSettings')
+    const settings = setup('s1')
+
+    settings.connection.mediaServerType = 'jellyfin'
+    settings.connection.jellyfinUrl = 'http://jellyfin:8096'
+    settings.connection.jellyfinApiKey = apiKey
+    vi.mocked(getSettings).mockReturnValue(settings)
+
+    return import('./fetchTracearr')
+  }
+
+  it('lists each library by the name Jellyfin gives it', async () => {
+    route(libraryRoute())
+
+    const { getTracearrLibraries } = await loadWithApiKey()
+    const libraries = await getTracearrLibraries()
+
+    expect(
+      libraries.map(({ section_id, section_name, section_type, count }) => ({
+        section_id,
+        section_name,
+        section_type,
+        count,
+      })),
+    ).toEqual([
+      {
+        section_id: ANIME,
+        section_name: 'Anime Movies',
+        section_type: 'movie',
+        count: '2',
+      },
+      {
+        section_id: MOVIES,
+        section_name: 'Movies',
+        section_type: 'movie',
+        count: '3',
+      },
+      {
+        section_id: SHOWS,
+        section_name: 'Shows',
+        section_type: 'show',
+        count: '2',
+      },
+    ])
+  })
+
+  it('leaves out a library Jellyfin does not list', async () => {
+    route(libraryRoute([{ ItemId: MOVIES, Name: 'Movies' }]))
+
+    const { getTracearrLibraries } = await loadWithApiKey()
+
+    expect(
+      (await getTracearrLibraries()).map((library) => library.section_name),
+    ).toEqual(['Movies'])
+  })
+
+  it('has one library for each media type without an API key', async () => {
+    route(libraryRoute())
+
+    const { getTracearrLibraries } = await loadWithApiKey('')
+    const libraries = await getTracearrLibraries()
+
+    expect(libraries.map((library) => library.section_name)).toEqual([
+      'Movies',
+      'Shows',
+    ])
+    expect(libraries[0].count).toBe('5')
+    expect(requestsTo('Library/VirtualFolders')).toHaveLength(0)
+  })
+
+  it('has one library for each media type while Jellyfin fails', async () => {
+    route({ ...libraryRoute(), '/Library/VirtualFolders': () => 'nope' })
+
+    const { getTracearrLibraries } = await loadWithApiKey()
+
+    expect(
+      (await getTracearrLibraries()).map((library) => library.section_id),
+    ).toEqual(['movie', 'show'])
+  })
+
+  it('sizes only the libraries asked for', async () => {
+    route(libraryRoute())
+
+    const { getTracearrLibraries, getTracearrLibrariesSize } =
+      await loadWithApiKey()
+    const libraries = await getTracearrLibraries()
+    const movies = libraries.filter((library) => library.section_id === MOVIES)
+
+    expect((await getTracearrLibrariesSize(libraries)).size).toBe(300)
+    expect((await getTracearrLibrariesSize(movies)).size).toBe(100)
+  })
+
+  describe('isInTracearrLibraries', () => {
+    const named = (id: string, type: 'movie' | 'show') => ({
+      section_id: id,
+      section_name: id,
+      section_type: type,
+      count: '0',
+      parent_count: '0',
+      child_count: '0',
+      is_active: 1,
+    })
+
+    it('goes by the library when it is known', async () => {
+      const { isInTracearrLibraries } = await load()
+      const movies = [named(MOVIES, 'movie')]
+
+      expect(isInTracearrLibraries(MOVIES, 'movie', movies)).toBe(true)
+      expect(isInTracearrLibraries(ANIME, 'movie', movies)).toBe(false)
+      expect(isInTracearrLibraries(MOVIES, 'episode', movies)).toBe(false)
+    })
+
+    it('goes by the media type when the library is not known', async () => {
+      const { isInTracearrLibraries } = await load()
+
+      expect(
+        isInTracearrLibraries(null, 'movie', [named(MOVIES, 'movie')]),
+      ).toBe(true)
+      expect(
+        isInTracearrLibraries(null, 'episode', [named(MOVIES, 'movie')]),
+      ).toBe(false)
+    })
+
+    it('counts every library of a media type in one that spans it', async () => {
+      const { isInTracearrLibraries } = await load()
+
+      expect(
+        isInTracearrLibraries(ANIME, 'movie', [named('movie', 'movie')]),
+      ).toBe(true)
+    })
   })
 })
 
@@ -1974,6 +2151,7 @@ describe('getTracearrPlays', () => {
         episodeNumber: null,
         transcodeDecision: null,
         lengthMs: null,
+        libraryId: null,
       }
     }
 
@@ -2183,6 +2361,30 @@ describe('other servers', () => {
     })
   })
 
+  it("keeps only the chosen server's library IDs", async () => {
+    const historyWithLibraries = historyRoute()
+    const history = historyWithLibraries.history
+
+    historyWithLibraries.history = (url) => {
+      const page = history(url) as { data: object[] }
+
+      return {
+        ...page,
+        data: page.data.map((record) => ({
+          ...record,
+          library_id: `lib-${(record as { server_id: string }).server_id}`,
+        })),
+      }
+    }
+    route(historyWithLibraries)
+
+    const { getTracearrPlays } = await load('s1', ['s2'])
+    const plays = await getTracearrPlays('2026-01-01')
+
+    expect(plays.find((play) => play.id === 'p1')?.libraryId).toBe('lib-s1')
+    expect(plays.find((play) => play.id === 'p2')?.libraryId).toBeNull()
+  })
+
   it("reads only the added server's plays when one is added", async () => {
     route(historyRoute())
 
@@ -2317,11 +2519,22 @@ describe('other servers', () => {
         data: [user('s1')],
         meta: { nextCursor: null, pageSize: 100 },
       }),
-      streams: () => ({ data: ['s1', 's2', 's3'].map(stream) }),
+      streams: () => ({
+        data: ['s1', 's2', 's3'].map((serverId) => ({
+          ...stream(serverId),
+          library_id: `lib-${serverId}`,
+        })),
+      }),
     })
 
     const { getTracearrActivity } = await load('s1', ['s2'])
     const activity = await getTracearrActivity()
+
+    // Like the rating keys, libraries are each server's own
+    expect(activity?.sessions.map((session) => session.section_id)).toEqual([
+      'lib-s1',
+      undefined,
+    ])
 
     expect(
       activity?.sessions.map(({ session_key, rating_key }) => ({

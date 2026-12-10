@@ -7,6 +7,7 @@ import getSettings from './getSettings'
 import { getUpdatedAt } from './playHistory'
 import { getSnapshot, hasSnapshot } from './sourceSnapshot'
 import {
+  getActivity,
   getHistoryProgress,
   getLibraries,
   getMediaServer,
@@ -174,6 +175,61 @@ describe('getLibraries', () => {
 
       await expect(getLibraries()).resolves.toEqual([])
     })
+  })
+})
+
+describe('getActivity', () => {
+  const libraries = [
+    { section_id: '1', section_name: 'Movies', section_type: 'movie' },
+    { section_id: '2', section_name: 'Anime', section_type: 'movie' },
+  ]
+  const sessions = [
+    { session_key: 'movies', section_id: '1' },
+    { session_key: 'anime', section_id: '2' },
+    { session_key: 'unknown', section_id: '9' },
+    { session_key: 'live' },
+  ]
+
+  beforeEach(() => {
+    const settings = testSettings()
+
+    settings.general.isOutsideAccess = false
+    vi.mocked(getSettings).mockReturnValue(settings)
+    vi.mocked(getServerSession).mockResolvedValue({ user: { id: '5' } })
+  })
+
+  function mockTautulli(sharedLibraries: string[]) {
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve(
+        url.includes('cmd=get_activity')
+          ? tautulliResponse({ sessions, stream_count: '4' })
+          : url.includes('cmd=get_user')
+            ? tautulliResponse({ shared_libraries: sharedLibraries })
+            : tautulliResponse(libraries),
+      ),
+    )
+  }
+
+  it("leaves out the sessions in libraries the user can't open", async () => {
+    mockTautulli(['1'])
+
+    const activity = await getActivity()
+
+    expect(activity?.sessions.map((session) => session.session_key)).toEqual([
+      'movies',
+      'unknown',
+      'live',
+    ])
+    expect(activity?.stream_count).toBe(3)
+  })
+
+  it('keeps every session for a user who can open every library', async () => {
+    mockTautulli(['1', '2'])
+
+    const activity = await getActivity()
+
+    expect(activity?.sessions).toHaveLength(4)
+    expect(activity?.stream_count).toBe(4)
   })
 })
 

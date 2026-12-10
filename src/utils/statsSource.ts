@@ -2,6 +2,7 @@ import { HistoryStatus } from '@/types/playHistory'
 import { Settings, StatisticsSource } from '@/types/settings'
 import {
   Activity,
+  ActivitySession,
   LibrariesQuery,
   Library,
   MediaServer,
@@ -213,6 +214,37 @@ export async function getUsersCount(settings: Settings) {
   return undefined
 }
 
+function getSectionId(session: ActivitySession): string {
+  return session.section_id === undefined ? '' : String(session.section_id)
+}
+
+// Without the sessions in libraries the signed-in user can't open. A session
+// in a library that isn't known, or isn't one the source lists, still shows.
 export async function getActivity(): Promise<Activity | null> {
-  return getStatsSource().getActivity()
+  const activity = await getStatsSource().getActivity()
+  const sectionIds = activity?.sessions.map(getSectionId).filter(Boolean)
+
+  if (!activity || !sectionIds?.length) {
+    return activity
+  }
+
+  const [allLibraries, libraries] = await Promise.all([
+    getLibraries(false, { isAll: true }),
+    getLibraries(false),
+  ])
+  const hiddenIds = sectionIds.filter(
+    (id) =>
+      allLibraries.some((library) => library.section_id === id) &&
+      !libraries.some((library) => library.section_id === id),
+  )
+
+  if (!hiddenIds.length) {
+    return activity
+  }
+
+  const sessions = activity.sessions.filter(
+    (session) => !hiddenIds.includes(getSectionId(session)),
+  )
+
+  return { sessions, stream_count: sessions.length }
 }

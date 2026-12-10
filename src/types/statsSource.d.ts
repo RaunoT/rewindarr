@@ -142,6 +142,8 @@ export type ActivitySession = {
   view_offset?: string
   // Tautulli sends it as a string
   year?: number | string | null
+  // The library the item is in, when known
+  section_id?: number | string
 }
 
 export type Activity = {
@@ -298,7 +300,7 @@ export type MediaServer = {
 
 export type LibrariesQuery = {
   // Asks Tautulli again instead of giving the libraries it kept, for where
-  // they're picked. Tracearr's are one per media type, so they hardly change.
+  // they're picked. Tracearr's hardly change, so it keeps them a few minutes.
   fresh?: boolean
   // Whose shared libraries to keep, in place of the signed-in user's: the
   // user a Rewind is of, whoever opens it

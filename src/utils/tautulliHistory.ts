@@ -112,6 +112,8 @@ export function toTautulliPlay(row: TautulliHistoryRow): Play | null {
     transcodeDecision: row.transcode_decision || null,
     // get_history works out the percent from it, but doesn't give it
     lengthMs: null,
+    // Each library's plays are read as a history of their own
+    libraryId: null,
   }
 }
 

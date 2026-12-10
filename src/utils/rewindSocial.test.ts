@@ -47,6 +47,7 @@ function play(
     episodeNumber: null,
     transcodeDecision: null,
     lengthMs: null,
+    libraryId: null,
     ...user,
     ...overrides,
   }

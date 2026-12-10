@@ -38,6 +38,9 @@ export type ConnectionSettings = {
   jellyfinUrl: string
   // Optional, lets Rewind play theme songs from the Plex library
   plexToken?: string
+  // Optional, lists Jellyfin's libraries by name with Tracearr, each shown only
+  // to the users Jellyfin lets open it
+  jellyfinApiKey?: string
   complete: boolean
 }
 

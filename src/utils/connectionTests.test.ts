@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  testJellyfinApiKey,
   testMediaServerUrl,
   testPlexToken,
   testSeerr,
@@ -139,5 +140,29 @@ describe('connection tests', () => {
     })
     expect(stub.mock.calls[0][1]?.redirect).toBe('manual')
     expect(await testPlexToken('', 'token')).toEqual({ key: 'tokenNeedsUrl' })
+  })
+
+  it("tests Jellyfin's API key without following a redirect", async () => {
+    const stub = stubFetch((url) =>
+      url.pathname === '/Library/VirtualFolders' ? json([]) : json({}, 404),
+    )
+
+    expect(await testJellyfinApiKey('http://jellyfin', 'key')).toBeNull()
+
+    const init = stub.mock.calls[0][1]
+
+    expect(init?.redirect).toBe('manual')
+    expect(
+      (init?.headers as Record<string, string> | undefined)?.Authorization,
+    ).toBe('MediaBrowser Token="key"')
+  })
+
+  it("reports Jellyfin's API key as invalid when it's refused", async () => {
+    stubFetch(() => json({}, 401))
+
+    expect(await testJellyfinApiKey('http://jellyfin', 'key')).toEqual({
+      key: 'invalidApiKey',
+    })
+    expect(await testJellyfinApiKey('', 'key')).toEqual({ key: 'enterUrl' })
   })
 })

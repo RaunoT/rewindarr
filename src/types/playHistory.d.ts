@@ -33,6 +33,9 @@ export type Play = {
   episodeNumber: number | null
   // In Plex's words: "direct play", "copy" or "transcode". Null when unknown.
   transcodeDecision: string | null
+  // The chosen media server's library the item is in, which only Tracearr
+  // gives. Null when unknown, and for plays from Tracearr's other servers.
+  libraryId: string | null
 }
 
 // How far Rewindarr has read the play history

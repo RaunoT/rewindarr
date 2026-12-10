@@ -9,6 +9,7 @@ import { readConnectionForm } from '@/utils/connectionForm'
 import { restoreApiKeys, SecretService } from '@/utils/connectionSecrets'
 import {
   testMediaServerUrl,
+  testJellyfinApiKey,
   testPlexToken,
   testSeerr,
   testTautulli,
@@ -21,7 +22,7 @@ import { getTranslations } from 'next-intl/server'
 const SECRETS: Record<TestedService, SecretService[]> = {
   tautulli: ['Tautulli'],
   tracearr: ['Tracearr'],
-  mediaServer: ['Plex'],
+  mediaServer: ['Plex', 'Jellyfin'],
   seerr: ['Seerr'],
 }
 
@@ -115,14 +116,20 @@ async function testConnection(
   }
 }
 
-// Plex's result shows under its optional token, so it says whether one was
-// tested too
+// The media server's result shows under its optional token or API key, so it
+// says whether one was tested too
 function getSuccessKey(
   service: TestedService,
   data: ReturnType<typeof readConnectionForm>,
 ) {
-  if (service !== 'mediaServer' || data.mediaServerType !== 'plex') {
+  if (service !== 'mediaServer') {
     return 'Connection.connected'
+  }
+
+  if (data.mediaServerType === 'jellyfin') {
+    return data.jellyfinApiKey
+      ? 'Connection.connectedWithApiKey'
+      : 'Connection.connected'
   }
 
   return data.plexToken
@@ -156,11 +163,17 @@ async function runTest(
 
       const urlError = await testMediaServerUrl(data.mediaServerType, url)
 
-      if (urlError || !isPlex || !data.plexToken) {
+      if (urlError) {
         return urlError
       }
 
-      return testPlexToken(url, data.plexToken)
+      if (!isPlex) {
+        return data.jellyfinApiKey
+          ? testJellyfinApiKey(url, data.jellyfinApiKey)
+          : null
+      }
+
+      return data.plexToken ? testPlexToken(url, data.plexToken) : null
     }
   }
 }

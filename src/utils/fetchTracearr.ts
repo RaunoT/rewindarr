@@ -22,9 +22,14 @@ import {
   TracearrUser,
   TracearrUserAccount,
 } from '@/types/tracearr'
-import { maxBy, minBy, pick, sumBy, uniq } from 'lodash'
+import { maxBy, minBy, pick, sortBy, sumBy, uniq } from 'lodash'
 import { unstable_rethrow } from 'next/navigation'
 import qs from 'qs'
+import {
+  getJellyfinLibraryNames,
+  hasJellyfinApiKey,
+  JellyfinLibraryNames,
+} from './fetchJellyfin'
 import { SavedMediaData, SourceMediaData } from './getMediaAdditionalData'
 import getSettings from './getSettings'
 import { isGatewayError, isHostDown, markHostDown } from './hostBackoff'
@@ -39,7 +44,7 @@ import {
   PlaysPage,
   readHistories,
 } from './playHistory'
-import { PLAY_MEDIA_TYPES, toSourceId } from './playStats'
+import { LIBRARY_PLAY_TYPES, PLAY_MEDIA_TYPES, toSourceId } from './playStats'
 import {
   dropStaleSnapshots,
   getSnapshot,
@@ -909,6 +914,7 @@ function toPlay(record: TracearrHistoryRecord, baseUrl: string): Play | null {
     episodeNumber:
       record.media_type === 'episode' ? record.episode_number : null,
     transcodeDecision: getTranscodeDecision(record),
+    libraryId: record.library_id || null,
   }
 }
 
@@ -993,10 +999,16 @@ export function getTracearrHistoryReaders(): HistoryReader[] {
   ]
 }
 
-// Rating keys are each server's own, so only the chosen server's open an item.
-// The others' are found from the item instead.
-function withoutRatingKeys(play: Play): Play {
-  return { ...play, ratingKey: null, grandparentRatingKey: null }
+// Rating keys and libraries are each server's own, so only the chosen server's
+// open an item or name its library. The others' items are found from the item
+// instead.
+function withoutServerKeys(play: Play): Play {
+  return {
+    ...play,
+    ratingKey: null,
+    grandparentRatingKey: null,
+    libraryId: null,
+  }
 }
 
 export async function getTracearrPlays(since: string | Date): Promise<Play[]> {
@@ -1025,7 +1037,7 @@ export async function getTracearrPlays(since: string | Date): Promise<Play[]> {
           countedServerIds.slice(1).includes(otherServerIds[i]),
       )
       .flat()
-      .map(withoutRatingKeys),
+      .map(withoutServerKeys),
   ]
 }
 
@@ -1224,7 +1236,7 @@ export async function getTracearrFirstPlay(
           earliest.play.title,
         play: earliest.isChosenServer
           ? earliest.play
-          : withoutRatingKeys(earliest.play),
+          : withoutServerKeys(earliest.play),
       }
 
       state.firstPlays.set(key, {
@@ -1270,7 +1282,7 @@ export async function getTracearrFirstPlay(
               record.show_title || record.artist_name || record.media_title,
             play:
               play && record.server_id !== serverIds[0]
-                ? withoutRatingKeys(play)
+                ? withoutServerKeys(play)
                 : (play ?? null),
           }
         : null
@@ -1354,10 +1366,46 @@ function getLibraryType(library: TracearrLibrary): LibraryType | null {
   return null
 }
 
+function toLibrary(
+  type: LibraryType,
+  id: string,
+  name: string,
+  rollups: TracearrLibrary[],
+): Library {
+  const countByType = {
+    movie: sumBy(rollups, 'movie_count'),
+    show: sumBy(rollups, 'show_count'),
+    artist: sumBy(
+      rollups,
+      (library) => library.item_count - library.track_count,
+    ),
+  }
+  const childCountByType = {
+    movie: 0,
+    show: sumBy(rollups, 'episode_count'),
+    artist: sumBy(rollups, 'track_count'),
+  }
+
+  return {
+    section_id: id,
+    section_name: name,
+    section_type: type,
+    count: String(countByType[type]),
+    parent_count: '0',
+    child_count: String(childCountByType[type]),
+    is_active: 1,
+  }
+}
+
+// Whether the library spans every library of its media type, which is what
+// Tracearr's libraries are without the library names from Jellyfin
+export function isMediaTypeLibrary(library: Library): boolean {
+  return Object.hasOwn(LIBRARY_NAMES, library.section_id)
+}
+
 // Tracearr doesn't expose library names, so each media type becomes one
 // library that spans every library of that type on the server.
-export async function getTracearrLibraries(): Promise<Library[]> {
-  const rollups = (await getLibraryRollups()) ?? []
+function toMediaTypeLibraries(rollups: TracearrLibrary[]): Library[] {
   const allTypes = Object.keys(LIBRARY_NAMES) as LibraryType[]
   const rollupTypes = rollups.map(getLibraryType)
   // Tracearr reports no libraries until it has synced them.
@@ -1365,48 +1413,82 @@ export async function getTracearrLibraries(): Promise<Library[]> {
     ? allTypes.filter((type) => rollupTypes.includes(type))
     : allTypes
 
-  return types.map((type) => {
-    const libraries = rollups.filter(
-      (library) => getLibraryType(library) === type,
-    )
-    const countByType = {
-      movie: sumBy(libraries, 'movie_count'),
-      show: sumBy(libraries, 'show_count'),
-      artist: sumBy(
-        libraries,
-        (library) => library.item_count - library.track_count,
-      ),
-    }
-    const childCountByType = {
-      movie: 0,
-      show: sumBy(libraries, 'episode_count'),
-      artist: sumBy(libraries, 'track_count'),
-    }
+  return types.map((type) =>
+    toLibrary(
+      type,
+      type,
+      LIBRARY_NAMES[type],
+      rollups.filter((library) => getLibraryType(library) === type),
+    ),
+  )
+}
 
-    return {
-      section_id: type,
-      section_name: LIBRARY_NAMES[type],
-      section_type: type,
-      count: String(countByType[type]),
-      parent_count: '0',
-      child_count: String(childCountByType[type]),
-      is_active: 1,
-    }
-  })
+// Each library on its own, by the name Jellyfin gives it. One Jellyfin doesn't
+// list, such as one it has just removed, is left out.
+function toNamedLibraries(
+  rollups: TracearrLibrary[],
+  names: JellyfinLibraryNames,
+): Library[] {
+  return sortBy(
+    rollups.flatMap((rollup) => {
+      const type = getLibraryType(rollup)
+      const name = names[normalizeJellyfinId(rollup.library_id)]
+
+      return type && name
+        ? [toLibrary(type, rollup.library_id, name, [rollup])]
+        : []
+    }),
+    (library) => library.section_name.toLowerCase(),
+  )
+}
+
+// Jellyfin's libraries one by one when it has an API key to name them, or
+// else one library for each media type. While Jellyfin can't be asked and
+// nothing was saved, it's the latter.
+export async function getTracearrLibraries(): Promise<Library[]> {
+  const rollups = (await getLibraryRollups()) ?? []
+  const names =
+    rollups.length && hasJellyfinApiKey()
+      ? await getJellyfinLibraryNames()
+      : null
+  const namedLibraries = names ? toNamedLibraries(rollups, names) : []
+
+  return namedLibraries.length ? namedLibraries : toMediaTypeLibraries(rollups)
+}
+
+// Whether an item of the media type, in the library with the ID when it's
+// known, is in one of the libraries. An item whose library isn't known goes by
+// its media type alone.
+export function isInTracearrLibraries(
+  libraryId: string | null | undefined,
+  mediaType: PlayMediaType,
+  libraries: Library[],
+): boolean {
+  return libraries.some(
+    (library) =>
+      LIBRARY_PLAY_TYPES[library.section_type] === mediaType &&
+      (!libraryId ||
+        isMediaTypeLibrary(library) ||
+        normalizeJellyfinId(library.section_id) ===
+          normalizeJellyfinId(libraryId)),
+  )
 }
 
 export async function getTracearrLibrariesSize(
   libraries: Library[],
 ): Promise<LibrariesSize> {
   const rollups = (await getLibraryRollups()) ?? []
-  const types = libraries.map((library) => library.section_type)
 
   return sumLibrariesSize(
     rollups
-      .filter((library) => {
-        const type = getLibraryType(library)
+      .filter((rollup) => {
+        const type = getLibraryType(rollup)
 
-        return type && types.includes(type)
+        return libraries.some((library) =>
+          isMediaTypeLibrary(library)
+            ? library.section_type === type
+            : library.section_id === rollup.library_id,
+        )
       })
       .map((library) => ({
         size: library.total_file_size,
@@ -1718,6 +1800,9 @@ function toSession(
     video_full_resolution: stream.resolution ?? '',
     view_offset: String(stream.progress_ms),
     year: stream.year,
+    // Libraries are each server's own, like the rating keys
+    ...(isChosenServer &&
+      stream.library_id && { section_id: stream.library_id }),
   }
 }
 

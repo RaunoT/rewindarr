@@ -254,6 +254,7 @@ function play(userId: string, overrides: Partial<Play> = {}): Play {
     episodeNumber: null,
     transcodeDecision: null,
     lengthMs: null,
+    libraryId: null,
     ...overrides,
   }
 }
