@@ -341,6 +341,7 @@ export const LOCALES = [
   'es',
   'pl',
   'uk',
+  'ar',
 ]
 export const DEFAULT_LOCALE: Locale = 'en-GB'
 export const LOCALE_COOKIE_NAME = 'locale'

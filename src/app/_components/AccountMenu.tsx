@@ -19,6 +19,7 @@ import {
   GB,
   IT,
   PL,
+  SA,
   UA,
   US,
 } from 'country-flag-icons/react/1x1'
@@ -53,6 +54,7 @@ const LOCALE_FLAGS: Record<Locale, typeof GB> = {
   es: ES,
   pl: PL,
   uk: UA,
+  ar: SA,
 }
 
 function LocaleFlag({ code }: { code: string }) {

@@ -1,0 +1,1030 @@
+{
+  "Home": {
+    "title": "الرئيسية",
+    "setupRequired": "الإعداد مطلوب",
+    "setupRequiredDescription": "يحتاج هذا التطبيق إلى إعداد من قِبل المسؤول.",
+    "loginWithPlex": "تسجيل الدخول عبر <plex>Plex</plex>",
+    "loginWithJellyfin": "تسجيل الدخول عبر <jellyfin>Jellyfin</jellyfin>",
+    "loginStats": "شاهد ما يُعرض على الخادم.",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "loginError": {
+      "plexUnavailable": "تعذّر الوصول إلى Plex. حاول مرة أخرى بعد قليل.",
+      "plexNotConfirmed": "لم يؤكد Plex تسجيل الدخول. حاول مرة أخرى.",
+      "plexAccount": "تعذّر تحميل حسابك في Plex. حاول مرة أخرى.",
+      "jellyfinUnavailable": "تعذّر الوصول إلى Jellyfin. حاول مرة أخرى بعد قليل.",
+      "jellyfinCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+      "jellyfinQuickConnectDisabled": "ميزة الاتصال السريع معطّلة على خادم Jellyfin هذا.",
+      "jellyfinQuickConnectExpired": "انتهت صلاحية الرمز. احصل على رمز جديد للمحاولة مرة أخرى.",
+      "noAccess": "هذا الحساب ليس لديه صلاحية الوصول إلى هذا الخادم.",
+      "unknown": "فشل تسجيل الدخول. حاول مرة أخرى."
+    },
+    "useQuickConnect": "استخدام الاتصال السريع",
+    "quickConnectDescription": "في Jellyfin على جهاز سجّلت الدخول إليه، افتح الاتصال السريع من الإعدادات وأدخل هذا الرمز.",
+    "quickConnectWaiting": "في انتظار إدخالك للرمز…",
+    "quickConnectRetry": "الحصول على رمز جديد",
+    "usePassword": "استخدم كلمة المرور بدلًا من ذلك",
+    "rewind": "ابدأ Rewind",
+    "signOut": "تسجيل الخروج",
+    "greeting": "مرحبًا، {name} 👋",
+    "rewindDescription": "أبرز ما شاهدته، قصة تلو الأخرى.",
+    "rewindEdition": "وصل Rewind الخاص بك لعام {year}، قصة تلو الأخرى.",
+    "earlierRewinds": "السنوات السابقة",
+    "streams": "{count, plural, =0 {لا توجد عمليات بث} one {عملية بث واحدة} two {عمليتا بث} few {# عمليات بث} many {# عملية بث} other {# عملية بث}}",
+    "mostWatched": "الأكثر مشاهدة",
+    "mostListened": "الأكثر استماعًا",
+    "emptyTitle": "لا شيء لعرضه بعد",
+    "emptyDescription": "لا يوجد شيء هنا لك بعد. عد لاحقًا.",
+    "emptyAdminDescription": "فعّل Rewind أو النشاط أو لوحة المعلومات من الإعدادات، واختر مكتبة واحدة على الأقل",
+    "openSettings": "فتح الإعدادات"
+  },
+  "Activity": {
+    "title": "النشاط",
+    "anonymousAvatar": "صورة رمزية مجهولة",
+    "anonymous": "مجهول #{number}",
+    "container": "الحاوية",
+    "quality": "الجودة",
+    "video": "الفيديو",
+    "audio": "الصوت",
+    "subtitles": "الترجمة",
+    "location": "الموقع",
+    "bandwidth": "عرض النطاق",
+    "streamDetails": "تفاصيل البث",
+    "noActivity": "لا شيء قيد التشغيل",
+    "loadError": "تعذّر تحميل النشاط",
+    "paused": "متوقف مؤقتًا",
+    "buffering": "جارٍ التخزين المؤقت",
+    "endsAt": "ينتهي عند {time}",
+    "convertedTo": "محوَّل إلى",
+    "decision": {
+      "directPlay": "تشغيل مباشر",
+      "directStream": "بث مباشر",
+      "transcode": "تحويل الترميز",
+      "burnedIn": "مدمجة"
+    }
+  },
+  "Dashboard": {
+    "sizePartial": "{size} (جزئي)",
+    "noActivity": "لا يوجد نشاط خلال هذه الفترة",
+    "showMore": "إظهار المزيد",
+    "title": "لوحة المعلومات",
+    "usersTitle": "المستخدمون",
+    "users": "{count, plural, =0 {لا يوجد مستخدمون} one {مستخدم واحد} two {مستخدمان} few {# مستخدمين} many {# مستخدمًا} other {# مستخدم}}"
+  },
+  "DashboardFilters": {
+    "type": "الإحصاءات لـ",
+    "general": "الجميع",
+    "personal": "أنا فقط",
+    "sortByLabel": "الترتيب حسب",
+    "sort": "ترتيب",
+    "playThreshold": "عمليات التشغيل الأقل من {percent, number, percent} تُضاف إلى الوقت لكن لا تُحتسب في عدد مرات التشغيل."
+  },
+  "DashboardNavContent": {
+    "label": "التنقل في لوحة المعلومات",
+    "users": "المستخدمون"
+  },
+  "Error": {
+    "title": "عذرًا، حدث خطأ ما!",
+    "cta": "حاول مرة أخرى",
+    "sourceUnreachable": "تعذّر الوصول إلى {source}",
+    "sourceUnreachableDescription": "تحقق من أن {source} يعمل ويمكن الوصول إليه من Rewindarr، ثم حاول مرة أخرى",
+    "connectionSettings": "تحقق من إعدادات الاتصال",
+    "sourceOutage": "تعذّر الوصول إلى {source}. آخر تحديث للإحصاءات كان {time} وقد تكون قديمة.",
+    "sourceOutageNoTime": "تعذّر الوصول إلى {source}، لذا قد تكون الإحصاءات قديمة."
+  },
+  "History": {
+    "syncingTitle": "جارٍ مزامنة سجل التشغيل",
+    "syncingDescription": "تتم مزامنة سجل التشغيل من {source} مرة واحدة، وقد يستغرق ذلك بضع دقائق. {count, plural, =0 {بدأت المزامنة للتو.} one {تم حتى الآن تشغيل واحد، حتى تاريخ {date}.} two {تم حتى الآن تشغيلان، حتى تاريخ {date}.} few {تم حتى الآن # عمليات تشغيل، حتى تاريخ {date}.} many {تم حتى الآن # عملية تشغيل، حتى تاريخ {date}.} other {تم حتى الآن # عملية تشغيل، حتى تاريخ {date}.}} تتحدث هذه الصفحة تلقائيًا.",
+    "syncingShort": "جارٍ مزامنة سجل التشغيل…",
+    "title": "السجل",
+    "libraryLabel": "المكتبة",
+    "noPlays": "لم يُشغَّل شيء بعد",
+    "poster": "ملصق {title}",
+    "anonymous": "مجهول",
+    "unknownUser": "مستخدم غير معروف",
+    "onlyMine": "الخاصة بي فقط",
+    "search": "ابحث في العناوين",
+    "clearSearch": "مسح البحث",
+    "noMatches": "لا توجد عمليات تشغيل تطابق البحث أو عوامل التصفية",
+    "pagination": "الصفحات",
+    "page": "الصفحة {page}",
+    "pageOf": "{page} من {pageCount}",
+    "previousPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "episodeNumber": "الموسم {season} · الحلقة {episode}",
+    "episodeOnly": "الحلقة {episode}",
+    "episodeRange": "الموسم {season} · الحلقات {first}–{last}",
+    "range": "{from} – {to}",
+    "episodeCount": "{count, plural, =0 {لا توجد حلقات} one {حلقة واحدة} two {حلقتان} few {# حلقات} many {# حلقة} other {# حلقة}}",
+    "trackCount": "{count, plural, =0 {لا توجد مقاطع} one {مقطع واحد} two {مقطعان} few {# مقاطع} many {# مقطعًا} other {# مقطع}}",
+    "rowsLabel": "الصفوف في كل صفحة",
+    "rowsOption": "{count} في كل صفحة",
+    "kindLabel": "النوع",
+    "plays": "عمليات التشغيل",
+    "requests": "الطلبات",
+    "requested": "تاريخ الطلب",
+    "unknownTitle": "عنوان غير معروف",
+    "season": "الموسم {season}",
+    "seasonCount": "{count, plural, =0 {لا توجد مواسم} one {موسم واحد} two {موسمان} few {# مواسم} many {# موسمًا} other {# موسم}}",
+    "requestsFailed": "تعذّر تحميل الطلبات من Seerr",
+    "requestStatus": {
+      "pending": "قيد الانتظار",
+      "approved": "تمت الموافقة",
+      "declined": "مرفوض",
+      "failed": "فشل",
+      "partiallyAvailable": "متاح جزئيًا",
+      "available": "متاح"
+    },
+    "requestStatusLabel": "{status}: افتح {title} في Seerr"
+  },
+  "MediaServerDeeplink": {
+    "openLabel": "افتح {title} في {server}"
+  },
+  "PeriodSelectContent": {
+    "7days": "7 أيام",
+    "pastYear": "السنة الماضية",
+    "allTime": "كل الأوقات",
+    "days": "{count, plural, =0 {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}"
+  },
+  "NotFound": {
+    "title": "الصفحة غير موجودة",
+    "cta": "العودة إلى الرئيسية"
+  },
+  "AppProvider": {
+    "updateAvailable": "يتوفر تحديث",
+    "closeSettings": "إغلاق الإعدادات",
+    "openSettings": "فتح الإعدادات"
+  },
+  "Sidebar": {
+    "label": "التنقل الرئيسي"
+  },
+  "Settings": {
+    "title": "الإعدادات",
+    "getStarted": "لنبدأ",
+    "saved": "تم حفظ الإعدادات!",
+    "savedChooseLibraries": "تم حفظ الإعدادات! اختر مكتباتك من قسم عام.",
+    "savedLibrariesActive": "تم حفظ الإعدادات! كل المكتبات مفعّلة، ويمكنك تغيير ذلك من قسم عام.",
+    "genericError": "حدث خطأ ما. حاول مرة أخرى.",
+    "save": "حفظ",
+    "continue": "متابعة",
+    "unsavedChanges": "تغييرات غير محفوظة",
+    "discardChanges": "تجاهل",
+    "leaveTitle": "المغادرة بدون حفظ؟",
+    "leaveDescription": "لم يتم حفظ تغييراتك في هذه الصفحة.",
+    "leave": "مغادرة",
+    "stay": "البقاء",
+    "setupFinished": "كل شيء جاهز!",
+    "reenterApiKey": "أدخل مفتاح API مرة أخرى بعد تغيير الرابط.",
+    "reenterToken": "أدخل الرمز المميز مرة أخرى بعد تغيير الرابط.",
+    "apiKey": "مفتاح API",
+    "invalidApiKey": "مفتاح API غير صالح.",
+    "invalidToken": "الرمز المميز غير صالح.",
+    "tokenNeedsUrl": "أدخل الرابط لاستخدام الرمز المميز.",
+    "enterUrl": "أدخل الرابط.",
+    "enterApiKey": "أدخل مفتاح API.",
+    "unableToConnect": "تعذّر الاتصال. تحقق من الرابط ومن أن الخادم يعمل.",
+    "noMediaServer": "لم يُعثر على خادم Plex أو Jellyfin.",
+    "chooseMediaServer": "اختر الخادم الذي تريد استخدامه.",
+    "mediaServerUrlRequired": "أدخل رابط Jellyfin، لأن المستخدمين يسجّلون الدخول من خلاله.",
+    "notMediaServer": "لم يستجب {server} على هذا الرابط.",
+    "urlNotFound": "غير موجود. تحقق من الرابط، بما في ذلك أي مسار أساسي.",
+    "redirected": "الرابط يعيد التوجيه إلى مكان آخر. أدخل العنوان الذي يقود إليه.",
+    "unexpectedResponse": "استجابة غير متوقعة (HTTP {status}).",
+    "certificateError": "خطأ في شهادة HTTPS. تحقق من أن الرابط يطابق شهادة صالحة.",
+    "invalidField": "تحقق من {field, select, tautulliUrl {رابط Tautulli} tautulliApiKey {مفتاح API لـ Tautulli} tracearrUrl {رابط Tracearr} tracearrApiKey {مفتاح API لـ Tracearr} plexUrl {رابط Plex} jellyfinUrl {رابط Jellyfin} plexToken {الرمز المميز لـ Plex} seerrUrl {رابط Seerr} seerrApiKey {مفتاح API لـ Seerr} googleAnalyticsId {معرّف Google Analytics} other {الإعدادات}}.",
+    "becomeASponsor": "كن راعيًا",
+    "buyMeABeer": "اشترِ لي مشروبًا",
+    "reportAnIssue": "الإبلاغ عن مشكلة",
+    "Nav": {
+      "label": "التنقل",
+      "connection": "الاتصال",
+      "general": "عام",
+      "rewind": "Rewind",
+      "dashboard": "لوحة المعلومات",
+      "activity": "النشاط",
+      "history": "السجل",
+      "email": "البريد الإلكتروني",
+      "complete": "مكتمل",
+      "incomplete": "غير مكتمل",
+      "connectionRequired": "أكمل إعدادات الاتصال أولًا"
+    },
+    "Connection": {
+      "title": "إعدادات الاتصال",
+      "statistics": "الإحصاءات",
+      "source": "المصدر",
+      "server": "الخادم",
+      "chooseServer": "اختر خادمًا",
+      "otherServers": "احتساب عمليات التشغيل أيضًا من",
+      "otherServersHelp": "يبقى تسجيل الدخول والمستخدمون والمكتبات والروابط تابعة للخادم المختار. اربط حسابات كل شخص في Tracearr حتى تُجمع عمليات تشغيله.",
+      "token": "الرمز المميز (اختياري)",
+      "tokenDescription": "يتيح لـ Rewind تشغيل الموسيقى من مكتبتك. <link>كيف تجده؟</link>",
+      "optionalService": "{service} (اختياري)",
+      "plexUrlHelp": "يضيف روابط تفتح العناوين في Plex، ويتيح لمالك خادم Tracearr غير المرتبط تسجيل الدخول",
+      "jellyfinUrlHelp": "لتسجيل الدخول وللروابط التي تفتح العناوين في Jellyfin",
+      "test": "اختبار",
+      "testService": "اختبار {service}",
+      "testing": "جارٍ الاختبار…",
+      "connected": "متصل",
+      "connectedWithoutToken": "متصل. لا يوجد رمز مميز لاختباره.",
+      "connectedWithToken": "متصل، والرمز المميز يعمل.",
+      "history": "سجل التشغيل",
+      "historyDescription": "تُضاف عمليات التشغيل الجديدة تلقائيًا",
+      "historySyncing": "جارٍ مزامنة السجل…",
+      "historyComplete": "محدّث",
+      "historyResyncing": "جارٍ إعادة مزامنة كل شيء في الخلفية",
+      "historySaveFailed": "تعذّر حفظ السجل في مجلد الإعدادات، لذا ستتم مزامنته مجددًا بعد إعادة التشغيل.",
+      "sync": "مزامنة السجل",
+      "resync": "إعادة المزامنة",
+      "continueSync": "متابعة المزامنة",
+      "historyFailed": "توقف {source} عن الاستجابة. ستُعاد المحاولة بعد دقيقة.",
+      "historyPaused": "متوقف مؤقتًا",
+      "historyNotSynced": "لم تتم المزامنة بعد",
+      "historyPlaysSoFar": "{count, plural, =0 {لا توجد عمليات تشغيل بعد} one {عملية تشغيل واحدة حتى الآن، حتى تاريخ {date}} two {عمليتا تشغيل حتى الآن، حتى تاريخ {date}} few {# عمليات تشغيل حتى الآن، حتى تاريخ {date}} many {# عملية تشغيل حتى الآن، حتى تاريخ {date}} other {# عملية تشغيل حتى الآن، حتى تاريخ {date}}}",
+      "historyPlaysSince": "{count, plural, =0 {لا توجد عمليات تشغيل بعد} one {عملية تشغيل واحدة منذ {date}} two {عمليتا تشغيل منذ {date}} few {# عمليات تشغيل منذ {date}} many {# عملية تشغيل منذ {date}} other {# عملية تشغيل منذ {date}}}",
+      "historyRereadPlays": "{count, plural, =0 {لا توجد عمليات تشغيل حتى الآن} one {عملية تشغيل واحدة حتى الآن} two {عمليتا تشغيل حتى الآن} few {# عمليات تشغيل حتى الآن} many {# عملية تشغيل حتى الآن} other {# عملية تشغيل حتى الآن}}",
+      "retry": "حاول مرة أخرى"
+    },
+    "Dashboard": {
+      "title": "إعدادات لوحة المعلومات",
+      "customPeriodError": "يجب أن تكون الفترة المخصصة عددًا صحيحًا من 1 إلى 3000.",
+      "customPeriodBuiltInError": "عامل تصفية الفترة يحتوي بالفعل على 7 أيام والسنة الماضية (365 يومًا). اختر عددًا آخر من الأيام.",
+      "startDateError": "تحقق من تاريخ البدء.",
+      "usersPage": "صفحة المستخدمين",
+      "statistics": "الإحصاءات",
+      "totals": "الإجماليات",
+      "customPeriod": "فترة مخصصة",
+      "inDays": "تحل محل فترة الـ 30 يومًا",
+      "startDateHelperText": "بداية مخصصة لـ “كل الأوقات”"
+    },
+    "Activity": {
+      "title": "إعدادات النشاط"
+    },
+    "History": {
+      "title": "إعدادات السجل"
+    },
+    "General": {
+      "title": "الإعدادات العامة",
+      "config": "الإعداد",
+      "serverName": "اسم الخادم",
+      "libraries": "المكتبات",
+      "activeLibraries": "المكتبات المفعّلة",
+      "moveUp": "نقل {name} إلى الأعلى",
+      "moveDown": "نقل {name} إلى الأسفل",
+      "movedTo": "نُقل {name} إلى الموضع {position} من {total}",
+      "noLibrariesMessage1": "يُرجى إنشاء مكتبة في خادم الوسائط للمتابعة",
+      "noLibrariesMessage2": "يتطلب Rewindarr مكتبة واحدة على الأقل ليعمل",
+      "media": "الوسائط",
+      "tmdbOnlyPosters": "ملصقات TMDB فقط",
+      "links": "الروابط",
+      "linksDescription": "تقود الملصقات دائمًا إلى {server}",
+      "linksDescriptionSeerr": "تقود الملصقات دائمًا إلى {server}، أو إلى Seerr بعد الحذف",
+      "seerrStatus": "حالة Seerr",
+      "itemStatistics": "إحصاءات العناصر",
+      "itemStatisticsDescription": "تقود التقييمات دائمًا إلى مواقعها",
+      "minPlayPercent": "الاحتساب كتشغيل بدءًا من %",
+      "minPlayPercentDescription": "عمليات التشغيل الأقصر تُضاف إلى وقت المشاهدة فقط",
+      "minPlayPercentError": "يجب أن يكون حد التشغيل عددًا صحيحًا من 0 إلى 100.",
+      "privacy": "الخصوصية",
+      "excludedUsers": "المستخدمون المستبعدون",
+      "outsideAccess": "السماح بالوصول الخارجي",
+      "outsideAccessDescription": "السماح بالوصول دون تسجيل الدخول",
+      "anonymizeUsers": "إخفاء هوية المستخدمين",
+      "analytics": "التحليلات"
+    },
+    "Rewind": {
+      "title": "إعدادات Rewind",
+      "startsOnRewind": "ينتقل المستخدمون مباشرة إلى Rewind، لأنها الصفحة الوحيدة المتاحة لهم.",
+      "startsOnHome": "يبدأ المستخدمون من الصفحة الرئيسية. لإرسالهم مباشرة إلى Rewind، عطّل الصفحات التالية أو اجعلها للمسؤولين فقط: <pages></pages>.",
+      "cards": "القصص",
+      "hiddenStories": "القصص المخفية",
+      "stories": {
+        "total": "الوقت الإجمالي",
+        "months": "الشهر الأكثر نشاطًا",
+        "year_over_year": "السنة السابقة",
+        "shows": "المسلسلات",
+        "shows_top": "أفضل المسلسلات",
+        "shows_actors": "ممثلو المسلسلات",
+        "shows_genres": "تصنيفات المسلسلات",
+        "movies": "الأفلام",
+        "movies_top": "أفضل الأفلام",
+        "movies_directors": "المخرجون",
+        "movies_actors": "ممثلو الأفلام",
+        "movies_genres": "تصنيفات الأفلام",
+        "audio": "الموسيقى",
+        "audio_top": "أفضل الفنانين",
+        "comfort_watch": "المشاهدة المريحة",
+        "time_travel": "السفر عبر الزمن",
+        "discoveries": "الاكتشافات",
+        "binge": "أطول جلسة مشاهدة متواصلة",
+        "biggest_day": "اليوم الأكثر نشاطًا",
+        "habits_day": "اليوم المفضل",
+        "habits_hour": "الساعة المفضلة",
+        "taste_match": "تطابق الذوق",
+        "only_you": "لك وحدك",
+        "users_top": "أكثر المستخدمين نشاطًا",
+        "requests": "الطلبات",
+        "requests_reach": "مدى الطلبات",
+        "server_year": "عام الخادم",
+        "libraries": "حجم المكتبات وعددها",
+        "first_play": "أول تشغيل",
+        "personality": "شخصية المشاهدة",
+        "summary": "الملخص"
+      },
+      "themeMusic": "أغاني الشارات",
+      "themeMusicDescription": "يشغّل موسيقى من مفضلات المشاهد",
+      "musicTrack": "المقطع الموسيقي في الخلفية",
+      "musicTrackDescription": "حتى {size}",
+      "musicFileDetails": "{format} · {size}",
+      "musicUpload": "رفع",
+      "musicReplace": "استبدال",
+      "musicPlay": "تشغيل المقطع",
+      "musicStop": "إيقاف المقطع",
+      "musicDownload": "تنزيل",
+      "musicRemove": "إزالة",
+      "musicSaving": "جارٍ الحفظ…",
+      "musicTypeError": "اختر ملف MP3 أو M4A أو AAC أو OGG أو Opus أو WAV أو FLAC.",
+      "musicSizeError": "الملف أكبر من {size}.",
+      "musicError": "تعذّر تحديث المقطع. حاول مرة أخرى.",
+      "snow": "الثلج",
+      "autoplay": "التشغيل التلقائي",
+      "autoplayDefault": "مفعّل افتراضيًا",
+      "autoplaySpeed": "السرعة",
+      "autoplaySpeeds": {
+        "slow": "بطيئة",
+        "normal": "عادية",
+        "fast": "سريعة"
+      },
+      "period": "الفترة",
+      "covers": "الأغلفة",
+      "periods": {
+        "calendarYear": "السنوات الميلادية",
+        "pastYear": "السنة الماضية",
+        "specificYear": "سنة محددة",
+        "custom": "من تاريخ بدء"
+      },
+      "periodDescriptions": {
+        "calendarYear": "من 1 يناير إلى 31 ديسمبر، مع إصدار جديد كل عام. يمكن للمشاهدين الرجوع إلى السنوات السابقة.",
+        "pastYear": "365 يومًا حتى اليوم",
+        "specificYear": "من 1 يناير إلى 31 ديسمبر لسنة واحدة",
+        "custom": "من تاريخ البدء حتى اليوم"
+      },
+      "releaseDate": "تاريخ الإصدار",
+      "releaseDateDescription": "متى يصدر إصدار عام {year}",
+      "releaseDateError": "تحقق من تاريخ الإصدار.",
+      "yearError": "تحقق من السنة.",
+      "startDateError": "تحقق من تاريخ البدء.",
+      "shareLinks": "الروابط المشتركة",
+      "shareLinksDescription": "لكل مستخدم رابطه الخاص إلى Rewind الخاص به",
+      "shareLogin": "تسجيل الدخول للروابط المشتركة",
+      "shareLoginDescription": "عند التفعيل، لا تُفتح روابط Rewind إلا بعد تسجيل الدخول. وعند التعطيل، يمكن لأي شخص لديه الرابط فتحه، حتى مع تعطيل \"السماح بالوصول الخارجي\".",
+      "shareLinksSearch": "ابحث في المستخدمين",
+      "shareLinksNoUsers": "لم يُعثر على مستخدمين",
+      "shareLinksError": "تعذّرت قراءة المستخدمين",
+      "copyLink": "نسخ الرابط",
+      "copyLinkLabel": "نسخ رابط Rewind الخاص بـ {name}",
+      "share": "مشاركة",
+      "shareLabel": "مشاركة Rewind الخاص بـ {name}",
+      "copied": "تم النسخ",
+      "copyError": "تعذّر نسخ الرابط: {url}",
+      "shareLinksReset": "إعادة تعيين الروابط",
+      "shareLinksResetDescription": "يوقف عمل كل الروابط التي شوركت حتى الآن",
+      "shareLinksResetDone": "الروابط التي شوركت سابقًا لم تعد تعمل",
+      "shareLinksResetError": "تعذّرت إعادة تعيين الروابط",
+      "shareLinksUsers": "المستخدمون"
+    },
+    "Email": {
+      "title": "إعدادات البريد الإلكتروني",
+      "mailServer": "خادم البريد",
+      "host": "المضيف",
+      "port": "المنفذ",
+      "security": "الأمان",
+      "securities": {
+        "none": "بلا",
+        "starttls": "STARTTLS",
+        "tls": "TLS/SSL"
+      },
+      "user": "اسم المستخدم",
+      "password": "كلمة المرور",
+      "fromAddress": "عنوان المرسل",
+      "fromName": "اسم المرسل",
+      "testEmail": "بريد تجريبي",
+      "testAddress": "العنوان الذي يُرسل إليه البريد التجريبي",
+      "sendTest": "إرسال بريد تجريبي",
+      "sending": "جارٍ الإرسال…",
+      "testSent": "أُرسل إلى {address}. إذا لم يكن في صندوق الوارد، فتحقق من مجلد البريد العشوائي.",
+      "emails": "رسائل البريد",
+      "appUrl": "عنوان التطبيق",
+      "appUrlDescription": "الوجهة التي تقود إليها الروابط في رسائل البريد. يجب أن يتمكن مستخدموك من فتحه.",
+      "language": "اللغة",
+      "users": "المستخدمون",
+      "recipients": "المستلمون",
+      "recipientsDescription": "يمكن للمستخدمين إلغاء الاشتراك في أي وقت",
+      "recipientsSearch": "ابحث في المستخدمين",
+      "recipientsNone": "لم يُعثر على مستخدمين",
+      "recipientsError": "تعذّرت قراءة المستخدمين. تحقق من إعدادات الاتصال.",
+      "loading": "جارٍ تحميل المستخدمين…",
+      "noAddress": "بلا عنوان",
+      "addressLabel": "عنوان البريد الإلكتروني لـ {name}",
+      "subscribedLabel": "النشرة البريدية لـ {name}",
+      "invite": "دعوة Rewind",
+      "invitedLabel": "دعوة Rewind لـ {name}",
+      "invites": "دعوات Rewind",
+      "invitesDescription": "في يوم الإصدار، يُرسل إلى المستخدمين بريد يدعوهم إلى Rewind الخاص بهم",
+      "invitesNext": "تُرسل الدعوات التالية في {date}.",
+      "invitesNeedMailServer": "أعدّ خادم البريد أولًا",
+      "invitesNeedRewind": "تُرسل الدعوات في يوم إصدار Rewind. اجعل Rewind متاحًا للمستخدمين واختر \"السنوات الميلادية\" كفترة له من <link>إعدادات Rewind</link>.",
+      "newsletter": "النشرة البريدية",
+      "frequency": "التكرار",
+      "frequencies": {
+        "weekly": "أسبوعيًا",
+        "monthly": "شهريًا",
+        "quarterly": "كل ثلاثة أشهر"
+      },
+      "frequencyDescriptions": {
+        "weekly": "تغطي الأيام السبعة التي تسبق يوم الإرسال",
+        "monthly": "تغطي الشهر السابق",
+        "quarterly": "تُرسل في يناير وأبريل ويوليو وأكتوبر وتغطي الأشهر الثلاثة السابقة"
+      },
+      "weekday": "اليوم",
+      "monthDay": "يوم الشهر",
+      "hour": "الوقت",
+      "sectionsLabel": "المحتوى",
+      "sectionsOwnOnly": "يرى المستخدمون إحصاءاتهم فقط في لوحة المعلومات، لذا تستبعد النشرة البريدية إحصاءات الخادم وأكثر المستخدمين نشاطًا",
+      "sections": {
+        "personal": "إحصاءاتهم الخاصة",
+        "server": "إحصاءات الخادم",
+        "topUsers": "أكثر المستخدمين نشاطًا"
+      },
+      "nextSend": "تُرسل التالية في {date}.",
+      "lastRun": "آخر إرسال في {date}: أُرسل {sent}، وفشل {failed}، وتُخطّي {skipped}.",
+      "lastRunError": "آخر محاولة في {date}: {error}",
+      "preview": "معاينة",
+      "sendToMe": "إرسال إليّ",
+      "rewindNotShared": "يجب أن يكون Rewind مفعّلًا ومتاحًا للمستخدمين قبل إرساله بالبريد.",
+      "sendSummary": "{sent, plural, =0 {لم يُرسل أي بريد} one {أُرسل بريد واحد} two {أُرسلت رسالتان} few {أُرسلت # رسائل} many {أُرسلت # رسالة} other {أُرسلت # رسالة}}{failed, plural, =0 {} other {، وفشل #}}{skipped, plural, =0 {} other {، وتُخطّي #}}.",
+      "skipReasons": {
+        "noAddress": "لا يوجد عنوان بريد إلكتروني",
+        "noPlays": "لم يُشغَّل شيء خلال الفترة",
+        "nothingToShow": "لم يُشغَّل شيء على الخادم خلال الفترة"
+      },
+      "mailAuthRequired": "يحتاج خادم البريد إلى اسم مستخدم وكلمة مرور",
+      "mailAuthFailed": "لم يقبل خادم البريد اسم المستخدم أو كلمة المرور",
+      "mailUnableToConnect": "تعذّر الاتصال بخادم البريد. تحقق من المضيف والمنفذ والأمان.",
+      "mailCertificateError": "لم يعمل TLS في خادم البريد. تحقق من المنفذ والأمان.",
+      "mailRejected": "رفض خادم البريد العنوان",
+      "mailFailed": "لم يتمكن خادم البريد من الإرسال",
+      "mailServerMissing": "املأ مضيف خادم البريد ومنفذه وعنوان المرسل أولًا",
+      "appUrlMissing": "عيّن عنوان التطبيق أولًا، حتى تتمكن رسائل البريد من الربط إليه",
+      "historyReading": "لا تزال قراءة سجل التشغيل جارية. حاول مرة أخرى بعد بضع دقائق.",
+      "sendFailed": "تعذّر تجهيز رسائل البريد. تحقق من إمكانية الوصول إلى مصدر الإحصاءات.",
+      "reenterPassword": "أدخل كلمة المرور مرة أخرى، لأن المضيف أو اسم المستخدم تغيّر",
+      "newsletterNeedsMailServer": "أعدّ خادم البريد قبل تفعيل النشرة البريدية",
+      "portError": "يجب أن يكون المنفذ بين 1 و65535",
+      "fromAddressError": "عنوان المرسل ليس عنوان بريد إلكتروني صالحًا",
+      "appUrlError": "عنوان التطبيق ليس رابطًا صالحًا",
+      "addressError": "أحد العناوين ليس عنوان بريد إلكتروني صالحًا",
+      "sectionsError": "اختر عنصرًا واحدًا على الأقل لتعرضه النشرة البريدية",
+      "previewNoUser": "هذا المستخدم غير موجود على الخادم، أو مستبعد."
+    }
+  },
+  "LocaleSelect": {
+    "label": "اختر اللغة"
+  },
+  "UserSelect": {
+    "label": "اختر المستخدم"
+  },
+  "YearSelect": {
+    "label": "اختر السنة"
+  },
+  "Common": {
+    "dismiss": "تجاهل",
+    "none": "لا شيء",
+    "selectAll": "تحديد الكل",
+    "clear": "مسح",
+    "showMoreCount": "عرض {count} أخرى",
+    "showLess": "عرض أقل",
+    "enabled": "مفعّل",
+    "adminOnly": "المسؤولون فقط",
+    "ownOnly": "يرى المستخدمون بياناتهم فقط",
+    "ownOnlyForAdmin": "المسؤولون أيضًا",
+    "ownOnlyForAdminDescription": "وإلا فإن المسؤولين يرون بيانات الجميع",
+    "status": "الحالة",
+    "year": "السنة",
+    "ratingBy": "تقييم {provider}",
+    "rottenTomatoesCritics": "تقييم النقاد في Rotten Tomatoes",
+    "rottenTomatoesAudience": "تقييم الجمهور في Rotten Tomatoes",
+    "duration": "وقت المشاهدة",
+    "plays": "عمليات التشغيل",
+    "users": "المستخدمون",
+    "requests": "الطلبات",
+    "requestsWatched": "الطلبات المشاهَدة",
+    "count": "العدد",
+    "size": "الحجم",
+    "defaults": "الافتراضيات",
+    "startDate": "تاريخ البدء",
+    "profilePictureAlt": "صورة الملف الشخصي لـ {name}",
+    "time": {
+      "zero": "0 دقيقة",
+      "day": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+      "hr": "{count, plural, one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "min": "{count, plural, one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "sec": "{count, plural, one {ثانية واحدة} two {ثانيتان} few {# ثوانٍ} many {# ثانية} other {# ثانية}}"
+    },
+    "timeShort": {
+      "zero": "0د",
+      "day": "{count}ي",
+      "hr": "{count}س",
+      "min": "{count}د",
+      "sec": "{count}ث"
+    },
+    "fileSize": "{value, number} {unit}"
+  },
+  "DatePicker": {
+    "clear": "مسح التاريخ",
+    "open": "فتح التقويم"
+  },
+  "Loader": {
+    "loading": "جارٍ التحميل..."
+  },
+  "Rewind": {
+    "title": "Rewind",
+    "close": "إغلاق Rewind",
+    "Stories": {
+      "goToStory": "الانتقال إلى القصة {index}",
+      "previous": "السابق",
+      "next": "التالي",
+      "autoplay": "تشغيل تلقائي",
+      "sound": "الصوت",
+      "fullscreen": "ملء الشاشة",
+      "label": "قصص Rewind",
+      "storyPosition": "القصة {current} من {total}",
+      "storyNumber": "القصة {current}",
+      "introTitle": "اضغط للتنقل بين قصصك",
+      "introBack": "رجوع",
+      "introForward": "التالي",
+      "introDismiss": "فهمت"
+    },
+    "Common": {
+      "topShows": "العد التنازلي لـ<top>{count, plural, one {مسلسلك الأفضل} two {أفضل مسلسلين لديك} few {أفضل # مسلسلات لديك} many {أفضل # مسلسلًا لديك} other {أفضل # مسلسل لديك}}</top>",
+      "topShowActors": "رفاقك في مسلسلاتك: <top>{count, plural, one {الممثل الأبرز} two {أبرز ممثلَين} few {أبرز # ممثلين} many {أبرز # ممثلًا} other {أبرز # ممثل}}</top>",
+      "topShowGenres": "<top>{count, plural, one {تصنيف المسلسلات المفضل} other {تصنيفات المسلسلات المفضلة}}</top> لديك",
+      "topMovies": "قرع الطبول لـ<top>{count, plural, one {فيلمك الأفضل} two {أفضل فيلمين لديك} few {أفضل # أفلام لديك} many {أفضل # فيلمًا لديك} other {أفضل # فيلم لديك}}</top>",
+      "topDirectors": "خلف الكاميرا: <top>{count, plural, one {مخرجك الأفضل} two {أفضل مخرجَين لديك} few {أفضل # مخرجين لديك} many {أفضل # مخرجًا لديك} other {أفضل # مخرج لديك}}</top>",
+      "topMovieActors": "<top>{count, plural, one {النجم الأكثر ظهورًا} two {النجمان الأكثر ظهورًا} few {النجوم الـ # الأكثر ظهورًا} many {النجوم الـ # الأكثر ظهورًا} other {النجوم الـ # الأكثر ظهورًا}}</top> في أفلامك",
+      "topMovieGenres": "سيطرت على ليالي أفلامك: <top>{count, plural, one {تصنيف واحد} two {تصنيفان} few {# تصنيفات} many {# تصنيفًا} other {# تصنيف}}</top>",
+      "topArtists": "{count, plural, one {إليك <top>الفنان الوحيد</top> الذي استمعت إليه} two {إليك <top>أفضل فنانَين</top> لديك} few {إليك <top>أفضل # فنانين</top> لديك} many {إليك <top>أفضل # فنانًا</top> لديك} other {إليك <top>أفضل # فنان</top> لديك}}",
+      "percentage": "هذا <percentage>{percentageValue}</percentage> من إجمالي وقت التشغيل لديك",
+      "shows": "المسلسلات",
+      "movies": "الأفلام",
+      "audio": "الموسيقى",
+      "you": "أنت",
+      "allUsers": "كل المستخدمين",
+      "averageUser": "المستخدم المتوسط"
+    },
+    "Welcome": {
+      "welcome": "مرحبًا بك في <rewind>{hasServerName, select, true {Rewind {serverName}} other {Rewind}}</rewind> الخاص بك، <user>{userValue}!</user>",
+      "welcomeEdition": "مرحبًا بك في <rewind>{hasServerName, select, true {Rewind {serverName}} other {Rewind}} {year}</rewind> الخاص بك، <user>{userValue}!</user>",
+      "takeYouThrough": "سنأخذك في جولة على أبرز لحظاتك",
+      "letsGetStarted": "لنبدأ!",
+      "forPastYear": "خلال <pastYear>السنة الماضية.</pastYear>",
+      "forYear": "من عام <year>{yearValue}.</year>",
+      "singleDate": "خلال <singleDate>{singleDateValue}</singleDate>.",
+      "dateRange": "من <startDate>{startDateValue}</startDate> إلى <endDate>{endDateValue}</endDate>."
+    },
+    "Total": {
+      "duration": "قضيت <total>ما مجموعه</total> <duration>{durationValue}</duration> على {serverName}!",
+      "averageMore": "هذا <difference>أكثر بنسبة {percent, number, percent}</difference> من المستخدم المتوسط، الذي شاهد <duration>{durationValue}</duration>",
+      "averageTimes": "هذا <difference>{times, number}× ما قضاه</difference> المستخدم المتوسط، الذي شاهد <duration>{durationValue}</duration>",
+      "averageLess": "هذا <difference>أقل بنسبة {percent, number, percent}</difference> من المستخدم المتوسط، الذي شاهد <duration>{durationValue}</duration>",
+      "averageSame": "هذا <difference>مماثل تقريبًا</difference> للمستخدم المتوسط، الذي شاهد <duration>{durationValue}</duration>",
+      "topPercent": "أنت ضمن <top>أعلى {percent, number, percent}</top> من المشاهدين على {serverName}!",
+      "noData": "لم تشغّل أي شيء على {serverName} <emoji>😫</emoji>",
+      "breakdown": "إليك أين ذهب كل ذلك الوقت:"
+    },
+    "Users": {
+      "top": "إليك مقارنتك بـ<users>المستخدمين</users> الآخرين"
+    },
+    "Audio": {
+      "duration": "قضيت <duration>{durationValue}</duration> في الاستماع إلى <audio>الموسيقى</audio>",
+      "count": "استمعت إلى <count>{countValue, number}</count> <tracks>{countValue, plural, one {مقطع} two {مقطع} few {مقاطع} many {مقطعًا} other {مقطع}}</tracks> إجمالًا!",
+      "favorite": "كان المفضل لديك",
+      "only": "الفنان الوحيد الذي استمعت إليه كان",
+      "mostTime": "الفنان الذي قضيت أطول وقت في الاستماع إليه كان",
+      "topTrack": "كان المقطع المفضل لديك <track>{title}</track> من أداء <by>{artist}</by>",
+      "topTrackWithoutArtist": "كان المقطع المفضل لديك <track>{title}</track>",
+      "onlyTrack": "المقطع الوحيد الذي استمعت إليه كان <track>{title}</track> من أداء <by>{artist}</by>",
+      "onlyTrackWithoutArtist": "المقطع الوحيد الذي استمعت إليه كان <track>{title}</track>",
+      "mostTimeTrack": "المقطع الذي قضيت أطول وقت في الاستماع إليه كان <track>{title}</track> من أداء <by>{artist}</by>",
+      "mostTimeTrackWithoutArtist": "المقطع الذي قضيت أطول وقت في الاستماع إليه كان <track>{title}</track>",
+      "topTrackPlays": "شغّلته <count>{countValue, plural, one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}</count>",
+      "noData": "لم تستمع إلى أي <audio>موسيقى</audio> على <from>{serverName}</from>"
+    },
+    "ComfortWatch": {
+      "movie": "كانت <comfort>مشاهدتك المريحة</comfort> فيلمًا شاهدته <count>{countValue, plural, one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}</count>",
+      "episode": "كانت <comfort>مشاهدتك المريحة</comfort> حلقة شاهدتها <count>{countValue, plural, one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}</count>",
+      "episodeTitle": "كانت <title>{titleValue}</title> من <show>{showValue}</show>"
+    },
+    "TimeTravel": {
+      "decade": "قضيت <share>{shareValue, number, percent}</share> من وقت مشاهدتك مع أعمال <decade>عقد {decadeValue}</decade>",
+      "oldest": "أبعد ما عدت إليه كان عام <year>{yearValue}</year>، مع <title>{titleValue}</title>"
+    },
+    "Discoveries": {
+      "shows": "اكتشفت <showsCount>{showsValue, number}</showsCount> <shows>{showsValue, plural, one {مسلسلًا جديدًا} two {مسلسلين جديدين} few {مسلسلات جديدة} many {مسلسلًا جديدًا} other {مسلسل جديد}}</shows>",
+      "artists": "اكتشفت <artistsCount>{artistsValue, number}</artistsCount> <artists>{artistsValue, plural, one {فنانًا جديدًا} two {فنانَين جديدَين} few {فنانين جددًا} many {فنانًا جديدًا} other {فنان جديد}}</artists>",
+      "showsAndArtists": "اكتشفت <showsCount>{showsValue, number}</showsCount> <shows>{showsValue, plural, one {مسلسلًا جديدًا} two {مسلسلين جديدين} few {مسلسلات جديدة} many {مسلسلًا جديدًا} other {مسلسل جديد}}</shows> و<artistsCount>{artistsValue, number}</artistsCount> <artists>{artistsValue, plural, one {فنانًا جديدًا} two {فنانَين جديدَين} few {فنانين جددًا} many {فنانًا جديدًا} other {فنان جديد}}</artists>",
+      "top": "أكبر اكتشافاتك كان <title>{titleValue}</title>، الذي نال <duration>{durationValue}</duration> من وقتك",
+      "only": "كان <title>{titleValue}</title>، الذي نال <duration>{durationValue}</duration> من وقتك",
+      "after": "بعد <headline>{headlineValue}</headline>، كان أكبر اكتشافاتك <title>{titleValue}</title>، الذي نال <duration>{durationValue}</duration> من وقتك",
+      "gaveUp": "عمل أفلت منك: وصلت إلى <percent>{percentValue, number, percent}</percent> من <title>{titleValue}</title>. ربما في المرة القادمة؟"
+    },
+    "Libraries": {
+      "filesize": "هل تعلم أن كل ما على {serverName} يشغل <size>{sizeValue}</size> من <filesize>مساحة التخزين</filesize>؟",
+      "sizePartial": "بعض المكتبات لا تحتوي على بيانات الحجم. فعّل “Calculate Total File Sizes” في Tautulli.",
+      "sizePartialTracearr": "بعض المكتبات لا تحتوي على بيانات الحجم في Tracearr.",
+      "libraries": "تحتوي المكتبات حاليًا على:",
+      "movies": "{count, plural, one {فيلم} two {فيلم} few {أفلام} many {فيلمًا} other {فيلم}}",
+      "episodes": "{count, plural, one {حلقة} two {حلقة} few {حلقات} many {حلقة} other {حلقة}}",
+      "tracks": "{count, plural, one {مقطع} two {مقطع} few {مقاطع} many {مقطعًا} other {مقطع}}"
+    },
+    "Shows": {
+      "duration": "استهلكت <library>المسلسلات</library> <duration>{durationValue}</duration> من وقتك على {serverName}",
+      "count": "شاهدت <count>{countValue, number}</count> <episodes>{countValue, plural, one {حلقة} two {حلقة} few {حلقات} many {حلقة} other {حلقة}}</episodes> إجمالًا!",
+      "favorite": "كان المفضل لديك",
+      "only": "المسلسل الوحيد الذي شاهدته كان",
+      "mostTime": "المسلسل الذي قضيت أطول وقت في مشاهدته كان",
+      "previousFavorite": "{period, select, year {في السنة السابقة} other {في المرة السابقة}}، كان <title>{titleValue}</title>",
+      "sameFavorite": "وكان المفضل لديك <before>{period, select, year {في السنة السابقة} other {في المرة السابقة}}</before> أيضًا!",
+      "noData": "لم تشاهد أي <shows>مسلسلات</shows> على {serverName} <emoji>😥</emoji>"
+    },
+    "Requests": {
+      "noData": "لم تكن هناك أي <requests>طلبات</requests> <emoji>😲</emoji>",
+      "noUserData": "لم تقدّم أي <requests>طلبات</requests>. يمكنك تقديمها عبر <requestLink>{requestLinkValue}</requestLink>.",
+      "count": "قدّمت <count>{countValue, number}</count> <requests>{countValue, plural, one {طلب} two {طلب} few {طلبات} many {طلبًا} other {طلب}}</requests>",
+      "averageMore": "هذا <difference>أكثر بنسبة {percent, number, percent}</difference> من المستخدم المتوسط، الذي قدّم <count>{countValue, plural, one {طلبًا واحدًا} two {طلبين} few {# طلبات} many {# طلبًا} other {# طلب}}</count>",
+      "averageTimes": "هذا <difference>{times, number}× ما قدّمه</difference> المستخدم المتوسط، الذي قدّم <count>{countValue, plural, one {طلبًا واحدًا} two {طلبين} few {# طلبات} many {# طلبًا} other {# طلب}}</count>",
+      "averageLess": "هذا <difference>أقل بنسبة {percent, number, percent}</difference> من المستخدم المتوسط، الذي قدّم <count>{countValue, plural, one {طلبًا واحدًا} two {طلبين} few {# طلبات} many {# طلبًا} other {# طلب}}</count>",
+      "averageSame": "هذا <difference>مماثل تقريبًا</difference> للمستخدم المتوسط، الذي قدّم <count>{countValue, plural, one {طلبًا واحدًا} two {طلبين} few {# طلبات} many {# طلبًا} other {# طلب}}</count>",
+      "countTotal": "إجمالًا {countValue, plural, one {كان هناك} other {كانت هناك}} <count>{countValue, plural, one {طلب واحد} two {طلبان} few {# طلبات} many {# طلبًا} other {# طلب}}</count> خلال الفترة نفسها",
+      "watchedSome": "شاهدت <count>{watchedValue, number}</count> من أصل <count>{addedValue, number}</count> أُضيفت",
+      "watchedAll": "{addedValue, plural, one {شاهدت <count>الطلب الوحيد</count> الذي أُضيف} two {شاهدت <count>الطلبين</count> اللذين أُضيفا} few {شاهدت <count>كل الـ #</count> التي أُضيفت} many {شاهدت <count>كل الـ #</count> التي أُضيفت} other {شاهدت <count>كل الـ #</count> التي أُضيفت}} <emoji>🍿</emoji>",
+      "watchedNone": "{addedValue, plural, one {لم تشاهد <count>الطلب الوحيد</count> الذي أُضيف} two {لم تشاهد <count>أيًّا من الطلبين</count> اللذين أُضيفا} few {لم تشاهد <count>أيًّا من الـ #</count> التي أُضيفت} many {لم تشاهد <count>أيًّا من الـ #</count> التي أُضيفت} other {لم تشاهد <count>أيًّا من الـ #</count> التي أُضيفت}} <emoji>👀</emoji>",
+      "userBreakdown": "إليك ما طلبته:",
+      "breakdown": "إليك التفاصيل:"
+    },
+    "Movies": {
+      "duration": "قضيت <duration>{durationValue}</duration> من وقتك في مشاهدة <movies>الأفلام</movies>",
+      "count": "شاهدت <count>{countValue, number}</count> <movies>{countValue, plural, one {فيلم} two {فيلم} few {أفلام} many {فيلمًا} other {فيلم}}</movies> إجمالًا!",
+      "favorite": "كان المفضل لديك",
+      "only": "الفيلم الوحيد الذي شاهدته كان",
+      "mostTime": "الفيلم الذي قضيت أطول وقت في مشاهدته كان",
+      "previousFavorite": "{period, select, year {في السنة السابقة} other {في المرة السابقة}}، كان <title>{titleValue}</title>",
+      "sameFavorite": "وكان المفضل لديك <before>{period, select, year {في السنة السابقة} other {في المرة السابقة}}</before> أيضًا!",
+      "noData": "لم تشاهد أي <movies>أفلام</movies> على {serverName} <emoji>😵‍💫</emoji>"
+    },
+    "People": {
+      "movies": "{count, plural, one {فيلم واحد} two {فيلمان} few {# أفلام} many {# فيلمًا} other {# فيلم}}",
+      "shows": "{count, plural, one {مسلسل واحد} two {مسلسلان} few {# مسلسلات} many {# مسلسلًا} other {# مسلسل}}",
+      "together": "مع {names}",
+      "more": "آخرين",
+      "seeMore": "عرض المزيد",
+      "seeLess": "عرض أقل"
+    },
+    "TasteMatch": {
+      "closest": "من بين الجميع على {serverName}، أكثر من يشاركك ذوقك: <user>{userValue}</user>",
+      "score": "تتطابق تصنيفاتكما بنسبة <score>{scoreValue}</score>",
+      "genres": "كلاكما يحب <genres>{genresValue}</genres>"
+    },
+    "OnlyYou": {
+      "count": "{countValue, plural, one {<count>عنوان واحد</count> شاهدته كان} two {<count>عنوانان</count> شاهدتهما كانا} few {<count># عناوين</count> شاهدتها كانت} many {<count># عنوانًا</count> شاهدتها كانت} other {<count># عنوان</count> شاهدتها كانت}} <only>لك وحدك</only>",
+      "nobodyElse": "لم يشاهد أحد غيرك على {serverName} {countValue, plural, one {هذا العنوان} two {هذين العنوانين} other {هذه العناوين}}",
+      "nobodyElseShare": "لم يشاهد أحد غيرك على {serverName} {countValue, plural, one {هذا العنوان} two {هذين العنوانين} other {هذه العناوين}}. وهذا <share>{shareValue}</share> من العناوين التي شاهدتها.",
+      "top": "{countValue, plural, one {كان <title>{titleValue}</title>} other {وكان المفضل لديك منها <title>{titleValue}</title>}}",
+      "topMostTime": "العنوان الذي قضيت أطول وقت في مشاهدته كان <title>{titleValue}</title>"
+    },
+    "RequestsReach": {
+      "users": "{usersValue, plural, one {<count>شخص واحد آخر</count> شاهد} two {<count>شخصان آخران</count> شاهدا} few {<count># أشخاص آخرين</count> شاهدوا} many {<count># شخصًا آخر</count> شاهدوا} other {<count># شخص آخر</count> شاهدوا}} ما <requests>طلبته</requests>",
+      "duration": "{usersValue, plural, one {وقد أمضى} other {وقد أمضوا معًا}} <duration>{durationValue}</duration> في مشاهدة {requestsValue, plural, one {هذا العنوان} two {هذين العنوانين} other {هذه العناوين}}",
+      "top": "{requestsValue, plural, one {كان <title>{titleValue}</title>} other {وصل <title>{titleValue}</title> إلى أكبر عدد من الأشخاص}}",
+      "unwatched": "والطريف أنك <still>لم تشاهده بنفسك حتى الآن</still> <emoji>🙈</emoji>"
+    },
+    "ServerYear": {
+      "duration": "{usersValue, plural, one {قضى <users>شخص واحد</users>} two {قضى <users>شخصان</users> معًا} few {قضى <users># أشخاص</users> معًا} many {قضى <users># شخصًا</users> معًا} other {قضى <users># شخص</users> معًا}} <duration>{durationValue}</duration> على {serverName}",
+      "durationAway": "أثناء غيابك، قضى {usersValue, plural, one {<users>شخص واحد</users>} two {<users>شخصان</users>} few {<users># أشخاص</users>} many {<users># شخصًا</users>} other {<users># شخص</users>}} <duration>{durationValue}</duration> على {serverName}",
+      "share": "<share>{shareValue}</share> من ذلك كان لك",
+      "movie": "<movies>الفيلم</movies> الأكثر مشاهدة كان <title>{titleValue}</title>",
+      "show": "<shows>المسلسل</shows> الأكثر مشاهدة كان <title>{titleValue}</title>"
+    },
+    "Moments": {
+      "month": "أكثر أشهرك نشاطًا كان <month>{monthValue}</month>، بوقت تشغيل بلغ <duration>{durationValue}</duration>",
+      "hours": "الساعات",
+      "monthChart": "مخطط أعمدة لوقت التشغيل في كل شهر. الشهر الأكثر نشاطًا: {monthValue} بمدة {durationValue}.",
+      "binge": "كانت <binge>أطول جلسة مشاهدة متواصلة</binge> لك في <date>{dateValue}</date>",
+      "bingeEpisodes": "شاهدت <count>{countValue, plural, one {حلقة واحدة} two {حلقتين} few {# حلقات} many {# حلقة} other {# حلقة}}</count> متتالية، بمدة إجمالية بلغت <duration>{durationValue}</duration>",
+      "bingeShow": "وكان المسلسل <show>{showValue}</show>",
+      "day": "كان <day>يومك الأكثر نشاطًا</day> هو <date>{dateValue}</date>، حين سجّلت <duration>{durationValue}</duration>",
+      "dayTitles": "إليك ما قضيته فيه",
+      "moreTitles": "{count, plural, one {# أخرى} other {# أخرى}}",
+      "streak": "أطول سلسلة لك كانت <days>{count, plural, one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} على التوالي</days>، من <start>{startValue}</start> إلى <end>{endValue}</end>"
+    },
+    "YearOverYear": {
+      "yearBefore": "<before>في السنة السابقة</before>، قضيت <duration>{durationValue}</duration> على {serverName}",
+      "yearBeforeSoFar": "<before>بحلول هذا الوقت من السنة السابقة</before>، كنت قد قضيت <duration>{durationValue}</duration> على {serverName}",
+      "rangeBefore": "<before>من {startValue} إلى {endValue}</before>، قضيت <duration>{durationValue}</duration> على {serverName}",
+      "monthBefore": "<before>في {startValue}</before>، قضيت <duration>{durationValue}</duration> على {serverName}",
+      "averageMore": "هذه المرة، قضيت وقتًا <difference>أكثر بنسبة {percent, number, percent}</difference>",
+      "averageTimes": "هذه المرة، قضيت <difference>{times, number}× ذلك الوقت</difference>",
+      "averageLess": "هذه المرة، قضيت وقتًا <difference>أقل بنسبة {percent, number, percent}</difference>",
+      "averageSame": "هذه المرة، قضيت <difference>الوقت نفسه تقريبًا</difference>"
+    },
+    "Habits": {
+      "day": "كان يومك المفضل للمشاهدة <day>{dayValue}</day>",
+      "hour": "وكنت تضغط على زر التشغيل غالبًا نحو <hour>{hourValue}</hour>",
+      "dayChart": "مخطط أعمدة لعمليات التشغيل في كل يوم من أيام الأسبوع. اليوم الأكثر نشاطًا: {dayValue} بـ{count, plural, one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}}.",
+      "hourChart": "مخطط أعمدة لعمليات التشغيل في كل ساعة من ساعات اليوم. الساعة الأكثر نشاطًا: {hourValue} بـ{count, plural, one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}}."
+    },
+    "FirstPlay": {
+      "since": "تشاهد على {serverName} منذ <date>{dateValue}</date>",
+      "timeSince": "أي منذ <timeSince>{timeSinceValue}</timeSince> وما زال العد مستمرًا!",
+      "title": "بدأ كل شيء مع <title>{titleValue}</title>"
+    },
+    "Personality": {
+      "intro": "حللنا الأرقام. <personality>شخصيتك في المشاهدة</personality> هي…",
+      "earnedBy": "ما كشفك:",
+      "types": {
+        "nightOwl": {
+          "name": "بومة الليل",
+          "description": "عندما يخلد الجميع إلى النوم، تضيء شاشتك. أفضل الحلقات تبدأ بعد حلول الظلام."
+        },
+        "earlyBird": {
+          "name": "الطائر المبكر",
+          "description": "تضغط على زر التشغيل قبل أن يغلي الماء. من يحتاج إلى برامج الصباح؟"
+        },
+        "weekendWarrior": {
+          "name": "محارب عطلة نهاية الأسبوع",
+          "description": "أيام الأسبوع للعمل. أما السبت والأحد فهما للأريكة."
+        },
+        "binger": {
+          "name": "المشاهد النهم",
+          "description": "“حلقة واحدة أخرى فقط” ليست وعدًا، بل أسلوب حياة."
+        },
+        "marathoner": {
+          "name": "عدّاء الماراثون",
+          "description": "يومًا بعد يوم بعد يوم، حافظت على استمرار السلسلة."
+        },
+        "completionist": {
+          "name": "المُكمِل",
+          "description": "تبدأه وتنهيه. لا فيلم يُترك في المنتصف."
+        },
+        "explorer": {
+          "name": "المستكشف",
+          "description": "مسلسلات جديدة، وأصوات جديدة، وعوالم جديدة. قائمة مشاهدتك تحتاج إلى جواز سفر."
+        },
+        "timeTraveller": {
+          "name": "المسافر عبر الزمن",
+          "description": "لماذا تعيش في الحاضر والكلاسيكيات في متناول يدك؟"
+        },
+        "loyalist": {
+          "name": "الوفي",
+          "description": "عندما تجد شيئًا تحبه، تتمسك به. مرة بعد مرة."
+        },
+        "cinephile": {
+          "name": "عاشق السينما",
+          "description": "الأضواء خافتة والهاتف بعيد. بالنسبة لك، الأفلام أولًا وكل شيء آخر يأتي بعدها."
+        },
+        "seriesDevotee": {
+          "name": "المخلص للمسلسلات",
+          "description": "النهايات المعلّقة، وأقواس القصة، وخواتيم المواسم: أنت هنا للمدى الطويل."
+        },
+        "musicLover": {
+          "name": "محب الموسيقى",
+          "description": "خادمك هو مجموعة تسجيلاتك، والصوت مرتفع دائمًا."
+        },
+        "freeSpirit": {
+          "name": "الروح الحرة",
+          "description": "لا قواعد ولا روتين. تشاهد ما تشاء متى تشاء، وهذا هو جمال الأمر."
+        }
+      },
+      "stats": {
+        "peakHour": "كنت تضغط على زر التشغيل غالبًا نحو <stat>{hourValue}</stat>",
+        "hoursShare": "<stat>{share, number, percent}</stat> من عمليات التشغيل لديك بدأت بين {fromValue} و{toValue}",
+        "weekendShare": "<stat>{share, number, percent}</stat> من عمليات التشغيل لديك كانت في عطلة نهاية الأسبوع",
+        "peakDay": "كان يومك المفضل <stat>{dayValue}</stat>",
+        "binge": "<stat>{episodes, plural, one {حلقة واحدة} two {حلقتان} few {# حلقات} many {# حلقة} other {# حلقة}}</stat> من <title>{titleValue}</title> دفعة واحدة",
+        "streak": "<stat>{days, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}</stat> متتالية وأنت تشاهد شيئًا",
+        "completion": "أنهيت <stat>{finished, number} من أصل {started, number}</stat> من الأفلام التي بدأتها",
+        "newShows": "<stat>{count, plural, one {مسلسل واحد} two {مسلسلان} few {# مسلسلات} many {# مسلسلًا} other {# مسلسل}}</stat> جديدة عليك",
+        "newArtists": "<stat>{count, plural, one {فنان واحد} two {فنانان} few {# فنانين} many {# فنانًا} other {# فنان}}</stat> جدد عليك",
+        "titles": "<stat>{count, plural, one {عنوان واحد} two {عنوانان مختلفان} few {# عناوين مختلفة} many {# عنوانًا مختلفًا} other {# عنوان مختلف}}</stat> شُغّلت إجمالًا",
+        "decade": "<stat>{share, number, percent}</stat> من وقت مشاهدتك مع أعمال <title>عقد {decade}</title>",
+        "oldest": "عدت إلى عام <stat>{year}</stat>، مع <title>{titleValue}</title>",
+        "comfortWatch": "<title>{titleValue}</title>، شاهدته <stat>{watches, plural, one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}</stat>",
+        "comfortWatchEpisode": "<title>{titleValue}</title> من {showValue}، شاهدتها <stat>{watches, plural, one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}</stat>",
+        "topTitle": "<stat>{share, number, percent}</stat> من وقتك ذهب إلى <title>{titleValue}</title>",
+        "share": {
+          "shows": "<stat>{share, number, percent}</stat> من وقتك ذهب إلى المسلسلات",
+          "movies": "<stat>{share, number, percent}</stat> من وقتك ذهب إلى الأفلام",
+          "audio": "<stat>{share, number, percent}</stat> من وقتك ذهب إلى الموسيقى"
+        },
+        "count": {
+          "shows": "شاهدت <stat>{count, plural, one {حلقة واحدة} two {حلقتين} few {# حلقات} many {# حلقة} other {# حلقة}}</stat>",
+          "movies": "شاهدت <stat>{count, plural, one {فيلمًا واحدًا} two {فيلمين} few {# أفلام} many {# فيلمًا} other {# فيلم}}</stat>",
+          "audio": "شغّلت <stat>{count, plural, one {مقطعًا واحدًا} two {مقطعين} few {# مقاطع} many {# مقطعًا} other {# مقطع}}</stat>"
+        },
+        "total": "<stat>{durationValue}</stat> من وقت التشغيل إجمالًا"
+      }
+    },
+    "Summary": {
+      "title": {
+        "server": "Rewind {serverName} {period}",
+        "default": "Rewind {period}"
+      },
+      "top": {
+        "show": "المسلسل الأفضل",
+        "movie": "الفيلم الأفضل",
+        "artist": "الفنان الأفضل"
+      },
+      "totalTime": "الوقت الإجمالي",
+      "highlights": {
+        "topPercent": {
+          "label": "بين المشاهدين",
+          "value": "أعلى {percent, number, percent}"
+        },
+        "genre": {
+          "label": "التصنيف الأفضل"
+        },
+        "binge": {
+          "label": "أطول جلسة متواصلة",
+          "value": "{count, plural, one {حلقة واحدة} two {حلقتان} few {# حلقات} many {# حلقة} other {# حلقة}}"
+        },
+        "streak": {
+          "label": "أطول سلسلة",
+          "value": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}"
+        },
+        "month": {
+          "label": "الشهر الأكثر نشاطًا"
+        },
+        "day": {
+          "label": "اليوم المفضل"
+        }
+      },
+      "personality": "شخصية المشاهدة",
+      "save": "حفظ الصورة",
+      "saving": "جارٍ الحفظ…",
+      "share": "مشاركة",
+      "failed": "تعذّر إنشاء الصورة. يُرجى المحاولة مرة أخرى."
+    },
+    "Goodbye": {
+      "thanks": "شكرًا لمتابعتك {hasServerName, select, true {Rewind {serverName}} other {Rewind}} الخاص بك، <user>{userValue}!</user>",
+      "sorry": "نأسف لأنك لم تجد أي محتوى لمشاهدته أو الاستماع إليه هذه المرة. حظًا أوفر في المرة القادمة!",
+      "weWillBeBack": "سنعود في المرة القادمة",
+      "weWillBeHere": "في كل الأحوال، سنكون هنا",
+      "insightsAndStats": "مع المزيد من <insightsAndStats>الرؤى والإحصاءات.</insightsAndStats>",
+      "untilThen": "وحتى ذلك الحين، واصل استكشاف كل ما يقدمه {serverName} والاستمتاع به.",
+      "watchAgain": "المشاهدة مرة أخرى",
+      "backToHome": "العودة إلى الرئيسية",
+      "journey": {
+        "movies": "من <movies>أفلامك</movies> المفضلة، كانت رحلة لا تُنسى.",
+        "shows": "من أكثر <shows>المسلسلات</shows> إمتاعًا، كانت رحلة لا تُنسى.",
+        "audio": "من أكثر <tracks>المقاطع</tracks> رسوخًا في الذاكرة، كانت رحلة لا تُنسى.",
+        "moviesShows": "من <movies>أفلامك</movies> المفضلة إلى أكثر <shows>المسلسلات</shows> إمتاعًا، كانت رحلة لا تُنسى.",
+        "moviesAudio": "من <movies>أفلامك</movies> المفضلة إلى أكثر <tracks>المقاطع</tracks> رسوخًا في الذاكرة، كانت رحلة لا تُنسى.",
+        "showsAudio": "من أكثر <shows>المسلسلات</shows> إمتاعًا إلى أكثر <tracks>المقاطع</tracks> رسوخًا في الذاكرة، كانت رحلة لا تُنسى.",
+        "moviesShowsAudio": "من <movies>أفلامك</movies> المفضلة إلى أكثر <shows>المسلسلات</shows> إمتاعًا و<tracks>المقاطع</tracks> التي لا تُنسى، كانت رحلة لا تُنسى.",
+        "none": "كانت رحلة لا تُنسى."
+      }
+    }
+  },
+  "MediaItem": {
+    "request": "طلب",
+    "deleted": "محذوف",
+    "anonymous": "مجهول",
+    "statPlays": "{count, plural, one {عملية تشغيل واحدة} two {عمليتا تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}}",
+    "statUsers": "{count, plural, one {مستخدم واحد} two {مستخدمان} few {# مستخدمين} many {# مستخدمًا} other {# مستخدم}}",
+    "statRequests": "{count, plural, one {طلب واحد} two {طلبان} few {# طلبات} many {# طلبًا} other {# طلب}}",
+    "statRequestsWatched": "شوهد {share, number, percent}",
+    "statSince": "منذ {date}",
+    "labelShows": "المسلسلات",
+    "labelMovies": "الأفلام",
+    "labelAudio": "الموسيقى",
+    "labelRequests": "الطلبات",
+    "you": "(أنت)",
+    "requestLabel": "طلب {title}",
+    "openRequestLabel": "فتح طلب {title} في Seerr",
+    "externalLinkLabel": "{title} على {site}",
+    "externalSearchLabel": "البحث في {site} عن {title}"
+  },
+  "Totals": {
+    "playTime": "وقت التشغيل",
+    "listenTime": "وقت الاستماع",
+    "movies": "الأفلام",
+    "episodes": "الحلقات",
+    "tracks": "المقاطع",
+    "moviesWatched": "الأفلام المشاهَدة",
+    "episodesWatched": "الحلقات المشاهَدة",
+    "tracksPlayed": "المقاطع المشغّلة"
+  },
+  "Filters": {
+    "title": "عوامل التصفية",
+    "titleWithCount": "{count, plural, one {عوامل التصفية، # مفعّل} other {عوامل التصفية، # مفعّلة}}",
+    "clearAll": "مسح الكل",
+    "done": "تم",
+    "period": "الفترة",
+    "all": "الكل"
+  },
+  "Email": {
+    "plays": "{count, plural, one {عملية تشغيل واحدة} two {عمليتا تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}}",
+    "yourTopShows": "أفضل مسلسلاتك",
+    "yourTopMovies": "أفضل أفلامك",
+    "yourTopArtists": "أفضل فنانيك",
+    "anonymous": "مجهول #{number}",
+    "Rewind": {
+      "subject": "{name}، وصل Rewind الخاص بك",
+      "subjectYear": "{name}، وصل Rewind {year} الخاص بك",
+      "preheader": "شاهد ما شغّلته",
+      "eyebrow": "Rewind",
+      "eyebrowYear": "Rewind {year}",
+      "title": "وصل Rewind الخاص بك، {name}",
+      "intro": "استعد ما شغّلته: أفضل مسلسلاتك وأفلامك وموسيقاك، وعاداتك، وبعض المفاجآت.",
+      "teaser": {
+        "watchTime": "وقت المشاهدة",
+        "topShow": "المسلسل الأفضل",
+        "personality": "الشخصية"
+      },
+      "button": "شاهد Rewind الخاص بي",
+      "footer": "يفتح هذا الرابط Rewind الخاص بك دون تسجيل الدخول، لذا لا تشاركه إلا مع من تريد أن يراه.",
+      "footerLogin": "يفتح هذا الرابط Rewind الخاص بك بعد تسجيل الدخول. ويمكن للآخرين على الخادم فتحه أيضًا، لذا لا تشاركه إلا مع من تريد أن يراه.",
+      "unsubscribe": "إيقاف دعوات Rewind"
+    },
+    "Newsletter": {
+      "subject": {
+        "weekly": "أسبوعك على {server}",
+        "monthly": "شهر {month} على {server}",
+        "quarterly": "ربعك السنوي على {server}"
+      },
+      "eyebrow": {
+        "weekly": "ملخص أسبوعي",
+        "monthly": "ملخص شهري",
+        "quarterly": "ملخص ربع سنوي"
+      },
+      "title": {
+        "weekly": "أسبوعك، {name}",
+        "monthly": "شهر {month} الخاص بك، {name}",
+        "quarterly": "ربعك السنوي، {name}"
+      },
+      "preheader": "ما شغّلته أنت والآخرون على {server}",
+      "noPlays": {
+        "weekly": "لم تشغّل أي شيء هذا الأسبوع.",
+        "monthly": "لم تشغّل أي شيء هذا الشهر.",
+        "quarterly": "لم تشغّل أي شيء في هذا الربع."
+      },
+      "onServer": "على {server}",
+      "viewers": "المشاهدون",
+      "topShows": "المسلسلات الأكثر مشاهدة",
+      "topMovies": "الأفلام الأكثر مشاهدة",
+      "topArtists": "الفنانون الأكثر تشغيلًا",
+      "topUsers": "من شاهد أكثر",
+      "yourRank": "ترتيبك #{rank} من {count}.",
+      "button": "عرض المزيد من الإحصاءات",
+      "footer": {
+        "weekly": "يصلك هذا الملخص الأسبوعي من {server}.",
+        "monthly": "يصلك هذا الملخص الشهري من {server}.",
+        "quarterly": "يصلك هذا الملخص الربع سنوي من {server}."
+      },
+      "unsubscribe": "إلغاء الاشتراك"
+    },
+    "Test": {
+      "subject": "بريد تجريبي من {app}",
+      "title": "يعمل",
+      "body": "خادم البريد مُعدّ، لذا يمكن إرسال دعوات Rewind والنشرات البريدية."
+    },
+    "Unsubscribe": {
+      "button": "إلغاء الاشتراك",
+      "invalid": {
+        "title": "هذا الرابط لا يعمل",
+        "body": "ربما قُطع جزء منه. جرّب الرابط في بريد آخر من {server}."
+      },
+      "newsletter": {
+        "eyebrow": "النشرة البريدية",
+        "confirm": {
+          "title": "إلغاء الاشتراك؟",
+          "body": "ستتوقف عن تلقي الملخصات من {server}."
+        },
+        "done": {
+          "title": "تم إلغاء اشتراكك",
+          "body": "لن تتلقى أي ملخصات أخرى من {server}. اطلب من مسؤوله إن أردت استلامها مجددًا."
+        }
+      },
+      "invite": {
+        "eyebrow": "Rewind",
+        "confirm": {
+          "title": "إيقاف دعوات Rewind؟",
+          "body": "لن يصلك بريد من {server} عند صدور Rewind التالي الخاص بك."
+        },
+        "done": {
+          "title": "لا مزيد من دعوات Rewind",
+          "body": "لن تتلقى أي دعوات Rewind أخرى من {server}. اطلب من مسؤوله إن أردت استلامها مجددًا."
+        }
+      }
+    }
+  }
+}

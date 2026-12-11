@@ -8,6 +8,7 @@
     it: { title: 'Sei offline', retry: 'Riprova' },
     pl: { title: 'Brak połączenia z internetem', retry: 'Spróbuj ponownie' },
     uk: { title: 'Немає з’єднання з інтернетом', retry: 'Спробувати ще раз' },
+    ar: { title: 'أنت غير متصل بالإنترنت', retry: 'حاول مرة أخرى' },
   }
 
   function getCookieLocale() {
