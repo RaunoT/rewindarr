@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // A PreToolUse hook for coding agents, set up in .claude/settings.json. It
 // stops the few things AGENTS.md rules out that a reviewer can't undo after
-// the fact: skipped git hooks, AI attribution, pushes to develop or main and
-// pull requests against main. It reads the command's text, so it catches
-// mistakes, not someone working around it.
+// the fact: skipped git hooks, AI attribution, pushes to develop or main, pull
+// requests against main and merges before the required checks have passed. It
+// reads the command's text, so it catches mistakes, not someone working
+// around it.
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -173,6 +174,41 @@ function readCurrentBranch(cwd) {
   }
 }
 
+// The checks the branch rules require of a pull request, as { name, bucket }
+// objects, or null when GitHub can't be asked
+function readRequiredChecks(pullRequest, repository, cwd) {
+  const args = ['pr', 'checks', '--required', '--json', 'name,bucket']
+
+  let output
+
+  if (pullRequest) {
+    args.splice(2, 0, String(pullRequest))
+  }
+
+  if (repository) {
+    args.push('--repo', repository)
+  }
+
+  try {
+    output = execFileSync('gh', args, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 20_000,
+    })
+  } catch (error) {
+    // gh still prints the checks when it exits with an error because some
+    // are pending or failing
+    output = error.stdout
+  }
+
+  try {
+    return JSON.parse(output)
+  } catch {
+    return null
+  }
+}
+
 function checkPush(args, getBranch) {
   const { flags, positional } = parseArgs(args, VALUE_OPTIONS.push)
   const refspecs = positional.slice(1)
@@ -246,8 +282,46 @@ function checkPullRequest(base, head) {
     : null
 }
 
-function checkGh(words, cwd, getBranch) {
+// The maintainer can merge past the branch rules, and so can anything that
+// merges in their name, so the rules alone don't hold a failing pull request
+// back
+function checkMerge(checks) {
+  if (!checks?.length) {
+    return "Couldn't read the pull request's required checks from GitHub, so it can't be merged from here. Look at `gh pr checks --required`, or leave the merge to the maintainer."
+  }
+
+  const notPassed = checks.filter((check) => check.bucket !== 'pass')
+
+  return notPassed.length
+    ? `Merge only once the required checks have passed (AGENTS.md). Not passed: ${notPassed.map((check) => `${check.name} (${check.bucket})`).join(', ')}. Wait for them, or fix what fails.`
+    : null
+}
+
+function checkGh(words, cwd, getBranch, getChecks) {
   const [area, action, ...args] = words.slice(1)
+
+  if (area === 'pr' && action === 'merge') {
+    const { flags, values, positional } = parseArgs(args, [
+      '--repo',
+      '-R',
+      '--body',
+      '-b',
+      '--body-file',
+      '-F',
+      '--subject',
+      '-t',
+      '--match-head-commit',
+      '--author-email',
+      '-A',
+    ])
+
+    // With --auto GitHub does the waiting, and merges once the checks pass
+    return flags.includes('--auto') || flags.includes('--disable-auto')
+      ? null
+      : checkMerge(
+          getChecks(positional[0], values['--repo'] ?? values['-R'], cwd),
+        )
+  }
 
   if (area !== 'pr' || !['create', 'edit'].includes(action)) {
     return null
@@ -274,7 +348,7 @@ function checkGh(words, cwd, getBranch) {
 const ATTRIBUTION_REASON =
   'Commits and pull requests here carry no AI attribution (AGENTS.md). Take out the Co-Authored-By trailer or the "Generated with" line and try again.'
 
-function checkBash(command, cwd, getBranch) {
+function checkBash(command, cwd, getBranch, getChecks) {
   const commands = splitCommands(stripHeredocs(command)).map((words) => {
     const env = {}
 
@@ -298,7 +372,7 @@ function checkBash(command, cwd, getBranch) {
       program === 'git'
         ? checkGit(words, env, cwd, getBranch)
         : program === 'gh'
-          ? checkGh(words, cwd, getBranch)
+          ? checkGh(words, cwd, getBranch, getChecks)
           : null
 
     if (reason) {
@@ -313,13 +387,23 @@ function checkBash(command, cwd, getBranch) {
 
 // Returns why the tool call must not run, or null when it may. `input` is what
 // a PreToolUse hook gets on stdin.
-export function check(input, getBranch = readCurrentBranch) {
+export function check(
+  input,
+  getBranch = readCurrentBranch,
+  getChecks = readRequiredChecks,
+) {
   const tool = input?.tool_name ?? ''
   const toolInput = input?.tool_input ?? {}
   const cwd = input?.cwd || process.cwd()
 
   if (tool === 'Bash') {
-    return checkBash(String(toolInput.command ?? ''), cwd, getBranch)
+    return checkBash(String(toolInput.command ?? ''), cwd, getBranch, getChecks)
+  }
+
+  if (tool.endsWith('pull_request_merge')) {
+    return toolInput.auto
+      ? null
+      : checkMerge(getChecks(toolInput.number, toolInput.repository, cwd))
   }
 
   if (/pull_request_(create|update)$/.test(tool)) {

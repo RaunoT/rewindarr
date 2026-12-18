@@ -90,6 +90,82 @@ describe('agent guard', () => {
     ).toBeNull()
   })
 
+  describe('merging', () => {
+    type Check = { name: string; bucket: string }
+
+    const passed = [{ name: 'Lint & test build', bucket: 'pass' }]
+    const merge = (command: string, checks: Check[] | null) =>
+      check(
+        { tool_name: 'Bash', tool_input: { command } },
+        () => 'fix/a',
+        () => checks,
+      )
+
+    it('allows a merge once the required checks have passed', () => {
+      expect(merge('gh pr merge 12 --squash', passed)).toBeNull()
+    })
+
+    it.each(['pending', 'fail', 'cancel', 'skipping'])(
+      'stops a merge while a required check is %s',
+      (bucket) => {
+        expect(
+          merge('gh pr merge 12 --squash --admin', [
+            ...passed,
+            { name: 'Publish image and pre-release', bucket },
+          ]),
+        ).toMatch(/Publish image and pre-release/)
+      },
+    )
+
+    it("stops a merge when the checks can't be read", () => {
+      expect(merge('gh pr merge 12 --squash', null)).toMatch(/Couldn't read/)
+      expect(merge('gh pr merge 12 --squash', [])).toMatch(/Couldn't read/)
+    })
+
+    it('leaves auto-merge to GitHub', () => {
+      expect(merge('gh pr merge 12 --squash --auto', null)).toBeNull()
+    })
+
+    it('asks about the pull request the command names', () => {
+      const asked: unknown[][] = []
+
+      check(
+        {
+          tool_name: 'Bash',
+          tool_input: {
+            command:
+              'gh pr merge 12 --squash --subject "fix: a (#12)" --body "" -R RaunoT/rewindarr',
+          },
+          cwd: '/repo',
+        },
+        () => 'fix/a',
+        (...args: unknown[]) => {
+          asked.push(args)
+
+          return passed
+        },
+      )
+
+      expect(asked).toEqual([['12', 'RaunoT/rewindarr', '/repo']])
+    })
+
+    it('checks the merge tool the same way', () => {
+      const tool = (tool_input: Record<string, unknown>, checks: Check[]) =>
+        check(
+          { tool_name: 'mcp__host__pull_request_merge', tool_input },
+          () => 'fix/a',
+          () => checks,
+        )
+      const failing = [{ name: 'Lint & test build', bucket: 'fail' }]
+
+      expect(tool({ number: 12, method: 'squash' }, passed)).toBeNull()
+      expect(tool({ number: 12, method: 'squash' }, failing)).toMatch(
+        /Lint & test build \(fail\)/,
+      )
+      expect(tool({ number: 12, auto: true }, failing)).toBeNull()
+    })
+  })
+
   it('checks pull request tools the same way', () => {
     const create = (tool_input: Record<string, string>, branch = 'fix/a') =>
       check(

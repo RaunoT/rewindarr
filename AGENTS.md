@@ -32,7 +32,7 @@ The same checks run on their own: lint-staged and commitlint on commit, the test
 - PR descriptions follow `.github/pull_request_template.md`: a summary, a test plan with the URL paths to check, and for UI changes a before/after table. `gh` can't upload files, so name each file in the table's cells; the maintainer drags them in on GitHub.
 - Releases are automated by semantic-release: pre-releases from `develop`, releases from `main`, with a backmerge from `main` to `develop`. `feat` bumps minor; `fix`, `ui`, `perf`, `build`, `ci`, `revert` and `refactor` bump patch; `docs`, `chore`, `style` and `test` do not release. Never edit versions or changelogs by hand.
 - The branch rules require the checks `Lint & test build` and `Publish image and pre-release` by job name. Renaming or splitting those jobs leaves every PR waiting, so keep the names when editing workflows.
-- Merging is the maintainer's call. Merge only when asked, as a squash with the subject `<PR title> (#N)`.
+- Merging is the maintainer's call. Merge only when asked and once the required checks have passed, as a squash with the subject `<PR title> (#N)`. The maintainer's account can merge past the branch rules, so a failing PR is not held back by them.
 
 ## Architecture
 
@@ -61,7 +61,7 @@ Pin anything at the top of the screen with `top-(--page-top)`, not `top-4`. iOS 
 - Do not promise response times, support or fixes in docs, templates or replies. One person maintains the project in their free time.
 - Keep commit messages, PR descriptions and docs plain and concise.
 
-For Claude Code, `.claude/settings.json` backs these with permission rules and a hook (`.github/scripts/agent-guard.mjs`) that stops skipped hooks, attribution, pushes to `develop` or `main` and PRs against `main`.
+For Claude Code, `.claude/settings.json` backs these with permission rules and a hook (`.github/scripts/agent-guard.mjs`) that stops skipped hooks, attribution, pushes to `develop` or `main`, PRs against `main` and merges before the required checks have passed.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
