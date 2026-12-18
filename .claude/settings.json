@@ -19,12 +19,12 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "^(Bash|mcp__.*__pull_request_(create|update))$",
+        "matcher": "^(Bash|mcp__.*__pull_request_(create|update|merge))$",
         "hooks": [
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/.github/scripts/agent-guard.mjs\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       }
