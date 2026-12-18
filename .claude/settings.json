@@ -1,0 +1,44 @@
+{
+  "attribution": { "commit": "", "pr": "" },
+  "permissions": {
+    "deny": [
+      "Read(/.env*.local)",
+      "Read(/config/auth-secret)",
+      "Edit(/pnpm-lock.yaml)"
+    ],
+    "ask": [
+      "Bash(gh pr merge*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|mcp__.*__pull_request_(create|update))$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.github/scripts/agent-guard.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.github/scripts/agent-stop-check.mjs\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

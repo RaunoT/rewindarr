@@ -11,6 +11,10 @@ export default defineConfig({
     environment: 'node',
     // Worker threads start faster than the default child processes
     pool: 'threads',
-    include: ['src/**/*.test.ts', 'messages/**/*.test.ts'],
+    include: [
+      'src/**/*.test.ts',
+      'messages/**/*.test.ts',
+      '.github/scripts/**/*.test.ts',
+    ],
   },
 })

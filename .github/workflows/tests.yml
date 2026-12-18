@@ -2,8 +2,10 @@ name: Tests
 
 on:
   pull_request:
+    # '*' stops at a slash, so it would skip pull requests stacked on a branch
+    # named type(scope)/description
     branches:
-      - '*'
+      - '**'
 
 concurrency:
   group: tests-${{ github.ref }}
