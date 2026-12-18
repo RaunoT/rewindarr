@@ -315,13 +315,11 @@ export function createStoryMusicController({
       })
     }
 
-    if (
-      !(
-        !player.audio.paused &&
-        player.fade !== null &&
-        player.fadeTarget === VOLUME
-      )
-    ) {
+    if (!(
+      !player.audio.paused &&
+      player.fade !== null &&
+      player.fadeTarget === VOLUME
+    )) {
       fadeTo(player, VOLUME)
     }
   }
