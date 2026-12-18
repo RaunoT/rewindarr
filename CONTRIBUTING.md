@@ -83,35 +83,13 @@ To try your changes in the production image, run `docker compose up --build`. Th
    cd ../rewindarr-mock && pnpm install
    ```
 
-   Save this as `config/settings.json` there, then start it with `pnpm dev -p 3001` and sign in. If your `.env.local` sets `NEXTAUTH_URL` or `NEXT_PUBLIC_SITE_URL`, remove them from the copy:
+   Copy the mock settings there, then start it with `pnpm dev -p 3001` and sign in. If your `.env.local` sets `NEXTAUTH_URL` or `NEXT_PUBLIC_SITE_URL`, remove them from the copy:
 
-   ```json
-   {
-     "connection": {
-       "statisticsSource": "tautulli",
-       "tautulliUrl": "http://localhost:8787",
-       "tautulliApiKey": "mock",
-       "plexUrl": "http://localhost:32400",
-       "seerrUrl": "http://localhost:8787",
-       "seerrApiKey": "mock",
-       "complete": true
-     },
-     "general": {
-       "activeLibraries": ["movies", "shows", "music"],
-       "activeExternalLinks": ["seerrStatus"],
-       "complete": true
-     },
-     "rewind": {
-       "period": "calendarYear",
-       "releaseDate": "11-01",
-       "complete": true
-     },
-     "dashboard": { "complete": true },
-     "activity": { "complete": true },
-     "history": { "complete": true },
-     "setupComplete": true
-   }
+   ```bash
+   mkdir -p config && cp .github/scripts/mock-settings.json config/settings.json
    ```
+
+   `bash .github/scripts/worktree-setup.sh` does the install and the copy in one go for any new worktree. To sign in without a Plex account, as one of the mock's own users, see `.github/scripts/mint-session.mjs`.
 
    The home page announces the new year's Rewind from its release date to the end of January, so take the screenshots between July and January, with `releaseDate` (MM-DD) set to a day before today. The mock's history goes back 400 days, which gives the Rewind tile its earlier years menu.
 
@@ -126,12 +104,11 @@ To try your changes in the production image, run `docker compose up --build`. Th
 Run these and fix anything they report. The same checks run on every pull request.
 
 ```bash
-pnpm lint:all
-pnpm test
+pnpm check
 pnpm build
 ```
 
-`pnpm lint:all` runs oxlint, the TypeScript check, Stylelint and an oxfmt check, and `pnpm lint:all:fix` fixes what it can. In VS Code, the recommended Oxc extension formats on save, and the TypeScript 7 extension gives the editor the same type checker as `tsc`.
+`pnpm check` runs `pnpm lint:all` and the tests. A commit hook already lints the files you commit and a push hook runs the tests, so most of this has passed by the time you push. `pnpm lint:all` runs oxlint, the TypeScript check, Stylelint and an oxfmt check, and `pnpm lint:all:fix` fixes what it can. In VS Code, the recommended Oxc extension formats on save, and the TypeScript 7 extension gives the editor the same type checker as `tsc`.
 
 Fill in the pull request template. For UI changes, add before and after screenshots, at phone and desktop widths where the layout differs. When the change moves or needs interaction, such as animations, transitions or multi-step flows, add a short recording too (MP4 under 10 MB). Drag the files into the description on GitHub.
 

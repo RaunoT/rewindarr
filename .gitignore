@@ -54,4 +54,6 @@ config/rewind-music*
 config/auth-secret
 
 # claude
-.claude
+.claude/*
+!.claude/settings.json
+!.claude/skills/

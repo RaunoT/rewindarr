@@ -15,6 +15,7 @@
     "lint:css": "stylelint --cache \"**/*.css\"",
     "lint:all": "pnpm lint && pnpm lint:types && pnpm lint:css && pnpm format:check",
     "lint:all:fix": "oxlint --fix && pnpm lint:types && stylelint --cache --fix \"**/*.css\" && pnpm format",
+    "check": "pnpm lint:all && pnpm test",
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "oxfmt",
