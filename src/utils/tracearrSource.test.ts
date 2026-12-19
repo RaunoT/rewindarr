@@ -394,6 +394,37 @@ describe('getServerUser', () => {
   })
 })
 
+describe('getMediaServer', () => {
+  beforeEach(() => {
+    const settings = cloneDeep(DEFAULT_SETTINGS)
+
+    settings.connection.mediaServerType = 'jellyfin'
+    settings.connection.jellyfinUrl = 'http://jellyfin:8096'
+    vi.mocked(getSettings).mockReturnValue(settings)
+    vi.mocked(fetchMediaServerId).mockResolvedValue('server')
+  })
+
+  it("links to Jellyfin's public URL, and asks its own URL for the ID", async () => {
+    getSettings().connection.jellyfinPublicUrl = 'https://jellyfin.example.com'
+
+    expect(await tracearrSource.getMediaServer()).toEqual({
+      type: 'jellyfin',
+      id: 'server',
+      url: 'https://jellyfin.example.com',
+    })
+    expect(fetchMediaServerId).toHaveBeenCalledWith(
+      'jellyfin',
+      'http://jellyfin:8096',
+    )
+  })
+
+  it('links to the URL Rewindarr uses without a public one', async () => {
+    expect(await tracearrSource.getMediaServer()).toMatchObject({
+      url: 'http://jellyfin:8096',
+    })
+  })
+})
+
 describe('checkPlexOwner', () => {
   const owner = {
     identityId: 'owner',

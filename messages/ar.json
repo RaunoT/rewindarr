@@ -221,6 +221,8 @@
       "optionalService": "{service} (اختياري)",
       "plexUrlHelp": "يضيف روابط تفتح العناوين في Plex، ويتيح لمالك خادم Tracearr غير المرتبط تسجيل الدخول",
       "jellyfinUrlHelp": "لتسجيل الدخول وللروابط التي تفتح العناوين في Jellyfin",
+      "publicUrl": "رابط عام (اختياري)",
+      "publicUrlHelp": "العنوان الذي تفتح فيه الروابط {service}، إن لم يكن الرابط أعلاه",
       "test": "اختبار",
       "testService": "اختبار {service}",
       "testing": "جارٍ الاختبار…",
