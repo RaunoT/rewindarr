@@ -76,8 +76,10 @@ export const DEFAULT_SETTINGS: Settings = {
     plexUrl: '',
     plexToken: '',
     jellyfinUrl: '',
+    jellyfinPublicUrl: '',
     seerrUrl: '',
     seerrApiKey: '',
+    seerrPublicUrl: '',
     complete: false,
   },
   general: {

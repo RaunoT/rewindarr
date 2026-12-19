@@ -114,4 +114,42 @@ describe('saveConnectionSettings', () => {
     expect(fileScheme).toMatchObject({ status: 'error' })
     expect(writeSettings).not.toHaveBeenCalled()
   })
+
+  it('rejects a public URL that is not HTTP(S), as links open it', async () => {
+    const seerr = await saveConnectionSettings(
+      initialState,
+      formDataFrom({
+        seerrUrl: 'http://seerr:5055',
+        seerrApiKey: 'seerr-key',
+        seerrPublicUrl: 'javascript:alert(1)',
+      }),
+    )
+    const jellyfin = await saveConnectionSettings(
+      initialState,
+      formDataFrom({ jellyfinPublicUrl: 'file:///etc/passwd' }),
+    )
+
+    expect(seerr).toMatchObject({ status: 'error' })
+    expect(jellyfin).toMatchObject({ status: 'error' })
+    expect(writeSettings).not.toHaveBeenCalled()
+  })
+
+  it('saves the public URLs next to the ones Rewindarr connects to', async () => {
+    const result = await saveConnectionSettings(
+      initialState,
+      formDataFrom({
+        seerrUrl: 'http://seerr:5055',
+        seerrApiKey: 'seerr-key',
+        seerrPublicUrl: ' https://seerr.example.com/ ',
+        jellyfinPublicUrl: 'https://jellyfin.example.com',
+      }),
+    )
+
+    expect(result).toMatchObject({ status: 'success' })
+    expect(vi.mocked(writeSettings).mock.calls[0][0].connection).toMatchObject({
+      seerrUrl: 'http://seerr:5055',
+      seerrPublicUrl: 'https://seerr.example.com',
+      jellyfinPublicUrl: 'https://jellyfin.example.com',
+    })
+  })
 })

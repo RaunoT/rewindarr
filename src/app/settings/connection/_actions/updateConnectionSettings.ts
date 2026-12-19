@@ -43,9 +43,11 @@ const baseSchema = z.object({
   tracearrOtherServerIds: z.array(z.string()),
   seerrUrl: httpUrl.optional().or(z.literal('')),
   seerrApiKey: z.string().optional(),
+  seerrPublicUrl: httpUrl.or(z.literal('')),
   mediaServerType: z.enum(['plex', 'jellyfin']),
   plexUrl: httpUrl.or(z.literal('')),
   jellyfinUrl: httpUrl.or(z.literal('')),
+  jellyfinPublicUrl: httpUrl.or(z.literal('')),
   plexToken: z.string().optional(),
   complete: z.boolean(),
 })

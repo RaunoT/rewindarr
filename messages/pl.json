@@ -221,6 +221,8 @@
       "optionalService": "{service} (opcjonalnie)",
       "plexUrlHelp": "Dodaje odnośniki do tytułów w Plex i umożliwia logowanie niepowiązanemu właścicielowi serwera Tracearr",
       "jellyfinUrlHelp": "Umożliwia logowanie i otwieranie tytułów w Jellyfin",
+      "publicUrl": "Publiczny URL (opcjonalny)",
+      "publicUrlHelp": "Adres, pod którym linki otwierają {service}, jeśli inny niż URL powyżej",
       "test": "Sprawdź połączenie",
       "testService": "Sprawdź połączenie z {service}",
       "testing": "Sprawdzanie połączenia…",

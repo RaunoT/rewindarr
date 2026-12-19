@@ -23,7 +23,7 @@ import {
 import { SourceMediaData } from './getMediaAdditionalData'
 import getSettings from './getSettings'
 import { fetchMediaServerId } from './mediaServer'
-import { getMediaServerUrl } from './mediaServerName'
+import { getMediaServerLinkUrl, getMediaServerUrl } from './mediaServerName'
 import {
   createPlayStats,
   filterPlays,
@@ -51,7 +51,9 @@ async function getMediaServer(): Promise<MediaServer | null> {
 
   const serverId = fetched ?? (await getSnapshot(key, isString))
 
-  return serverId ? { type, id: serverId, url } : null
+  return serverId
+    ? { type, id: serverId, url: getMediaServerLinkUrl(connection) }
+    : null
 }
 
 async function getServerUser(userId: string): Promise<ServerMembership> {
