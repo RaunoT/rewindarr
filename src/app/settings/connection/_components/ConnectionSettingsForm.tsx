@@ -346,6 +346,22 @@ export default function ConnectionSettingsForm({
             </span>
           </label>
         </ConnectionTest>
+        <label className={clsx('input-wrapper', { hidden: !isJellyfin })}>
+          <input
+            key={`jellyfin-public-url-${connectionSettings.jellyfinPublicUrl}`}
+            type='url'
+            className='input'
+            placeholder='https://jellyfin.example.com'
+            name='jellyfinPublicUrl'
+            defaultValue={connectionSettings.jellyfinPublicUrl}
+          />
+          <span className='label'>
+            <span className='label-wrapper'>{t('Connection.publicUrl')}</span>
+            <small>
+              {t('Connection.publicUrlHelp', { service: mediaServerName })}
+            </small>
+          </span>
+        </label>
       </section>
       <section className='group-settings group'>
         <h2 className='heading-settings'>
@@ -386,6 +402,20 @@ export default function ConnectionSettingsForm({
             </span>
           </label>
         </ConnectionTest>
+        <label className='input-wrapper'>
+          <input
+            key={`seerr-public-url-${connectionSettings.seerrPublicUrl}`}
+            type='url'
+            className='input'
+            placeholder='https://seerr.example.com'
+            name='seerrPublicUrl'
+            defaultValue={connectionSettings.seerrPublicUrl}
+          />
+          <span className='label'>
+            <span className='label-wrapper'>{t('Connection.publicUrl')}</span>
+            <small>{t('Connection.publicUrlHelp', { service: 'Seerr' })}</small>
+          </span>
+        </label>
       </section>
     </SettingsForm>
   )

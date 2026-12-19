@@ -16,11 +16,15 @@ export function readConnectionForm(formData: FormData): ConnectionSettings {
     ) as string[],
     seerrUrl: normalizeUrl(formData.get('seerrUrl') as string),
     seerrApiKey: formData.get('seerrApiKey') as string,
+    seerrPublicUrl: normalizeUrl(formData.get('seerrPublicUrl') as string),
     // Tautulli only tracks Plex. Tracearr's is set from the chosen server.
     mediaServerType: getSettings().connection.mediaServerType,
     plexUrl: normalizeUrl(formData.get('plexUrl') as string),
     plexToken: ((formData.get('plexToken') as string | null) ?? '').trim(),
     jellyfinUrl: normalizeUrl(formData.get('jellyfinUrl') as string),
+    jellyfinPublicUrl: normalizeUrl(
+      formData.get('jellyfinPublicUrl') as string,
+    ),
     complete: true,
   }
 }

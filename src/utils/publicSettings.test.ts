@@ -35,6 +35,19 @@ describe('toPublicSettings', () => {
     expect(settings.general.excludedUsers).toEqual(['42', '99'])
   })
 
+  it("gives Seerr's public URL for links, so its internal one stays on the server", () => {
+    const settings = cloneDeep(DEFAULT_SETTINGS)
+
+    settings.connection.seerrUrl = 'http://seerr:5055'
+    settings.connection.seerrApiKey = 'secret-seerr-key'
+    settings.connection.seerrPublicUrl = 'https://seerr.example.com'
+
+    expect(toPublicSettings(settings).connection).toMatchObject({
+      seerrUrl: 'https://seerr.example.com',
+      isSeerrActive: true,
+    })
+  })
+
   it('reports Seerr as inactive when either url or api key is missing', () => {
     const settings = cloneDeep(DEFAULT_SETTINGS)
 

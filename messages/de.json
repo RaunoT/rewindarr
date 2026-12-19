@@ -221,6 +221,8 @@
       "optionalService": "{service} (optional)",
       "plexUrlHelp": "Fügt Links hinzu, die Titel in Plex öffnen, und ermöglicht die Anmeldung für einen nicht verknüpften Tracearr-Serverbesitzer",
       "jellyfinUrlHelp": "Für die Anmeldung und für Links, die Titel in Jellyfin öffnen",
+      "publicUrl": "Öffentliche URL (optional)",
+      "publicUrlHelp": "Die Adresse, unter der Links {service} öffnen, falls sie nicht die URL oben ist",
       "test": "Testen",
       "testService": "{service} testen",
       "testing": "Wird getestet…",
