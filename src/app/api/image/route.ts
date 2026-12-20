@@ -7,8 +7,6 @@ import { getUpstreamImageUrl, isAllowedRedirect } from '@/utils/imageUpstream'
 const UPSTREAM_TIMEOUT = 15 * 1000
 const MAX_REDIRECTS = 3
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024
-// Where plex.tv sends accounts without a picture: a generated coloured letter
-const PLEX_DEFAULT_AVATAR = /plex\.tv\/avatars\/[0-9a-f]{6}\//i
 
 type UpstreamImage = {
   response: Response
@@ -127,16 +125,9 @@ export async function GET(request: Request) {
 
     markHostUp(imageHost)
 
-    const { response, url } = image
+    const { response } = image
     const contentType = response.headers.get('content-type') || ''
     const contentLength = Number(response.headers.get('content-length'))
-
-    // The app draws its own initials for these, so it's treated as no picture
-    if (PLEX_DEFAULT_AVATAR.test(url)) {
-      await response.body?.cancel()
-
-      return new Response('[IMAGE PROXY] - No picture set', { status: 404 })
-    }
 
     if (
       !response.ok ||
