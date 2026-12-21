@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   getDueReleaseYear,
   getNextReleaseEmailTime,
+  getSendableReleaseYear,
   isReleaseEmailOn,
   RELEASE_EMAIL_HOUR,
 } from './rewindReleaseSchedule'
@@ -97,5 +98,21 @@ describe('isReleaseEmailOn', () => {
         rewind: { ...on.rewind, isReleaseEmailActive: false },
       }),
     ).toBe(false)
+  })
+})
+
+describe('getSendableReleaseYear', () => {
+  it('is the edition from its send time for two months', () => {
+    expect(getSendableReleaseYear(SETTINGS, new Date(2026, 11, 1, 8))).toBe(
+      null,
+    )
+    expect(
+      getSendableReleaseYear(
+        SETTINGS,
+        new Date(2026, 11, 1, RELEASE_EMAIL_HOUR),
+      ),
+    ).toBe(2026)
+    expect(getSendableReleaseYear(SETTINGS, new Date(2027, 0, 31))).toBe(2026)
+    expect(getSendableReleaseYear(SETTINGS, new Date(2027, 1, 1))).toBeNull()
   })
 })

@@ -1,17 +1,10 @@
 'use client'
 
+import ConfirmDialog from '@/components/ConfirmDialog'
 import { getLeavingPath, setLeaveGuard } from '@/utils/unsavedChanges'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import {
-  Button,
-  Dialog,
-  Heading,
-  Modal,
-  ModalOverlay,
-  Text,
-} from 'react-aria-components'
 
 type Props = {
   isActive: boolean
@@ -107,42 +100,15 @@ export default function LeaveGuard({ isActive }: Props) {
   }
 
   return (
-    <ModalOverlay
+    // Staying is the safe answer
+    <ConfirmDialog
       isOpen={!!pendingLeave}
-      onOpenChange={(isOpen) => !isOpen && setPendingLeave(null)}
-      isDismissable
-      className='sheet-overlay sm:items-center sm:justify-center sm:p-4'
-    >
-      <Modal className='glass-sheet sheet sheet--dialog'>
-        <Dialog role='alertdialog' className='flex flex-col gap-6 outline-none'>
-          <div className='grid gap-2'>
-            <Heading slot='title' className='text-lg font-semibold'>
-              {t('leaveTitle')}
-            </Heading>
-            <Text
-              slot='description'
-              elementType='p'
-              className='text-sm text-neutral-300'
-            >
-              {t('leaveDescription')}
-            </Text>
-          </div>
-          <div className='flex gap-3'>
-            <Button
-              className='data-focus-visible:focus-ring flex-1 rounded-full px-6 py-2.5 font-semibold ring-1 ring-white/20 transition-colors ring-inset hover:bg-white/10'
-              onPress={() => setPendingLeave(null)}
-              // Staying is the safe answer, so Enter gives it
-              // oxlint-disable-next-line jsx-a11y/no-autofocus
-              autoFocus
-            >
-              {t('stay')}
-            </Button>
-            <Button className='button flex-1' onPress={leave}>
-              {t('leave')}
-            </Button>
-          </div>
-        </Dialog>
-      </Modal>
-    </ModalOverlay>
+      title={t('leaveTitle')}
+      description={t('leaveDescription')}
+      cancelLabel={t('stay')}
+      confirmLabel={t('leave')}
+      onCancel={() => setPendingLeave(null)}
+      onConfirm={leave}
+    />
   )
 }

@@ -22,6 +22,13 @@ import SettingsSaveButton from './SettingsSaveButton'
 const LoadedFieldsContext = createContext<(container: Element) => void>(
   () => {},
 )
+const UnsavedChangesContext = createContext(false)
+
+// Whether the form has changes that aren't saved, for actions that go by
+// the saved settings
+export function useHasUnsavedChanges(): boolean {
+  return useContext(UnsavedChangesContext)
+}
 
 // For fields that are read after the form shows, inside the element the ref
 // is on: called from the component that renders them once they're there, so
@@ -137,7 +144,9 @@ export default function SettingsForm({
       >
         <div className='grid gap-4'>
           <LoadedFieldsContext value={markLoaded}>
-            {children}
+            <UnsavedChangesContext value={hasUnsavedChanges}>
+              {children}
+            </UnsavedChangesContext>
           </LoadedFieldsContext>
           {!hideSubmit && (
             // With unsaved changes it stays in sight at the bottom of the

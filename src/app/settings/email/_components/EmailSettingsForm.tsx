@@ -16,7 +16,7 @@ import { getNextSendTime, MAX_MONTH_DAY } from '@/utils/newsletterSchedule'
 import type { RewindEmailsRun } from '@/utils/rewindRelease'
 import { useFormatter, useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { useActionState, useState, useSyncExternalStore } from 'react'
+import { Suspense, useActionState, useState, useSyncExternalStore } from 'react'
 import { Switch } from 'react-aria-components'
 import SettingsForm from '../../_components/SettingsForm'
 import { INVITE_OFFERED_FIELD } from '../_actions/emailForm'
@@ -25,6 +25,8 @@ import saveEmailSettings from '../_actions/updateEmailSettings'
 import EmailTest from './EmailTest'
 import EmailTryIt from './EmailTryIt'
 import EmailUsers from './EmailUsers'
+import InviteSendNow from './InviteSendNow'
+import { InviteSendDone } from './useInviteSend'
 
 export type EmailFormSettings = Omit<
   EmailSettings,
@@ -41,6 +43,11 @@ export type InviteStatus = {
   // ISO 8601
   nextTime: string
   lastRun: RewindEmailsRun | null
+  // The edition whose invites can be sent now, while they're on as saved and
+  // the edition is new, else null
+  sendYear: number | null
+  // Who got its invite, by user ID, with when (ISO 8601)
+  sent: Record<string, string>
 }
 
 type Props = {
@@ -108,6 +115,10 @@ export default function EmailSettingsForm({
   )
   const isInviteOnLoad = invite.canInvite && invite.isActive
   const [isInviteActive, setIsInviteActive] = useState(isInviteOnLoad)
+  // As the sends from the form leave them, until the page is read again
+  const [shownInvite, setShownInvite] = useState(invite)
+  const [inviteSent, setInviteSent] = useState(invite.sent)
+  const [inviteLastRun, setInviteLastRun] = useState(invite.lastRun)
   const [frequency, setFrequency] = useState<NewsletterFrequency>(
     settings.newsletterFrequency,
   )
@@ -129,6 +140,25 @@ export default function EmailSettingsForm({
   // The address the admin opened the settings from, until another is saved
   const origin = useSyncExternalStore(subscribe, getOrigin, () => '')
   const appUrl = emailSettings.appUrl || (siteUrl ? '' : origin)
+  // Sending needs them on as saved, and still on in the form
+  const sendYear = isInviteActive ? invite.sendYear : null
+
+  if (invite !== shownInvite) {
+    setShownInvite(invite)
+    setInviteSent(invite.sent)
+    setInviteLastRun(invite.lastRun)
+  }
+
+  function handleInviteSent({ sent, lastRun }: InviteSendDone) {
+    if (sent) {
+      setInviteSent(sent)
+    }
+
+    if (lastRun !== undefined) {
+      setInviteLastRun(lastRun)
+    }
+  }
+
   const sectionOptions = NEWSLETTER_SECTIONS.map((section) => ({
     value: section,
     label: t(`sections.${section}`),
@@ -486,32 +516,42 @@ export default function EmailSettingsForm({
                     }),
                   })}
                 </p>
-                {invite.lastRun && (
+                {sendYear !== null && (
+                  <Suspense>
+                    <InviteSendNow
+                      recipients={recipients}
+                      year={sendYear}
+                      sent={inviteSent}
+                      onSent={handleInviteSent}
+                    />
+                  </Suspense>
+                )}
+                {inviteLastRun && (
                   <p
                     className={
-                      invite.lastRun.error || invite.lastRun.failed
+                      inviteLastRun.error || inviteLastRun.failed
                         ? 'text-danger'
                         : 'text-neutral-400'
                     }
                   >
-                    {invite.lastRun.error
+                    {inviteLastRun.error
                       ? t('lastRunError', {
-                          date: format.dateTime(new Date(invite.lastRun.at), {
+                          date: format.dateTime(new Date(inviteLastRun.at), {
                             dateStyle: 'medium',
                             timeStyle: 'short',
                             timeZone,
                           }),
-                          error: t(invite.lastRun.error),
+                          error: t(inviteLastRun.error),
                         })
                       : t('lastRun', {
-                          date: format.dateTime(new Date(invite.lastRun.at), {
+                          date: format.dateTime(new Date(inviteLastRun.at), {
                             dateStyle: 'medium',
                             timeStyle: 'short',
                             timeZone,
                           }),
-                          sent: invite.lastRun.sent,
-                          failed: invite.lastRun.failed,
-                          skipped: invite.lastRun.skipped,
+                          sent: inviteLastRun.sent,
+                          failed: inviteLastRun.failed,
+                          skipped: inviteLastRun.skipped,
                         })}
                   </p>
                 )}
@@ -544,6 +584,11 @@ export default function EmailSettingsForm({
           // Not once a save elsewhere left no release day to send them on
           isInviteActive={invite.canInvite && isInviteActive}
           isInviteOnLoad={isInviteOnLoad}
+          invite={
+            sendYear === null
+              ? null
+              : { year: sendYear, sent: inviteSent, onSent: handleInviteSent }
+          }
         />
       </section>
     </SettingsForm>
