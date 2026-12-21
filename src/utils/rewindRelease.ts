@@ -314,8 +314,11 @@ async function getAskedYear(
 }
 
 // The edition's invite, now, to everyone on the list, whether or not they
-// got it: for an edition that was out before the invites were turned on
+// got it: for an edition that was out before the invites were turned on.
+// Only to the users the admin confirmed, so someone put on the list after
+// the confirmation showed isn't emailed without having been named.
 export async function sendAllInvites(
+  confirmedIds: string[],
   now: Date = new Date(),
 ): Promise<InviteReport> {
   const settings = getSettings()
@@ -326,7 +329,11 @@ export async function sendAllInvites(
   }
 
   return withLock(async () => {
-    const report = await sendInvites(settings, year)
+    const report = await sendInvites(settings, year, (recipients) =>
+      recipients
+        .filter(({ id }) => confirmedIds.includes(id))
+        .map(({ id }) => id),
+    )
 
     await recordRun(year, report)
 

@@ -3,7 +3,8 @@
 import ConfirmDialog from '@/components/ConfirmDialog'
 import type { EmailRecipient } from '@/utils/emailRecipients'
 import { useFormatter, useTranslations } from 'next-intl'
-import { use, useState } from 'react'
+import { use, useId, useState } from 'react'
+import { useHasUnsavedChanges } from '../../_components/SettingsForm'
 import { sendInvitesNow } from '../_actions/sendEmails'
 import useInviteSend, { InviteSendDone } from './useInviteSend'
 
@@ -29,6 +30,10 @@ export default function InviteSendNow({
   const recipients = use(request)
   const [isAsking, setIsAsking] = useState(false)
   const { isSending, send } = useInviteSend(onSent)
+  // The send goes by the saved list, so an unsaved change to it would be
+  // left out
+  const hasUnsavedChanges = useHasUnsavedChanges()
+  const unsavedId = useId()
   // Who the send goes to, worked out the same way as on the server
   const listed =
     recipients?.filter(({ address, isInvited }) => address && isInvited) ?? []
@@ -43,10 +48,16 @@ export default function InviteSendNow({
         type='button'
         className='button button-sm button--glass'
         onClick={() => setIsAsking(true)}
-        disabled={isSending}
+        disabled={isSending || hasUnsavedChanges}
+        aria-describedby={hasUnsavedChanges ? unsavedId : undefined}
       >
         {isSending ? t('sending') : t('sendNow')}
       </button>
+      {hasUnsavedChanges && (
+        <p id={unsavedId} className='text-neutral-400'>
+          {t('sendNowUnsaved')}
+        </p>
+      )}
       <ConfirmDialog
         isOpen={isAsking}
         title={t('sendNowTitle', { year })}
@@ -56,7 +67,7 @@ export default function InviteSendNow({
         onCancel={() => setIsAsking(false)}
         onConfirm={() => {
           setIsAsking(false)
-          send(sendInvitesNow)
+          send(() => sendInvitesNow(listed.map(({ id }) => id)))
         }}
       >
         {/* By name, with who's getting it again */}

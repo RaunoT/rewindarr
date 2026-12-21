@@ -438,6 +438,7 @@
       "sendNow": "Invia ora",
       "sendNowTitle": "Inviare gli inviti del {year}?",
       "sendNowDescription": "{count, plural, one {Questo utente riceve} other {Questi # utenti ricevono}} un'email con un link al proprio Rewind:",
+      "sendNowUnsaved": "Salva le modifiche prima di inviare",
       "cancel": "Annulla",
       "send": "Invia",
       "inviteSend": "Invia invito",

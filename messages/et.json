@@ -438,6 +438,7 @@
       "sendNow": "Saada kohe",
       "sendNowTitle": "Kas saata {year}. aasta kutsed?",
       "sendNowDescription": "{count, plural, one {See kasutaja saab} other {Need # kasutajat saavad}} meili lingiga oma Rewindile:",
+      "sendNowUnsaved": "Salvesta muudatused enne saatmist",
       "cancel": "Tühista",
       "send": "Saada",
       "inviteSend": "Saada kutse",

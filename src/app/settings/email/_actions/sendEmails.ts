@@ -150,13 +150,20 @@ async function toInviteResult(
   }
 }
 
-// The latest Rewind's invite to everyone on the list
-export async function sendInvitesNow(): Promise<InviteActionResult> {
-  if (!(await canManageEmail())) {
+// The latest Rewind's invite to everyone on the list, of the users the
+// confirmation named
+export async function sendInvitesNow(
+  userIds: string[],
+): Promise<InviteActionResult> {
+  if (
+    !(await canManageEmail()) ||
+    !Array.isArray(userIds) ||
+    !userIds.every((id) => typeof id === 'string')
+  ) {
     return deny()
   }
 
-  return toInviteResult(await sendAllInvites())
+  return toInviteResult(await sendAllInvites(userIds))
 }
 
 // The latest Rewind's invite to one user on the list, again if they got it

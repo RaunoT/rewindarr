@@ -438,6 +438,7 @@
       "sendNow": "Send now",
       "sendNowTitle": "Send the {year} invites?",
       "sendNowDescription": "{count, plural, one {This user gets} other {These # users get}} an email with a link to their Rewind:",
+      "sendNowUnsaved": "Save your changes before sending",
       "cancel": "Cancel",
       "send": "Send",
       "inviteSend": "Send invite",

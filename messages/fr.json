@@ -438,6 +438,7 @@
       "sendNow": "Envoyer maintenant",
       "sendNowTitle": "Envoyer les invitations {year} ?",
       "sendNowDescription": "{count, plural, one {Cet utilisateur reçoit} other {Ces # utilisateurs reçoivent}} un e-mail avec un lien vers son Rewind :",
+      "sendNowUnsaved": "Enregistrez vos modifications avant d'envoyer",
       "cancel": "Annuler",
       "send": "Envoyer",
       "inviteSend": "Envoyer l'invitation",

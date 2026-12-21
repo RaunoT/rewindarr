@@ -136,7 +136,7 @@ describe('sendAllInvites', () => {
   it('sends an edition that was passed over', async () => {
     save({ handledYear: 2026, lastRun: null })
 
-    const report = await sendAllInvites(RELEASED)
+    const report = await sendAllInvites(['1', '4'], RELEASED)
 
     expect(report.status).toBe('done')
     expect(sendRewindEmails).toHaveBeenCalledWith(settings, ['1', '4'])
@@ -149,7 +149,7 @@ describe('sendAllInvites', () => {
       sent: { year: 2026, users: { 1: '2026-12-01T09:00:00.000Z' } },
     })
 
-    await sendAllInvites(RELEASED)
+    await sendAllInvites(['1', '4'], RELEASED)
 
     const state = await readRewindEmailsState()
 
@@ -158,8 +158,15 @@ describe('sendAllInvites', () => {
     expect(state.lastRun).toMatchObject({ year: 2026, sent: 2 })
   })
 
+  it('sends only to the users the confirmation named', async () => {
+    await sendAllInvites(['4', '2'], RELEASED)
+
+    // 1 wasn't named, and 2 isn't on the list
+    expect(sendRewindEmails).toHaveBeenCalledWith(settings, ['4'])
+  })
+
   it('refuses once the edition is two months old', async () => {
-    expect(await sendAllInvites(new Date(2027, 1, 2))).toEqual({
+    expect(await sendAllInvites(['1', '4'], new Date(2027, 1, 2))).toEqual({
       status: 'error',
       error: 'invitesClosed',
     })
@@ -168,7 +175,7 @@ describe('sendAllInvites', () => {
   it('refuses while the invites are off', async () => {
     settings.rewind.isReleaseEmailActive = false
 
-    expect(await sendAllInvites(RELEASED)).toEqual({
+    expect(await sendAllInvites(['1', '4'], RELEASED)).toEqual({
       status: 'error',
       error: 'invitesOff',
     })
@@ -184,12 +191,12 @@ describe('sendAllInvites', () => {
         }),
     )
 
-    const first = sendAllInvites(RELEASED)
+    const first = sendAllInvites(['1', '4'], RELEASED)
 
     // Once the first is sending
     await vi.waitFor(() => expect(sendRewindEmails).toHaveBeenCalled())
 
-    expect(await sendAllInvites(RELEASED)).toEqual({
+    expect(await sendAllInvites(['1', '4'], RELEASED)).toEqual({
       status: 'error',
       error: 'invitesSending',
     })

@@ -438,6 +438,7 @@
       "sendNow": "Wyślij teraz",
       "sendNowTitle": "Wysłać zaproszenia na {year}?",
       "sendNowDescription": "{count, plural, one {Ten użytkownik otrzyma} few {Ci # użytkownicy otrzymają} many {Tych # użytkowników otrzyma} other {Tych # użytkownika otrzyma}} e-mail z linkiem do swojego podsumowania Rewind:",
+      "sendNowUnsaved": "Zapisz zmiany przed wysłaniem",
       "cancel": "Anuluj",
       "send": "Wyślij",
       "inviteSend": "Wyślij zaproszenie",
