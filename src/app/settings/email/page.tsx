@@ -6,11 +6,13 @@ import { EmailRecipient, getEmailRecipients } from '@/utils/emailRecipients'
 import getSettings from '@/utils/getSettings'
 import { isMailServerSet, maskMailPassword } from '@/utils/mailer'
 import { readNewsletterState } from '@/utils/newsletter'
-import { readRewindEmailsState } from '@/utils/rewindRelease'
+import { getSentInvites, readRewindEmailsState } from '@/utils/rewindRelease'
 import {
   canSendReleaseEmails,
   getLatestReleaseYear,
   getNextReleaseEmailTime,
+  getSendableReleaseYear,
+  isReleaseEmailOn,
 } from '@/utils/rewindReleaseSchedule'
 import { Metadata } from 'next'
 import { getServerSession } from 'next-auth'
@@ -39,9 +41,15 @@ async function readRecipients(): Promise<EmailRecipient[] | null> {
 
 async function getInviteStatus(): Promise<InviteStatus> {
   const settings = getSettings()
-  const { handledYear, lastRun } = await readRewindEmailsState()
+  const state = await readRewindEmailsState()
+  const { handledYear, lastRun } = state
   const now = new Date()
   const isActive = settings.rewind.isReleaseEmailActive
+  // Sent with the saved settings, so only while they're on as saved
+  const sendYear =
+    isReleaseEmailOn(settings) && isMailServerSet(settings.email)
+      ? getSendableReleaseYear(settings, now)
+      : null
 
   return {
     canInvite: canSendReleaseEmails(settings),
@@ -55,6 +63,8 @@ async function getInviteStatus(): Promise<InviteStatus> {
       now,
     ).toISOString(),
     lastRun,
+    sendYear,
+    sent: sendYear === null ? {} : getSentInvites(state, sendYear),
   }
 }
 

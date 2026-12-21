@@ -1,13 +1,15 @@
+import { Settings } from '@/types/settings'
 import fs from 'fs/promises'
 import path from 'path'
-import { getEmailRecipients } from './emailRecipients'
-import { SendError, sendRewindEmails } from './emailSend'
+import { EmailRecipient, getEmailRecipients } from './emailRecipients'
+import { SendError, SendReport, sendRewindEmails } from './emailSend'
 import { getErrorCode, replaceFile } from './files'
 import getSettings from './getSettings'
 import { isMailServerSet } from './mailer'
 import {
   getDueReleaseYear,
   getLatestReleaseYear,
+  getSendableReleaseYear,
   isReleaseEmailOn,
   ReleaseSettings,
 } from './rewindReleaseSchedule'
@@ -28,14 +30,27 @@ export type RewindEmailsRun = {
   error?: SendError
 }
 
+// Who got an edition's invite, by user ID, with when (ISO 8601)
+export type RewindInvitesSent = {
+  year: number
+  users: Record<string, string>
+}
+
 type RewindEmailsState = {
   // The last edition whose invites went out, or were passed over because the
   // emails were turned on after it came out
   handledYear: number | null
   lastRun: RewindEmailsRun | null
+  // The latest edition's, for the settings to show. Null in files from
+  // before it was kept.
+  sent: RewindInvitesSent | null
 }
 
-const EMPTY_STATE: RewindEmailsState = { handledYear: null, lastRun: null }
+const EMPTY_STATE: RewindEmailsState = {
+  handledYear: null,
+  lastRun: null,
+  sent: null,
+}
 
 export async function readRewindEmailsState(): Promise<RewindEmailsState> {
   try {
@@ -86,10 +101,166 @@ export async function passOverReleasedRewind(
   })
 }
 
+// Who got the edition's invite, by user ID, with when
+export function getSentInvites(
+  state: RewindEmailsState,
+  year: number,
+): Record<string, string> {
+  return state.sent?.year === year ? state.sent.users : {}
+}
+
 const globalForRewindEmails = globalThis as typeof globalThis & {
   rewindarrRewindEmails?: { isRunning: boolean }
 }
 
+// Why the invites couldn't be sent when asked for, as a key of the
+// Settings.Email messages
+export type InviteSendError =
+  | SendError
+  | 'invitesOff'
+  | 'invitesClosed'
+  | 'invitesSending'
+
+export type InviteReport =
+  | Extract<SendReport, { status: 'done' }>
+  | { status: 'error'; error: InviteSendError }
+
+// One send at a time, whether it's the release day's or asked for, so a
+// second press or the release day mid-send doesn't email everyone twice
+async function withLock(
+  send: () => Promise<InviteReport>,
+): Promise<InviteReport> {
+  const lock = (globalForRewindEmails.rewindarrRewindEmails ??= {
+    isRunning: false,
+  })
+
+  if (lock.isRunning) {
+    return { status: 'error', error: 'invitesSending' }
+  }
+
+  lock.isRunning = true
+
+  try {
+    return await send()
+  } finally {
+    lock.isRunning = false
+  }
+}
+
+// Sends the edition's invite to everyone on the list, or the users picked
+// from it, and keeps who got it
+async function sendInvites(
+  settings: Settings,
+  year: number,
+  pick: (recipients: EmailRecipient[]) => string[] = (recipients) =>
+    recipients.map(({ id }) => id),
+): Promise<SendReport> {
+  const userIds = pick(
+    (await getEmailRecipients(settings)).filter(
+      ({ address, isInvited }) => address && isInvited,
+    ),
+  )
+
+  if (!userIds.length) {
+    return { status: 'done', outcomes: [] }
+  }
+
+  const report = await sendRewindEmails(settings, userIds)
+
+  if (report.status === 'done') {
+    const at = new Date().toISOString()
+    const gotIt = report.outcomes.filter(({ status }) => status === 'sent')
+
+    if (gotIt.length) {
+      // Read again, as a save can pass the edition over while it ran
+      const latest = await readRewindEmailsState()
+
+      await writeRewindEmailsState({
+        ...latest,
+        sent: {
+          year,
+          users: {
+            ...getSentInvites(latest, year),
+            ...Object.fromEntries(gotIt.map(({ userId }) => [userId, at])),
+          },
+        },
+      })
+    }
+  }
+
+  return report
+}
+
+// Keeps how a send for everyone went, and whether the edition's done with
+async function recordRun(year: number, report: SendReport) {
+  // Nothing went out, so it's tried again at the next check while the
+  // edition is new. While the history is read, that's expected.
+  if (report.status === 'error') {
+    if (report.error !== 'historyReading') {
+      console.error(
+        `[REWIND EMAILS] - Unable to send the invites (${report.error}), trying again later.`,
+      )
+      await writeRewindEmailsState({
+        ...(await readRewindEmailsState()),
+        lastRun: {
+          at: new Date().toISOString(),
+          year,
+          sent: 0,
+          failed: 0,
+          skipped: 0,
+          error: report.error,
+        },
+      })
+    }
+
+    return
+  }
+
+  const count = (status: string) =>
+    report.outcomes.filter((outcome) => outcome.status === status).length
+  const lastRun: RewindEmailsRun = {
+    at: new Date().toISOString(),
+    year,
+    sent: count('sent'),
+    failed: count('failed'),
+    skipped: count('skipped'),
+  }
+  const failures = report.outcomes.filter(
+    (outcome) => outcome.status === 'failed',
+  )
+
+  // As with the newsletter, an unreachable mail server is tried again, as
+  // nobody got one yet
+  if (
+    !lastRun.sent &&
+    failures.length &&
+    failures.every((outcome) => outcome.reason === 'mailUnableToConnect')
+  ) {
+    console.error(
+      `[REWIND EMAILS] - Unable to send any of ${lastRun.failed}, trying again later.`,
+    )
+    await writeRewindEmailsState({
+      ...(await readRewindEmailsState()),
+      lastRun,
+    })
+
+    return
+  }
+
+  console.log(
+    `[REWIND EMAILS] - Sent ${lastRun.sent}, failed ${lastRun.failed}, skipped ${lastRun.skipped}.`,
+  )
+
+  const latest = await readRewindEmailsState()
+
+  await writeRewindEmailsState({
+    ...latest,
+    handledYear: laterYear(latest.handledYear, year),
+    lastRun,
+  })
+}
+
+// On the release day
 export async function checkRewindRelease(now: Date = new Date()) {
   const settings = getSettings()
 
@@ -101,95 +272,91 @@ export async function checkRewindRelease(now: Date = new Date()) {
     return
   }
 
-  const state = await readRewindEmailsState()
-  const year = getDueReleaseYear(settings, state.handledYear, now)
-  const lock = (globalForRewindEmails.rewindarrRewindEmails ??= {
-    isRunning: false,
-  })
+  const year = getDueReleaseYear(
+    settings,
+    (await readRewindEmailsState()).handledYear,
+    now,
+  )
 
-  if (year === null || lock.isRunning) {
+  if (year === null) {
     return
   }
 
-  lock.isRunning = true
-
+  // While another send runs, it's checked again later
   try {
-    const recipients = await getEmailRecipients(settings)
-    const report = await sendRewindEmails(
-      settings,
-      recipients
-        .filter(({ address, isInvited }) => address && isInvited)
-        .map(({ id }) => id),
-    )
+    await withLock(async () => {
+      const report = await sendInvites(settings, year)
 
-    // Nothing went out, so it's tried again at the next check while the
-    // edition is new. While the history is read, that's expected.
-    if (report.status === 'error') {
-      if (report.error !== 'historyReading') {
-        console.error(
-          `[REWIND EMAILS] - Unable to send the invites (${report.error}), trying again later.`,
-        )
-        // Read again, as a save can pass the edition over while it ran
-        await writeRewindEmailsState({
-          ...(await readRewindEmailsState()),
-          lastRun: {
-            at: new Date().toISOString(),
-            year,
-            sent: 0,
-            failed: 0,
-            skipped: 0,
-            error: report.error,
-          },
-        })
-      }
+      await recordRun(year, report)
 
-      return
-    }
-
-    const count = (status: string) =>
-      report.outcomes.filter((outcome) => outcome.status === status).length
-    const lastRun: RewindEmailsRun = {
-      at: new Date().toISOString(),
-      year,
-      sent: count('sent'),
-      failed: count('failed'),
-      skipped: count('skipped'),
-    }
-    const failures = report.outcomes.filter(
-      (outcome) => outcome.status === 'failed',
-    )
-
-    // As with the newsletter, an unreachable mail server is tried again, as
-    // nobody got one yet
-    if (
-      !lastRun.sent &&
-      failures.length &&
-      failures.every((outcome) => outcome.reason === 'mailUnableToConnect')
-    ) {
-      console.error(
-        `[REWIND EMAILS] - Unable to send any of ${lastRun.failed}, trying again later.`,
-      )
-      await writeRewindEmailsState({
-        ...(await readRewindEmailsState()),
-        lastRun,
-      })
-
-      return
-    }
-
-    console.log(
-      `[REWIND EMAILS] - Sent ${lastRun.sent}, failed ${lastRun.failed}, skipped ${lastRun.skipped}.`,
-    )
-
-    const latest = await readRewindEmailsState()
-
-    await writeRewindEmailsState({
-      handledYear: laterYear(latest.handledYear, year),
-      lastRun,
+      return report
     })
   } catch (error) {
     console.error('[REWIND EMAILS] - Unable to send the invites!', error)
-  } finally {
-    lock.isRunning = false
   }
+}
+
+// The edition an invite can be sent for now, asked for by an admin, or why
+// not
+async function getAskedYear(
+  settings: Settings,
+  now: Date,
+): Promise<number | InviteSendError> {
+  if (!isReleaseEmailOn(settings)) {
+    return 'invitesOff'
+  }
+
+  if (!isMailServerSet(settings.email)) {
+    return 'mailServerMissing'
+  }
+
+  return getSendableReleaseYear(settings, now) ?? 'invitesClosed'
+}
+
+// The edition's invite, now, to everyone on the list, whether or not they
+// got it: for an edition that was out before the invites were turned on.
+// Only to the users the admin confirmed, so someone put on the list after
+// the confirmation showed isn't emailed without having been named.
+export async function sendAllInvites(
+  confirmedIds: string[],
+  now: Date = new Date(),
+): Promise<InviteReport> {
+  const settings = getSettings()
+  const year = await getAskedYear(settings, now)
+
+  if (typeof year !== 'number') {
+    return { status: 'error', error: year }
+  }
+
+  return withLock(async () => {
+    const report = await sendInvites(settings, year, (recipients) =>
+      recipients
+        .filter(({ id }) => confirmedIds.includes(id))
+        .map(({ id }) => id),
+    )
+
+    await recordRun(year, report)
+
+    return report
+  })
+}
+
+// The edition's invite to one user on the list, whether or not they got it,
+// for one that was lost
+export async function sendInvite(
+  userId: string,
+  now: Date = new Date(),
+): Promise<InviteReport> {
+  const settings = getSettings()
+  const year = await getAskedYear(settings, now)
+
+  if (typeof year !== 'number') {
+    return { status: 'error', error: year }
+  }
+
+  return withLock(() =>
+    sendInvites(settings, year, (recipients) =>
+      recipients.some(({ id }) => id === userId) ? [userId] : [],
+    ),
+  )
 }

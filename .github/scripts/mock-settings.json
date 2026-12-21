@@ -1,0 +1,25 @@
+{
+  "connection": {
+    "statisticsSource": "tautulli",
+    "tautulliUrl": "http://localhost:8787",
+    "tautulliApiKey": "mock",
+    "plexUrl": "http://localhost:32400",
+    "seerrUrl": "http://localhost:8787",
+    "seerrApiKey": "mock",
+    "complete": true
+  },
+  "general": {
+    "activeLibraries": ["movies", "shows", "music"],
+    "activeExternalLinks": ["seerrStatus"],
+    "complete": true
+  },
+  "rewind": {
+    "period": "calendarYear",
+    "releaseDate": "11-01",
+    "complete": true
+  },
+  "dashboard": { "complete": true },
+  "activity": { "complete": true },
+  "history": { "complete": true },
+  "setupComplete": true
+}

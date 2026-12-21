@@ -21,6 +21,8 @@ type Props<T extends ListUser> = {
   header?: ReactNode
   // What applies to the whole list, at its end
   footer?: ReactNode
+  // A line under the user's name, for a status of theirs
+  getDescription?: (user: T) => ReactNode
   // What follows the user's picture and name in their row
   children: (user: T) => ReactNode
 }
@@ -40,6 +42,7 @@ export default function UserSearchList<T extends ListUser>({
   emptyLabel,
   header,
   footer,
+  getDescription,
   children,
 }: Props<T>) {
   const t = useTranslations('Common')
@@ -131,7 +134,10 @@ export default function UserSearchList<T extends ListUser>({
             <div className='relative size-8 shrink-0 overflow-hidden rounded-full'>
               <Avatar src={user.thumb} name={user.name} sizes='2rem' />
             </div>
-            <span className='min-w-0 flex-1 truncate text-sm'>{user.name}</span>
+            <div className='min-w-0 flex-1'>
+              <span className='block truncate text-sm'>{user.name}</span>
+              {getDescription?.(user)}
+            </div>
             {children(user)}
           </li>
         ))}

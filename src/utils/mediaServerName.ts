@@ -35,6 +35,19 @@ export function getMediaServerUrl(
     : connection.plexUrl
 }
 
+// Where people open the media server, for links: Jellyfin's public URL when
+// Rewindarr reaches it at another address
+export function getMediaServerLinkUrl(
+  connection: Pick<
+    ConnectionSettings,
+    'mediaServerType' | 'plexUrl' | 'jellyfinUrl' | 'jellyfinPublicUrl'
+  >,
+): string {
+  return connection.mediaServerType === 'jellyfin'
+    ? connection.jellyfinPublicUrl || connection.jellyfinUrl
+    : connection.plexUrl
+}
+
 export function isMediaServerType(type: string): type is MediaServerType {
   return type in SERVER_NAMES
 }

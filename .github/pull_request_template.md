@@ -4,7 +4,7 @@
 
 ## Test plan
 
-- [ ] `pnpm lint:all`, `pnpm test` and `pnpm build` pass
+- [ ] `pnpm check` and `pnpm build` pass
 - [ ] <!-- The URL paths to open, what to click and any settings it needs -->
 
 ## Screenshots

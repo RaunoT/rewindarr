@@ -31,11 +31,16 @@ export type ConnectionSettings = {
   tracearrOtherServerIds: string[]
   seerrUrl?: string
   seerrApiKey?: string
+  // Where people open Seerr, for links, when Rewindarr reaches it at another
+  // address, such as a Docker hostname. Empty uses seerrUrl.
+  seerrPublicUrl: string
   mediaServerType: MediaServerType
   // For links that open an item in the server, and Jellyfin's for signing in.
   // Each server keeps its own, like the statistics sources.
   plexUrl: string
   jellyfinUrl: string
+  // Like seerrPublicUrl. Plex's links go through app.plex.tv, so it has none.
+  jellyfinPublicUrl: string
   // Optional, lets Rewind play theme songs from the Plex library
   plexToken?: string
   complete: boolean
@@ -229,6 +234,7 @@ export type PublicConnectionSettings = Pick<
   ConnectionSettings,
   'statisticsSource' | 'mediaServerType' | 'complete'
 > & {
+  // For links: Seerr's public URL, or its URL when it has none
   seerrUrl: string
   isSeerrActive: boolean
 }
