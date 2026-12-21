@@ -54,7 +54,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@commitlint/types": "^21.3.0",
     "@saithodev/semantic-release-backmerge": "^4.0.1",
-    "@semantic-release/exec": "^7.1.0",
+    "@semantic-release/exec": "^8.0.0",
     "@serwist/cli": "^9.6.0",
     "@serwist/next": "^9.6.0",
     "@stylistic/eslint-plugin": "^6.1.0",
