@@ -12,6 +12,15 @@ import {
   getLatestSendTime,
   getNewsletterPeriod,
 } from '@/utils/newsletterSchedule'
+import {
+  getSentInvites,
+  InviteReport,
+  readRewindEmailsState,
+  RewindEmailsRun,
+  sendInvite,
+  sendAllInvites,
+} from '@/utils/rewindRelease'
+import { getSendableReleaseYear } from '@/utils/rewindReleaseSchedule'
 import { getServerSession } from 'next-auth'
 import { getTranslations } from 'next-intl/server'
 import { readMailServerForm } from './emailForm'
@@ -20,6 +29,14 @@ export type SendActionResult = {
   status: 'success' | 'error'
   message: string
   outcomes?: SendOutcome[]
+}
+
+// After a Rewind invite send, for the form to show without reading the page
+// again, which would start its unsaved changes over
+export type InviteActionResult = SendActionResult & {
+  // Who got the edition's invite, by user ID, with when
+  sent?: Record<string, string>
+  lastRun?: RewindEmailsRun | null
 }
 
 async function deny(): Promise<SendActionResult> {
@@ -70,7 +87,9 @@ export async function sendTestEmail(
     : { status: 'error', message: t(result.error) }
 }
 
-async function toResult(report: SendReport): Promise<SendActionResult> {
+async function toResult(
+  report: SendReport | InviteReport,
+): Promise<SendActionResult> {
   const t = await getTranslations('Settings.Email')
 
   if (report.status === 'error') {
@@ -115,4 +134,38 @@ export async function sendNewsletterToMe(): Promise<SendActionResult> {
       fallbackAddress: session.user.email ?? undefined,
     }),
   )
+}
+
+async function toInviteResult(
+  report: InviteReport,
+): Promise<InviteActionResult> {
+  const settings = getSettings()
+  const year = getSendableReleaseYear(settings, new Date())
+  const state = await readRewindEmailsState()
+
+  return {
+    ...(await toResult(report)),
+    sent: year === null ? {} : getSentInvites(state, year),
+    lastRun: state.lastRun,
+  }
+}
+
+// The latest Rewind's invite to everyone on the list
+export async function sendInvitesNow(): Promise<InviteActionResult> {
+  if (!(await canManageEmail())) {
+    return deny()
+  }
+
+  return toInviteResult(await sendAllInvites())
+}
+
+// The latest Rewind's invite to one user on the list, again if they got it
+export async function sendInviteTo(
+  userId: string,
+): Promise<InviteActionResult> {
+  if (!(await canManageEmail())) {
+    return deny()
+  }
+
+  return toInviteResult(await sendInvite(userId))
 }

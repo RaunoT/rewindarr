@@ -35,10 +35,10 @@ export function getLatestReleaseYear(
 // off on the day, so they aren't sent months late
 const SEND_WINDOW_MONTHS = 2
 
-// The edition whose invites are due and haven't gone out, or null
-export function getDueReleaseYear(
+// The edition whose invites can go out now: it's out, and new enough that
+// an invite isn't months late. Null otherwise.
+export function getSendableReleaseYear(
   settings: ReleaseSettings,
-  handledYear: number | null,
   now: Date,
 ): number | null {
   if (getRewindPeriodType(settings) !== 'calendarYear') {
@@ -55,7 +55,20 @@ export function getDueReleaseYear(
       sendTime.getDate(),
     )
 
-  return isNew && (handledYear === null || year > handledYear) ? year : null
+  return isNew ? year : null
+}
+
+// The edition whose invites are due and haven't gone out, or null
+export function getDueReleaseYear(
+  settings: ReleaseSettings,
+  handledYear: number | null,
+  now: Date,
+): number | null {
+  const year = getSendableReleaseYear(settings, now)
+
+  return year !== null && (handledYear === null || year > handledYear)
+    ? year
+    : null
 }
 
 // When the next invites go out, after the ones handled

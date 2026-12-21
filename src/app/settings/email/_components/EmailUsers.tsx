@@ -1,9 +1,11 @@
 'use client'
 
+import ConfirmDialog from '@/components/ConfirmDialog'
 import SelectionActions from '@/components/SelectionActions'
 import type { EmailRecipient } from '@/utils/emailRecipients'
+import { PaperAirplaneIcon } from '@heroicons/react/24/outline'
 import clsx from 'clsx'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import {
   Dispatch,
   Fragment,
@@ -26,6 +28,8 @@ import {
   WAS_INVITED_FIELD,
   WAS_SUBSCRIBED_FIELD,
 } from '../_actions/emailForm'
+import { sendInviteTo } from '../_actions/sendEmails'
+import useInviteSend, { InviteSendDone } from './useInviteSend'
 
 type Props = {
   // Read while the rest of the form shows. Null when they couldn't be read.
@@ -38,6 +42,13 @@ type Props = {
   // The same for the Rewind invites on the release day
   isInviteActive: boolean
   isInviteOnLoad: boolean
+  // While this year's invite can be sent: which year, who got it, by user
+  // ID with when (ISO 8601), and what's called after a send
+  invite: {
+    year: number
+    sent: Record<string, string>
+    onSent: (done: InviteSendDone) => void
+  } | null
 }
 
 // A switch each user has, for an email they can stop
@@ -96,9 +107,17 @@ function UserList({
   isNewsletterOnLoad,
   isInviteActive,
   isInviteOnLoad,
+  invite,
 }: Props) {
   const t = useTranslations('Settings.Email')
+  const format = useFormatter()
   const recipients = use(request)
+  // Who the dialog asks about sending this year's invite to, kept while it
+  // closes so its text stays
+  const [asked, setAsked] = useState<EmailRecipient | null>(null)
+  const [isAsking, setIsAsking] = useState(false)
+  const [sendingId, setSendingId] = useState<string | null>(null)
+  const { isSending, send } = useInviteSend((done) => invite?.onSent(done))
   const ref = useRef<HTMLDivElement>(null)
   const subscriptionRef = useRef<HTMLDivElement>(null)
   const inviteRef = useRef<HTMLDivElement>(null)
@@ -162,8 +181,9 @@ function UserList({
     ...(isInviteActive ? [inviteColumn] : []),
   ]
   const ids = recipients.map(({ id }) => id)
-  // The address goes under the name sooner with both switches beside it
-  const isStacked = columns.length > 1
+  // The address goes under the name sooner with both switches, or the send
+  // button, beside it
+  const isStacked = columns.length > 1 || !!invite
   // Select all and clear are for every switch, whichever column it's in
   const switchKeys = columns.flatMap((_, index) =>
     ids.map((id) => `${index}:${id}`),
@@ -191,6 +211,19 @@ function UserList({
           users={recipients}
           searchLabel={t('recipientsSearch')}
           emptyLabel={t('recipientsNone')}
+          // When they got this year's invite
+          getDescription={(recipient) =>
+            invite?.sent[recipient.id] && (
+              <span className='block truncate text-xs text-neutral-400'>
+                {t('inviteReceived', {
+                  date: format.dateTime(new Date(invite.sent[recipient.id]), {
+                    day: 'numeric',
+                    month: 'short',
+                  }),
+                })}
+              </span>
+            )
+          }
           footer={
             !!columns.length && (
               <fieldset
@@ -251,6 +284,36 @@ function UserList({
                       <span aria-hidden>{column.label}</span>
                     </Switch>
                   ))}
+                  {/* As saved, which the send goes by, and still switched
+                      on */}
+                  {invite &&
+                    recipient.address &&
+                    recipient.isInvited &&
+                    invited.includes(recipient.id) && (
+                      <button
+                        type='button'
+                        className='button-card -ml-2'
+                        onClick={() => {
+                          setAsked(recipient)
+                          setIsAsking(true)
+                        }}
+                        disabled={isSending}
+                        aria-busy={isSending && sendingId === recipient.id}
+                        aria-label={t(
+                          invite.sent[recipient.id]
+                            ? 'inviteResendLabel'
+                            : 'inviteSendLabel',
+                          { name: recipient.name, year: invite.year },
+                        )}
+                      >
+                        <PaperAirplaneIcon />
+                        <span aria-hidden>
+                          {isSending && sendingId === recipient.id
+                            ? t('sending')
+                            : t('inviteSend')}
+                        </span>
+                      </button>
+                    )}
                 </div>
               )}
             </>
@@ -268,6 +331,45 @@ function UserList({
           <SwitchFields column={inviteColumn} recipients={recipients} />
         )}
       </div>
+      {invite && (
+        <ConfirmDialog
+          isOpen={isAsking}
+          title={t(
+            asked && invite.sent[asked.id]
+              ? 'inviteResendTitle'
+              : 'inviteSendTitle',
+            { name: asked?.name ?? '' },
+          )}
+          description={
+            asked && invite.sent[asked.id]
+              ? t('inviteResendDescription', {
+                  year: invite.year,
+                  address: asked.address,
+                  date: format.dateTime(new Date(invite.sent[asked.id]), {
+                    dateStyle: 'medium',
+                  }),
+                })
+              : t('inviteSendDescription', {
+                  year: invite.year,
+                  address: asked?.address ?? '',
+                })
+          }
+          cancelLabel={t('cancel')}
+          confirmLabel={t('send')}
+          onCancel={() => setIsAsking(false)}
+          onConfirm={() => {
+            if (!asked) {
+              return
+            }
+
+            const { id } = asked
+
+            setIsAsking(false)
+            setSendingId(id)
+            send(() => sendInviteTo(id))
+          }}
+        />
+      )}
     </>
   )
 }
