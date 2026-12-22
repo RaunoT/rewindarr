@@ -46,6 +46,8 @@ export default function Avatar({
   return (
     <FadeInImage
       hasPlaceholder
+      // Let the browser cache empty avatar responses without Next/image.
+      unoptimized={imageSrc.startsWith('/api/image?')}
       isInstant={isInstant}
       className='object-cover object-top'
       alt={alt}

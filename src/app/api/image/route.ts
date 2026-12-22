@@ -7,6 +7,8 @@ import { getUpstreamImageUrl, isAllowedRedirect } from '@/utils/imageUpstream'
 const UPSTREAM_TIMEOUT = 15 * 1000
 const MAX_REDIRECTS = 3
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024
+// Plex redirects accounts without a photo to a generated coloured letter.
+const PLEX_DEFAULT_AVATAR = /plex\.tv\/avatars\/[0-9a-f]{6}\//i
 
 type UpstreamImage = {
   response: Response
@@ -125,7 +127,19 @@ export async function GET(request: Request) {
 
     markHostUp(imageHost)
 
-    const { response } = image
+    const { response, url } = image
+
+    if (PLEX_DEFAULT_AVATAR.test(url)) {
+      await response.body?.cancel()
+
+      // An empty image triggers the avatar's initials fallback. Cache it so
+      // browsers do not repeatedly request the same missing picture.
+      return new Response(null, {
+        status: 204,
+        headers: { 'Cache-Control': 'private, max-age=86400' },
+      })
+    }
+
     const contentType = response.headers.get('content-type') || ''
     const contentLength = Number(response.headers.get('content-length'))
 

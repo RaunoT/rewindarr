@@ -174,7 +174,7 @@ describe('GET /api/image', () => {
     expect(fetchMock).toHaveBeenCalledTimes(4)
   })
 
-  it('serves the generated Plex avatar as a valid image', async () => {
+  it('caches an empty response for a generated Plex avatar', async () => {
     fetchMock
       .mockResolvedValueOnce(
         redirect('https://i0.wp.com/plex.tv/avatars/CC9476/57/3?ssl=1'),
@@ -183,9 +183,9 @@ describe('GET /api/image', () => {
 
     const res = await GET(request({ url: 'https://plex.tv/users/abc/avatar' }))
 
-    expect(res.status).toBe(200)
-    expect(res.headers.get('content-type')).toBe('image/png')
-    expect(await res.text()).toBe('png')
+    expect(res.status).toBe(204)
+    expect(res.headers.get('cache-control')).toBe('private, max-age=86400')
+    expect(await res.text()).toBe('')
   })
 
   it('returns 400 without backing off on a malformed redirect Location header', async () => {
