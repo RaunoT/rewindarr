@@ -9,12 +9,11 @@ import LoginWithJellyfinLabel from './LoginWithJellyfinLabel'
 import LoginWithPlexLabel from './LoginWithPlexLabel'
 
 type Props = {
-  siteUrl?: string
   mediaServerType: MediaServerType
 }
 
-export default function LoginButton({ siteUrl, mediaServerType }: Props) {
-  const { isLoading, error, handleLogin } = usePlexAuth(siteUrl)
+export default function LoginButton({ mediaServerType }: Props) {
+  const { isLoading, error, handleLogin } = usePlexAuth()
   const t = useTranslations('Home')
 
   if (mediaServerType === 'jellyfin') {
