@@ -63,7 +63,7 @@ import {
 } from '@/utils/rewindPersonality'
 import { canOpenRewindShare, isRewindShareKey } from '@/utils/rewindShare'
 import { getTopPercent } from '@/utils/rewindTotal'
-import { getRewindUserName } from '@/utils/rewindUser'
+import { getOwnRewindUser, getRewindUserName } from '@/utils/rewindUser'
 import {
   getActiveUsers,
   getHistoryProgress,
@@ -139,10 +139,12 @@ async function RewindContent({
   }
 
   if (!user && session?.user) {
+    const ownUser = await getOwnUser(session.user.id, session.user.name ?? '')
+
     user = {
       id: session.user.id,
-      name: await getOwnName(session.user.id, session.user.name ?? ''),
-      image: session.user.image,
+      name: ownUser.name,
+      image: session.user.image || ownUser.image,
       isAdmin: session.user.isAdmin,
     }
   }
@@ -205,18 +207,15 @@ async function RewindContent({
 // As the user picker names them. Excluded users are looked up too, as they
 // still see their own Rewind, and the account's name stands in when the source
 // can't be read.
-async function getOwnName(userId: string, accountName: string) {
+async function getOwnUser(userId: string, accountName: string) {
   try {
     const users = await getUsers()
 
-    return getRewindUserName(
-      users.find((u) => String(u.user_id) === userId),
-      accountName,
-    )
+    return getOwnRewindUser(users, userId, accountName)
   } catch (error) {
-    console.error("[REWIND] - Error reading the user's name!", error)
+    console.error("[REWIND] - Error reading the user's details!", error)
 
-    return accountName
+    return getOwnRewindUser([], userId, accountName)
   }
 }
 
