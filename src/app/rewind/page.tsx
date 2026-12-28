@@ -139,10 +139,19 @@ async function RewindContent({
   }
 
   if (!user && session?.user) {
+    let image = session.user.image
+
+    // Jellyfin's sign-in gives no picture, but the stats source has one
+    if (!image) {
+      const users = await getActiveUsers(settings)
+
+      image = users.find((u) => String(u.user_id) === session.user.id)?.thumb
+    }
+
     user = {
       id: session.user.id,
       name: await getOwnName(session.user.id, session.user.name ?? ''),
-      image: session.user.image,
+      image,
       isAdmin: session.user.isAdmin,
     }
   }
