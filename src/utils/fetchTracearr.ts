@@ -873,12 +873,9 @@ function toPlay(record: TracearrHistoryRecord, baseUrl: string): Play | null {
     record.duration_ms >= 0
       ? record.duration_ms
       : 0
-  const lengthMs =
-    typeof record.total_duration_ms === 'number' &&
-    Number.isFinite(record.total_duration_ms) &&
-    record.total_duration_ms > 0
-      ? record.total_duration_ms
-      : null
+  // Tracearr can send it as a string
+  const totalMs = Number(record.total_duration_ms)
+  const lengthMs = Number.isFinite(totalMs) && totalMs > 0 ? totalMs : null
   const percentComplete =
     typeof record.percent_complete === 'number' &&
     Number.isFinite(record.percent_complete)

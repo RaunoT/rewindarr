@@ -1444,6 +1444,8 @@ describe('getTracearrPlays', () => {
   )
   const yearAgo = new Date(now - 365 * DAY)
 
+  let totalDurationMs: number | string = 75_000
+
   function record(startedAt: number) {
     return {
       id: String(startedAt),
@@ -1455,7 +1457,7 @@ describe('getTracearrPlays', () => {
       artist_name: null,
       duration_ms: 60_000,
       percent_complete: 80,
-      total_duration_ms: 75_000,
+      total_duration_ms: totalDurationMs,
       poster_url: null,
       user: { id: 'u1', avatar_url: null },
     }
@@ -1522,6 +1524,18 @@ describe('getTracearrPlays', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(now)
+    totalDurationMs = 75_000
+  })
+
+  it('parses a string Tracearr media length', async () => {
+    totalDurationMs = '75000'
+    route(historyRoute(() => [now - 1]))
+
+    const { getTracearrPlays } = await load()
+
+    await expect(getTracearrPlays('2010-01-01')).resolves.toMatchObject([
+      { lengthMs: 75_000 },
+    ])
   })
 
   it('answers a window once the read gets back to it, and reads on to the oldest play', async () => {
