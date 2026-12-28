@@ -100,7 +100,7 @@ export type TracearrHistoryRecord = TracearrMediaFields & {
   id: string
   duration_ms: number | null
   // Missing from older Tracearr versions
-  total_duration_ms?: number | null
+  total_duration_ms?: number | string | null
   percent_complete: number | null
   started_at: string
   is_transcode: boolean | null

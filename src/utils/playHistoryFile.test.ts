@@ -167,7 +167,7 @@ describe('playHistoryFile', () => {
 
     const file = readFile() as { histories: { plays: object[] }[] }
 
-    writeFile({ ...file, version: 6 })
+    writeFile({ ...file, version: 7 })
 
     await expect(readHistoryFile()).resolves.toEqual(new Map())
 
@@ -260,6 +260,19 @@ describe('playHistoryFile', () => {
     const history = (await readHistoryFile()).get(KEY)
 
     expect(history?.plays.every((item) => item.lengthMs === null)).toBe(true)
+    expect(history?.rebuildAt).toBe(0)
+  })
+
+  it('rebuilds histories saved with version 5', async () => {
+    await writeHistoryFile([[KEY, snapshot]])
+
+    const file = readFile() as { histories: { plays: object[] }[] }
+
+    writeFile({ ...file, version: 5 })
+
+    const history = (await readHistoryFile()).get(KEY)
+
+    expect(history?.plays).toHaveLength(snapshot.plays.length)
     expect(history?.rebuildAt).toBe(0)
   })
 

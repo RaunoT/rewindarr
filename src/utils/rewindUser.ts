@@ -10,3 +10,16 @@ export function getRewindUserName(
 ): string {
   return user?.friendly_name || user?.username || fallback
 }
+
+export function getOwnRewindUser(
+  users: Pick<SourceUser, 'user_id' | 'friendly_name' | 'username' | 'thumb'>[],
+  userId: string,
+  fallback = '',
+): { name: string; image?: string } {
+  const user = users.find((candidate) => String(candidate.user_id) === userId)
+
+  return {
+    name: getRewindUserName(user, fallback),
+    image: user?.thumb || undefined,
+  }
+}
