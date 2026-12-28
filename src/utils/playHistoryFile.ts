@@ -8,11 +8,12 @@ import { getErrorCode, replaceFile } from './files'
 
 const gzip = promisify(zlib.gzip)
 const gunzip = promisify(zlib.gunzip)
-const VERSION = 5
+const VERSION = 6
 // Their plays miss what came later, such as the percent complete in version 2,
 // the episode numbers and streams in 3, Tracearr's artist posters in 4 and its
-// item lengths in 5, so their histories are read again
-const PREVIOUS_VERSIONS = [1, 2, 3, 4]
+// item lengths in 5 and the new length handling in 6, so their histories are
+// read again
+const PREVIOUS_VERSIONS = [1, 2, 3, 4, 5]
 
 export type PlaysSnapshot = {
   plays: Play[]
