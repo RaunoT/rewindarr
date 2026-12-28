@@ -7,6 +7,7 @@ export function toPublicSettings(settings: Settings): PublicSettings {
     seerrUrl,
     seerrApiKey,
     seerrPublicUrl,
+    isQuickConnectFirst,
     complete,
   } = settings.connection
   const { excludedUsers: _excludedUsers, ...general } = settings.general
@@ -18,6 +19,7 @@ export function toPublicSettings(settings: Settings): PublicSettings {
     connection: {
       statisticsSource,
       mediaServerType,
+      isQuickConnectFirst,
       // Only for links, so the public URL when there is one
       seerrUrl: seerrPublicUrl || seerrUrl || '',
       complete,

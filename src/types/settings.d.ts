@@ -41,6 +41,8 @@ export type ConnectionSettings = {
   jellyfinUrl: string
   // Like seerrPublicUrl. Plex's links go through app.plex.tv, so it has none.
   jellyfinPublicUrl: string
+  // Whether Jellyfin's sign-in opens on Quick Connect instead of the password
+  isQuickConnectFirst: boolean
   // Optional, lets Rewind play theme songs from the Plex library
   plexToken?: string
   complete: boolean
@@ -232,7 +234,7 @@ export type Settings = {
 // What may be sent to the browser: no API keys, internal URLs or excluded users.
 export type PublicConnectionSettings = Pick<
   ConnectionSettings,
-  'statisticsSource' | 'mediaServerType' | 'complete'
+  'statisticsSource' | 'mediaServerType' | 'isQuickConnectFirst' | 'complete'
 > & {
   // For links: Seerr's public URL, or its URL when it has none
   seerrUrl: string

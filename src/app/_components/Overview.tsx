@@ -203,6 +203,7 @@ async function OverviewHeader({ settings, session }: OverviewSkeletonProps) {
             <LoginButton
               siteUrl={getSiteUrl()}
               mediaServerType={settings.connection.mediaServerType}
+              isQuickConnectFirst={settings.connection.isQuickConnectFirst}
             />
           </Suspense>
         )}

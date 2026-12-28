@@ -14,6 +14,7 @@ import { getMediaServerName, getMediaServerUrl } from '@/utils/mediaServerName'
 import clsx from 'clsx'
 import { useTranslations } from 'next-intl'
 import { useActionState, useState } from 'react'
+import { Switch } from 'react-aria-components'
 import SettingsForm from '../../_components/SettingsForm'
 import saveConnectionSettings from '../_actions/updateConnectionSettings'
 import ConnectionTest from './ConnectionTest'
@@ -362,6 +363,20 @@ export default function ConnectionSettingsForm({
             </small>
           </span>
         </label>
+        <Switch
+          key={`quick-connect-first-${connectionSettings.isQuickConnectFirst}`}
+          className={clsx('switch items-start', { hidden: !isJellyfin })}
+          name='isQuickConnectFirst'
+          defaultSelected={connectionSettings.isQuickConnectFirst}
+        >
+          <div className='indicator' />
+          <span className='label'>
+            <span className='label-wrapper'>
+              {t('Connection.quickConnectFirst')}
+            </span>
+            <small>{t('Connection.quickConnectFirstDescription')}</small>
+          </span>
+        </Switch>
       </section>
       <section className='group-settings group'>
         <h2 className='heading-settings'>

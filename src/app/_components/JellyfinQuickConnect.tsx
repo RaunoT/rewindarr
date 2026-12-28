@@ -20,9 +20,11 @@ type Status =
 
 type Props = {
   onCancel: () => void
+  // Called when the server has Quick Connect turned off
+  onDisabled?: () => void
 }
 
-export default function JellyfinQuickConnect({ onCancel }: Props) {
+export default function JellyfinQuickConnect({ onCancel, onDisabled }: Props) {
   const t = useTranslations('Home')
   const [status, setStatus] = useState<Status>({ step: 'starting' })
   // Bumped to ask for a new code
@@ -102,6 +104,15 @@ export default function JellyfinQuickConnect({ onCancel }: Props) {
       clearTimeout(timeout)
     }
   }, [attempt])
+
+  const isDisabled =
+    status.step === 'failed' && status.error === 'jellyfinQuickConnectDisabled'
+
+  useEffect(() => {
+    if (isDisabled) {
+      onDisabled?.()
+    }
+  }, [isDisabled, onDisabled])
 
   function handleRetry() {
     setStatus({ step: 'starting' })

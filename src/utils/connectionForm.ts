@@ -25,6 +25,7 @@ export function readConnectionForm(formData: FormData): ConnectionSettings {
     jellyfinPublicUrl: normalizeUrl(
       formData.get('jellyfinPublicUrl') as string,
     ),
+    isQuickConnectFirst: formData.get('isQuickConnectFirst') === 'on',
     complete: true,
   }
 }

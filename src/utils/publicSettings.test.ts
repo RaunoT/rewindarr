@@ -26,6 +26,7 @@ describe('toPublicSettings', () => {
     expect(result.connection).toEqual({
       statisticsSource: 'tautulli',
       mediaServerType: 'plex',
+      isQuickConnectFirst: false,
       seerrUrl: 'https://seerr.example.com',
       complete: false,
       isSeerrActive: true,

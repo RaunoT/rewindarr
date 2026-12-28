@@ -77,6 +77,7 @@ export const DEFAULT_SETTINGS: Settings = {
     plexToken: '',
     jellyfinUrl: '',
     jellyfinPublicUrl: '',
+    isQuickConnectFirst: false,
     seerrUrl: '',
     seerrApiKey: '',
     seerrPublicUrl: '',

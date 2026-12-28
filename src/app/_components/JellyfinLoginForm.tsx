@@ -10,13 +10,20 @@ import signInWithJellyfin from './signInWithJellyfin'
 
 type Props = {
   className?: string
+  isQuickConnectFirst?: boolean
 }
 
-export default function JellyfinLoginForm({ className }: Props) {
+export default function JellyfinLoginForm({
+  className,
+  isQuickConnectFirst = false,
+}: Props) {
   const t = useTranslations('Home')
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<LoginErrorCode | null>(null)
-  const [isQuickConnect, setIsQuickConnect] = useState<boolean>(false)
+  const [isQuickConnect, setIsQuickConnect] =
+    useState<boolean>(isQuickConnectFirst)
+  // Whether the viewer asked for Quick Connect, rather than got it by default
+  const [isQuickConnectAsked, setIsQuickConnectAsked] = useState<boolean>(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -37,7 +44,14 @@ export default function JellyfinLoginForm({ className }: Props) {
   if (isQuickConnect) {
     return (
       <div className={clsx('w-full', className)}>
-        <JellyfinQuickConnect onCancel={() => setIsQuickConnect(false)} />
+        <JellyfinQuickConnect
+          onCancel={() => setIsQuickConnect(false)}
+          // A server with it turned off goes straight to the password, unless
+          // the viewer asked, who is then told why
+          onDisabled={
+            isQuickConnectAsked ? undefined : () => setIsQuickConnect(false)
+          }
+        />
       </div>
     )
   }
@@ -82,7 +96,10 @@ export default function JellyfinLoginForm({ className }: Props) {
       <button
         type='button'
         className='link mx-auto w-fit text-sm'
-        onClick={() => setIsQuickConnect(true)}
+        onClick={() => {
+          setIsQuickConnectAsked(true)
+          setIsQuickConnect(true)
+        }}
         disabled={isLoading}
       >
         {t('useQuickConnect')}
