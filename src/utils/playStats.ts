@@ -163,6 +163,14 @@ export function getExcludedIdentityIds(
     .map((user) => user.identityId)
 }
 
+// A session left open can log hours for a 20 minute episode, so a play never
+// counts for more than the item's length, when that is known
+export function capDuration(play: Play): Play {
+  return play.lengthMs && play.durationMs > play.lengthMs
+    ? { ...play, durationMs: play.lengthMs }
+    : play
+}
+
 function getDuration(plays: Play[]): number {
   return Math.round(sumBy(plays, 'durationMs') / 1000)
 }
@@ -389,7 +397,7 @@ export function createPlayStats(provider: PlaysProvider): PlayStats {
       excludedIdentityIds: userId
         ? []
         : getExcludedIdentityIds(users, excludedUsers),
-    })
+    }).map(capDuration)
   }
 
   async function addAdditionalData(
