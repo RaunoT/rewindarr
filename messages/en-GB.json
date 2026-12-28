@@ -334,10 +334,10 @@
         "personality": "Viewing personality",
         "summary": "Summary"
       },
-      "themeAvoidedWords": "Avoided themes (Jellyfin)",
-      "themeAvoidedWordsDescription": "Words in the file name, separated by commas. These themes only play when there is no other",
       "themeMusic": "Theme songs",
       "themeMusicDescription": "Plays music from the viewer's favourites",
+      "themeAvoidedWords": "Avoided themes (Jellyfin)",
+      "themeAvoidedWordsDescription": "Words in the file name, separated by commas. These themes only play when there is no other",
       "musicTrack": "Background track",
       "musicTrackDescription": "Up to {size}",
       "musicFileDetails": "{format} · {size}",

@@ -334,10 +334,10 @@
         "personality": "Zuschauertyp",
         "summary": "Zusammenfassung"
       },
-      "themeAvoidedWords": "Gemiedene Titelmelodien (Jellyfin)",
-      "themeAvoidedWordsDescription": "Wörter im Dateinamen, durch Kommas getrennt. Diese Titelmelodien laufen nur, wenn es keine anderen gibt",
       "themeMusic": "Titelmelodien",
       "themeMusicDescription": "Spielt Musik aus den Favoriten des Zuschauers",
+      "themeAvoidedWords": "Gemiedene Titelmelodien (Jellyfin)",
+      "themeAvoidedWordsDescription": "Wörter im Dateinamen, durch Kommas getrennt. Diese Titelmelodien laufen nur, wenn es keine anderen gibt",
       "musicTrack": "Hintergrundmusik",
       "musicTrackDescription": "Bis zu {size}",
       "musicFileDetails": "{format} · {size}",

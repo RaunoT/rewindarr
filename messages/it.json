@@ -334,10 +334,10 @@
         "personality": "Profilo da spettatore",
         "summary": "Riepilogo"
       },
-      "themeAvoidedWords": "Sigle da evitare (Jellyfin)",
-      "themeAvoidedWordsDescription": "Parole nel nome del file, separate da virgole. Queste sigle vengono riprodotte solo se non ce ne sono altre",
       "themeMusic": "Sigle",
       "themeMusicDescription": "Riproduce la musica dei preferiti dello spettatore",
+      "themeAvoidedWords": "Sigle da evitare (Jellyfin)",
+      "themeAvoidedWordsDescription": "Parole nel nome del file, separate da virgole. Queste sigle vengono riprodotte solo se non ce ne sono altre",
       "musicTrack": "Musica di sottofondo",
       "musicTrackDescription": "Fino a {size}",
       "musicFileDetails": "{format} · {size}",

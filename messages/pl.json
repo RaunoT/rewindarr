@@ -334,10 +334,10 @@
         "personality": "Twój typ widza",
         "summary": "Podsumowanie"
       },
-      "themeAvoidedWords": "Unikane motywy (Jellyfin)",
-      "themeAvoidedWordsDescription": "Słowa w nazwie pliku, oddzielone przecinkami. Te motywy są odtwarzane tylko wtedy, gdy nie ma innych",
       "themeMusic": "Motywy muzyczne",
       "themeMusicDescription": "Odtwarza muzykę z ulubionych tytułów widza",
+      "themeAvoidedWords": "Unikane motywy (Jellyfin)",
+      "themeAvoidedWordsDescription": "Słowa w nazwie pliku, oddzielone przecinkami. Te motywy są odtwarzane tylko wtedy, gdy nie ma innych",
       "musicTrack": "Muzyka w tle",
       "musicTrackDescription": "Do {size}",
       "musicFileDetails": "{format} · {size}",

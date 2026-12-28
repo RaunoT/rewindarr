@@ -334,10 +334,10 @@
         "personality": "Vaatajatüüp",
         "summary": "Kokkuvõte"
       },
-      "themeAvoidedWords": "Välditavad tunnusmeloodiad (Jellyfin)",
-      "themeAvoidedWordsDescription": "Sõnad failinimes, komadega eraldatud. Neid meloodiaid esitatakse ainult siis, kui muid pole",
       "themeMusic": "Tunnusmeloodiad",
       "themeMusicDescription": "Mängib muusikat vaataja lemmikutest",
+      "themeAvoidedWords": "Välditavad tunnusmeloodiad (Jellyfin)",
+      "themeAvoidedWordsDescription": "Sõnad failinimes, komadega eraldatud. Neid meloodiaid esitatakse ainult siis, kui muid pole",
       "musicTrack": "Taustamuusika",
       "musicTrackDescription": "Kuni {size}",
       "musicFileDetails": "{format} · {size}",

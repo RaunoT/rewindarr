@@ -101,11 +101,11 @@ export type RewindSettings = {
   isAdminOnly: boolean
   // Hidden rather than shown, so a story added later shows without a save
   hiddenStories: RewindStoryId[]
-  // Words that put a theme last
-  themeAvoidedWords: string[]
   // The theme songs of the viewer's top show, top movie and binged show, and
   // their top track, play during their stories
   isThemeMusicActive: boolean
+  // Words that put a theme last
+  themeAvoidedWords: string[]
   music: RewindMusic | null
   isSnowActive: boolean
   // Whether the stories move on by themselves until the viewer pauses them.

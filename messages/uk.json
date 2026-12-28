@@ -334,10 +334,10 @@
         "personality": "Ваш глядацький тип",
         "summary": "Підсумок"
       },
-      "themeAvoidedWords": "Небажані теми (Jellyfin)",
-      "themeAvoidedWordsDescription": "Слова в назві файлу, розділені комами. Ці теми відтворюються, лише коли немає інших",
       "themeMusic": "Музичні теми",
       "themeMusicDescription": "Відтворює музику з улюблених творів глядача",
+      "themeAvoidedWords": "Небажані теми (Jellyfin)",
+      "themeAvoidedWordsDescription": "Слова в назві файлу, розділені комами. Ці теми відтворюються, лише коли немає інших",
       "musicTrack": "Фоновий трек",
       "musicTrackDescription": "До {size}",
       "musicFileDetails": "{format} · {size}",

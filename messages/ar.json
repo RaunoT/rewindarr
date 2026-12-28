@@ -334,10 +334,10 @@
         "personality": "شخصية المشاهدة",
         "summary": "الملخص"
       },
-      "themeAvoidedWords": "الشارات المتجنَّبة (Jellyfin)",
-      "themeAvoidedWordsDescription": "كلمات في اسم الملف، مفصولة بفاصلة إنجليزية (,). لا تُشغَّل هذه الشارات إلا عند عدم وجود غيرها",
       "themeMusic": "أغاني الشارات",
       "themeMusicDescription": "يشغّل موسيقى من مفضلات المشاهد",
+      "themeAvoidedWords": "الشارات المتجنَّبة (Jellyfin)",
+      "themeAvoidedWordsDescription": "كلمات في اسم الملف، مفصولة بفاصلة إنجليزية (,). لا تُشغَّل هذه الشارات إلا عند عدم وجود غيرها",
       "musicTrack": "المقطع الموسيقي في الخلفية",
       "musicTrackDescription": "حتى {size}",
       "musicFileDetails": "{format} · {size}",

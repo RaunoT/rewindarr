@@ -334,10 +334,10 @@
         "personality": "Perfil de espectador",
         "summary": "Resumen"
       },
-      "themeAvoidedWords": "Sintonías a evitar (Jellyfin)",
-      "themeAvoidedWordsDescription": "Palabras del nombre del archivo, separadas por comas. Estas sintonías solo suenan si no hay otra",
       "themeMusic": "Sintonías",
       "themeMusicDescription": "Reproduce música de los favoritos del espectador",
+      "themeAvoidedWords": "Sintonías a evitar (Jellyfin)",
+      "themeAvoidedWordsDescription": "Palabras del nombre del archivo, separadas por comas. Estas sintonías solo suenan si no hay otra",
       "musicTrack": "Música de fondo",
       "musicTrackDescription": "Hasta {size}",
       "musicFileDetails": "{format} · {size}",

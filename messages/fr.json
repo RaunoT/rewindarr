@@ -334,10 +334,10 @@
         "personality": "Profil de spectateur",
         "summary": "Résumé"
       },
-      "themeAvoidedWords": "Thèmes à éviter (Jellyfin)",
-      "themeAvoidedWordsDescription": "Mots dans le nom du fichier, séparés par des virgules. Ces thèmes passent en dernier",
       "themeMusic": "Génériques",
       "themeMusicDescription": "Joue la musique des favoris du spectateur",
+      "themeAvoidedWords": "Thèmes à éviter (Jellyfin)",
+      "themeAvoidedWordsDescription": "Mots dans le nom du fichier, séparés par des virgules. Ces thèmes passent en dernier",
       "musicTrack": "Musique de fond",
       "musicTrackDescription": "Jusqu'à {size}",
       "musicFileDetails": "{format} · {size}",
