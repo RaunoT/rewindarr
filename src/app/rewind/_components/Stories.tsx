@@ -92,6 +92,7 @@ type Props = {
 const INTRO_SEEN_KEY = 'rewindIntroSeen'
 const SOUND_KEY = 'rewindSound'
 const AUTOPLAY_KEY = 'rewindAutoplay'
+const VOLUME_KEY = 'rewindVolume'
 const NO_MUSIC: string[] = []
 const NO_STEP_MUSIC: StepMusic[] = []
 const NO_ART: string[] = []
@@ -147,6 +148,9 @@ export default function Stories({
   // Unknown until mounted, so the first story waits for it
   const [isIntroShown, setIsIntroShown] = useState<boolean | null>(null)
   const [isSoundOn, setIsSoundOn] = useState(false)
+  const [volume, setVolume] = useState(0.7)
+  // False on iOS, which only follows the hardware buttons
+  const [canSetVolume, setCanSetVolume] = useState(false)
   // The browser wouldn't start the music before the visitor interacted
   const [isSoundBlocked, setIsSoundBlocked] = useState(false)
   // Whether the pooled audio elements have been unlocked from a click or key
@@ -210,6 +214,12 @@ export default function Stories({
       currentStory?.stepMusic ?? NO_STEP_MUSIC,
       step,
     ),
+    // Every story's music in order, so the first ones aren't silent
+    fallbackSources: stories.flatMap((story) => [
+      ...(story.music ?? NO_MUSIC),
+      ...(story.stepMusic ?? NO_STEP_MUSIC).flatMap(({ music }) => music),
+    ]),
+    volume,
     isPlaying:
       isSoundOn && !isHidden && isIntroShown === false && !isSeekingToEnd,
     onBlocked: waitForInteraction,
@@ -461,6 +471,17 @@ export default function Stories({
     )
     // On unless the visitor turned it off
     setIsSoundOn(readStorage(SOUND_KEY) !== 'off')
+
+    const savedVolume = Number(readStorage(VOLUME_KEY) ?? NaN)
+
+    if (savedVolume >= 0 && savedVolume <= 1) {
+      setVolume(savedVolume)
+    }
+
+    const probe = new Audio()
+
+    probe.volume = 0.5
+    setCanSetVolume(probe.volume === 0.5)
 
     // As the admin set it, unless the visitor turned it on or off
     const autoplay = readStorage(AUTOPLAY_KEY)
@@ -789,6 +810,21 @@ export default function Stories({
                     <SpeakerXMarkIcon className='size-5' />
                   )}
                 </button>
+              )}
+              {hasMusic && canSetVolume && isSoundAudible && (
+                <input
+                  type='range'
+                  className='w-20 cursor-pointer accent-white max-sm:hidden'
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={volume}
+                  aria-label={t('volume')}
+                  onChange={(e) => {
+                    setVolume(e.target.valueAsNumber)
+                    writeStorage(VOLUME_KEY, e.target.value)
+                  }}
+                />
               )}
               {fullscreen.isSupported && (
                 <button

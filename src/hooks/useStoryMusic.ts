@@ -18,6 +18,9 @@ type Player = {
 type Options = {
   // What the current story plays, in order of preference
   sources: string[]
+  // Played until a story brings its own, like on the first ones
+  fallbackSources?: string[]
+  volume?: number
   isPlaying: boolean
   // When the browser won't play before the visitor interacts with the page
   onBlocked: () => void
@@ -35,6 +38,7 @@ export type StoryMusicController = {
   sync: (current: string | null, isPlaying: boolean) => void
   unlock: (current: string | null) => void
   dispose: () => void
+  setVolume: (volume: number) => void
   getSlots: () => Player[]
 }
 
@@ -86,6 +90,23 @@ export function createStoryMusicController({
   let useOrder = 0
   let desiredUrl: string | null = null
   let desiredPlaying = false
+  let volume = VOLUME
+
+  function setVolume(next: number) {
+    volume = Math.min(Math.max(next, 0), 1)
+
+    for (const slot of slots) {
+      if (desiredPlaying && slot.url === desiredUrl && !slot.handoffListeners) {
+        if (slot.fade) {
+          clearInterval(slot.fade)
+          slot.fade = null
+          slot.fadeTarget = null
+        }
+
+        slot.audio.volume = volume
+      }
+    }
+  }
 
   function savePosition(player: Player) {
     if (
@@ -318,9 +339,9 @@ export function createStoryMusicController({
     if (!(
       !player.audio.paused &&
       player.fade !== null &&
-      player.fadeTarget === VOLUME
+      player.fadeTarget === volume
     )) {
-      fadeTo(player, VOLUME)
+      fadeTo(player, volume)
     }
   }
 
@@ -461,14 +482,18 @@ export function createStoryMusicController({
     sync,
     unlock,
     dispose,
+    setVolume,
     getSlots: () => slots,
   }
 }
 
 // Plays the first of the story's sources that loads, fading between tracks
-// across a small pool of elements. Each track picks up where it left off.
+// across a small pool of elements. Each track picks up where it left off. A
+// story without any keeps the last track playing.
 export default function useStoryMusic({
   sources,
+  fallbackSources = [],
+  volume = VOLUME,
   isPlaying,
   onBlocked,
 }: Options) {
@@ -476,6 +501,17 @@ export default function useStoryMusic({
   const onBlockedRef = useRef(onBlocked)
   const [failed, setFailed] = useState<string[]>([])
   const current = sources.find((url) => !failed.includes(url)) ?? null
+  // The tracks already picked, latest first
+  const [recent, setRecent] = useState<string[]>([])
+
+  if (current && recent[0] !== current) {
+    setRecent([current, ...recent.filter((url) => url !== current)])
+  }
+
+  const track =
+    current ??
+    [...recent, ...fallbackSources].find((url) => !failed.includes(url)) ??
+    null
 
   useEffect(() => {
     onBlockedRef.current = onBlocked
@@ -496,12 +532,16 @@ export default function useStoryMusic({
   // start on a click, and Safari remembers it per element, so every pool slot
   // is started here without fetching every track up front.
   const unlock = useCallback(() => {
-    getController().unlock(current)
-  }, [current, getController])
+    getController().unlock(track)
+  }, [track, getController])
 
   useEffect(() => {
-    getController().sync(current, isPlaying)
-  }, [current, isPlaying, getController])
+    getController().setVolume(volume)
+  }, [volume, getController])
+
+  useEffect(() => {
+    getController().sync(track, isPlaying)
+  }, [track, isPlaying, getController])
 
   useEffect(() => {
     return () => {
