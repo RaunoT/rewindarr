@@ -332,6 +332,8 @@
         "personality": "Viewing personality",
         "summary": "Summary"
       },
+      "excludedGenres": "Excluded genres",
+      "excludedGenresDescription": "Left out of the genre rankings and the taste match. Separate them with commas, spelled as Rewind shows them",
       "themeMusic": "Theme songs",
       "themeMusicDescription": "Plays music from the viewer's favourites",
       "musicTrack": "Background track",

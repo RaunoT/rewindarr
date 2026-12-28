@@ -332,6 +332,8 @@
         "personality": "Zuschauertyp",
         "summary": "Zusammenfassung"
       },
+      "excludedGenres": "Ausgeschlossene Genres",
+      "excludedGenresDescription": "Fehlen in den Genre-Ranglisten und beim Geschmacksvergleich. Durch Kommas getrennt, so geschrieben wie in Rewind",
       "themeMusic": "Titelmelodien",
       "themeMusicDescription": "Spielt Musik aus den Favoriten des Zuschauers",
       "musicTrack": "Hintergrundmusik",

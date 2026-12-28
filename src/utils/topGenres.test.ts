@@ -361,6 +361,30 @@ describe('getTopGenres', () => {
     expect(getSourceData).toHaveBeenCalledTimes(4)
   })
 
+  it('leaves excluded genres out of the rankings and the match', async () => {
+    getSourceData.mockImplementation(async (item) => ({
+      thumb: '',
+      isDeleted: false,
+      // The last title has no genre but the excluded one
+      genres: item.title === 'Movie 5' ? ['Animation'] : ['Animation', 'Drama'],
+    }))
+
+    const titles = Array.from({ length: 6 }, (_, i) =>
+      watched(`Movie ${i}`, { a: 100, b: 100 }),
+    )
+    const genres = await getTopGenres(
+      titles,
+      'a',
+      [candidate('b')],
+      getSourceData,
+      ['animation'],
+    )
+
+    // Its time still counts toward the shares
+    expect(genres.movies).toEqual([{ name: 'Drama', share: 5 / 6 }])
+    expect(genres.match).toMatchObject({ genres: ['Drama'] })
+  })
+
   it("looks up only everyone else's most watched titles of each type", async () => {
     const titles = [
       ...Array.from({ length: 5 }, (_, i) => watched(`Movie ${i}`, { a: 100 })),

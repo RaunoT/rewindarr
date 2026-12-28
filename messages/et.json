@@ -332,6 +332,8 @@
         "personality": "Vaatajatüüp",
         "summary": "Kokkuvõte"
       },
+      "excludedGenres": "Välistatud žanrid",
+      "excludedGenresDescription": "Jäetakse žanrite edetabelitest ja maitsekaaslase leidmisest välja. Eralda komadega ja kirjuta nii, nagu Rewind neid näitab",
       "themeMusic": "Tunnusmeloodiad",
       "themeMusicDescription": "Mängib muusikat vaataja lemmikutest",
       "musicTrack": "Taustamuusika",

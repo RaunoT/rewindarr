@@ -332,6 +332,8 @@
         "personality": "Perfil de espectador",
         "summary": "Resumen"
       },
+      "excludedGenres": "Géneros excluidos",
+      "excludedGenresDescription": "No aparecen en las clasificaciones de géneros ni en la afinidad de gustos. Sepáralos con comas, escritos como los muestra Rewind",
       "themeMusic": "Sintonías",
       "themeMusicDescription": "Reproduce música de los favoritos del espectador",
       "musicTrack": "Música de fondo",

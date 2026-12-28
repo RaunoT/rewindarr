@@ -260,7 +260,10 @@ export async function getTopGenres(
   // Null when the match isn't asked for
   candidates: MatchCandidate[] | null,
   getSourceData: GetSourceData,
+  // Genre names the admin left out, like one that every title has
+  excludedGenres: string[] = [],
 ): Promise<Genres> {
+  const excluded = new Set(excludedGenres.map(toKey))
   const lookups = new Set(titles.filter((title) => title.durations[identityId]))
 
   for (const { identityId: otherId } of candidates ?? []) {
@@ -277,7 +280,7 @@ export async function getTopGenres(
   )
   const genred = [...lookups].map((title, i) => ({
     ...title,
-    genres: genres[i],
+    genres: genres[i].filter((name) => !excluded.has(toKey(name))),
   }))
 
   return {

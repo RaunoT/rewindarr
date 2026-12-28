@@ -332,6 +332,8 @@
         "personality": "Profil de spectateur",
         "summary": "Résumé"
       },
+      "excludedGenres": "Genres exclus",
+      "excludedGenresDescription": "Absents des classements de genres et de l'affinité de goûts. Séparez-les par des virgules, écrits comme dans Rewind",
       "themeMusic": "Génériques",
       "themeMusicDescription": "Joue la musique des favoris du spectateur",
       "musicTrack": "Musique de fond",

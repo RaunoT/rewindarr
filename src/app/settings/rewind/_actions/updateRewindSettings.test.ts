@@ -65,6 +65,17 @@ describe('saveRewindSettings', () => {
     expect(writeSettings).not.toHaveBeenCalled()
   })
 
+  it('saves the excluded genres as a list, each once', async () => {
+    await saveRewindSettings(
+      initialState,
+      formDataFrom({ excludedGenres: ' Animation, Anime ,, animation' }),
+    )
+
+    expect(vi.mocked(writeSettings).mock.calls[0][0].rewind).toMatchObject({
+      excludedGenres: ['Animation', 'Anime'],
+    })
+  })
+
   it('saves valid custom start dates', async () => {
     const result = await saveRewindSettings(
       initialState,

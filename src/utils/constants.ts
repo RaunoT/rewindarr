@@ -108,6 +108,7 @@ export const DEFAULT_SETTINGS: Settings = {
     isActive: true,
     isAdminOnly: false,
     hiddenStories: [],
+    excludedGenres: [],
     isThemeMusicActive: false,
     music: null,
     isSnowActive: true,

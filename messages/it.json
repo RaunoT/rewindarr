@@ -332,6 +332,8 @@
         "personality": "Profilo da spettatore",
         "summary": "Riepilogo"
       },
+      "excludedGenres": "Generi esclusi",
+      "excludedGenresDescription": "Non compaiono nelle classifiche dei generi né nell'affinità di gusti. Separali con virgole, scritti come li mostra Rewind",
       "themeMusic": "Sigle",
       "themeMusicDescription": "Riproduce la musica dei preferiti dello spettatore",
       "musicTrack": "Musica di sottofondo",

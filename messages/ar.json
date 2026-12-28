@@ -332,6 +332,8 @@
         "personality": "شخصية المشاهدة",
         "summary": "الملخص"
       },
+      "excludedGenres": "الأنواع المستبعدة",
+      "excludedGenresDescription": "لا تظهر في ترتيب الأنواع ولا في توافق الأذواق. افصل بينها بفاصلة إنجليزية (,) واكتبها كما تظهر في Rewind",
       "themeMusic": "أغاني الشارات",
       "themeMusicDescription": "يشغّل موسيقى من مفضلات المشاهد",
       "musicTrack": "المقطع الموسيقي في الخلفية",
