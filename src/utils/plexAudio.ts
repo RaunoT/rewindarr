@@ -46,7 +46,7 @@ export function canStreamFromPlex({ connection }: Settings): boolean {
   )
 }
 
-function signAudio(kind: PlexAudioKind, ratingKey: string): Buffer {
+export function signAudio(kind: PlexAudioKind, ratingKey: string): Buffer {
   return createHmac('sha256', process.env.NEXTAUTH_SECRET ?? '')
     .update(`${kind}:${ratingKey}`)
     .digest()

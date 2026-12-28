@@ -40,6 +40,7 @@ import {
   getOwnOnlyUserId,
   getViewer,
 } from '@/utils/helpers'
+import { getJellyfinThemeUrl } from '@/utils/jellyfinAudio'
 import {
   PreviewItem,
   getPreviewUrl,
@@ -498,6 +499,7 @@ async function getRewind(
     isThemeMusicActive
       ? [
           getPlexThemeUrl(settings, show?.rating_key),
+          getJellyfinThemeUrl(settings, show?.rating_key),
           getThemeSongUrl(show?.tvdb_id),
           getPreview(toSoundtrackItem('show', show?.tmdb_id)),
         ].filter((url) => url !== null)
@@ -507,6 +509,7 @@ async function getRewind(
     isThemeMusicActive
       ? [
           getPlexThemeUrl(settings, movie.rating_key),
+          getJellyfinThemeUrl(settings, movie.rating_key),
           getPreview(toSoundtrackItem('movie', movie.tmdb_id)),
         ].filter((url) => url !== null)
       : []

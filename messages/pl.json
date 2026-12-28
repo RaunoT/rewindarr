@@ -220,6 +220,8 @@
       "tokenDescription": "Umożliwia odtwarzanie muzyki z biblioteki w Rewind. <link>Jak znaleźć token?</link>",
       "optionalService": "{service} (opcjonalnie)",
       "plexUrlHelp": "Dodaje odnośniki do tytułów w Plex i umożliwia logowanie niepowiązanemu właścicielowi serwera Tracearr",
+      "jellyfinApiKey": "Klucz API",
+      "jellyfinApiKeyDescription": "Pozwala Rewind odtwarzać motywy muzyczne i filmy w tle z Twojej biblioteki",
       "jellyfinUrlHelp": "Umożliwia logowanie i otwieranie tytułów w Jellyfin",
       "publicUrl": "Publiczny URL (opcjonalny)",
       "publicUrlHelp": "Adres, pod którym linki otwierają {service}, jeśli inny niż URL powyżej",
@@ -332,6 +334,8 @@
         "personality": "Twój typ widza",
         "summary": "Podsumowanie"
       },
+      "themeAvoidedWords": "Unikane motywy (Jellyfin)",
+      "themeAvoidedWordsDescription": "Słowa w nazwie pliku, oddzielone przecinkami. Te motywy są odtwarzane tylko wtedy, gdy nie ma innych",
       "themeMusic": "Motywy muzyczne",
       "themeMusicDescription": "Odtwarza muzykę z ulubionych tytułów widza",
       "musicTrack": "Muzyka w tle",

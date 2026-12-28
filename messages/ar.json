@@ -220,6 +220,8 @@
       "tokenDescription": "يتيح لـ Rewind تشغيل الموسيقى من مكتبتك. <link>كيف تجده؟</link>",
       "optionalService": "{service} (اختياري)",
       "plexUrlHelp": "يضيف روابط تفتح العناوين في Plex، ويتيح لمالك خادم Tracearr غير المرتبط تسجيل الدخول",
+      "jellyfinApiKey": "مفتاح API",
+      "jellyfinApiKeyDescription": "يتيح لـ Rewind تشغيل أغاني الشارات ومقاطع الخلفية من مكتبتك",
       "jellyfinUrlHelp": "لتسجيل الدخول وللروابط التي تفتح العناوين في Jellyfin",
       "publicUrl": "رابط عام (اختياري)",
       "publicUrlHelp": "العنوان الذي تفتح فيه الروابط {service}، إن لم يكن الرابط أعلاه",
@@ -332,6 +334,8 @@
         "personality": "شخصية المشاهدة",
         "summary": "الملخص"
       },
+      "themeAvoidedWords": "الشارات المتجنَّبة (Jellyfin)",
+      "themeAvoidedWordsDescription": "كلمات في اسم الملف، مفصولة بفاصلة إنجليزية (,). لا تُشغَّل هذه الشارات إلا عند عدم وجود غيرها",
       "themeMusic": "أغاني الشارات",
       "themeMusicDescription": "يشغّل موسيقى من مفضلات المشاهد",
       "musicTrack": "المقطع الموسيقي في الخلفية",

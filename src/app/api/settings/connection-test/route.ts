@@ -8,6 +8,7 @@ import { ConnectionError } from '@/utils/connectionErrors'
 import { readConnectionForm } from '@/utils/connectionForm'
 import { restoreApiKeys, SecretService } from '@/utils/connectionSecrets'
 import {
+  testJellyfinApiKey,
   testMediaServerUrl,
   testPlexToken,
   testSeerr,
@@ -21,7 +22,7 @@ import { getTranslations } from 'next-intl/server'
 const SECRETS: Record<TestedService, SecretService[]> = {
   tautulli: ['Tautulli'],
   tracearr: ['Tracearr'],
-  mediaServer: ['Plex'],
+  mediaServer: ['Plex', 'Jellyfin'],
   seerr: ['Seerr'],
 }
 
@@ -155,6 +156,10 @@ async function runTest(
       }
 
       const urlError = await testMediaServerUrl(data.mediaServerType, url)
+
+      if (!urlError && !isPlex && data.jellyfinApiKey) {
+        return testJellyfinApiKey(url, data.jellyfinApiKey)
+      }
 
       if (urlError || !isPlex || !data.plexToken) {
         return urlError

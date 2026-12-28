@@ -1,7 +1,12 @@
 import { ConnectionSettings } from '@/types/settings'
 import { normalizeUrl } from './url'
 
-export type SecretService = 'Tautulli' | 'Tracearr' | 'Seerr' | 'Plex'
+export type SecretService =
+  | 'Tautulli'
+  | 'Tracearr'
+  | 'Seerr'
+  | 'Plex'
+  | 'Jellyfin'
 
 type ApiKey = {
   service: SecretService
@@ -20,6 +25,7 @@ const API_KEYS: ApiKey[] = [
   { service: 'Tracearr', key: 'tracearrApiKey', url: 'tracearrUrl' },
   { service: 'Seerr', key: 'seerrApiKey', url: 'seerrUrl' },
   { service: 'Plex', key: 'plexToken', url: 'plexUrl' },
+  { service: 'Jellyfin', key: 'jellyfinApiKey', url: 'jellyfinUrl' },
 ]
 
 export function maskApiKeys<T extends Partial<ConnectionSettings>>(

@@ -220,6 +220,8 @@
       "tokenDescription": "Дає змогу відтворювати музику з вашої бібліотеки в Rewind. <link>Як знайти токен?</link>",
       "optionalService": "{service} (необов’язково)",
       "plexUrlHelp": "Додає посилання на вміст у Plex і дає змогу власнику сервера Tracearr увійти без прив’язаного облікового запису",
+      "jellyfinApiKey": "Ключ API",
+      "jellyfinApiKeyDescription": "Дозволяє Rewind відтворювати музичні теми й фонові відео з вашої бібліотеки",
       "jellyfinUrlHelp": "Для входу й відкриття вмісту за посиланнями в Jellyfin",
       "publicUrl": "Публічна URL-адреса (необов’язково)",
       "publicUrlHelp": "Адреса, за якою посилання відкривають {service}, якщо вона інша, ніж URL вище",
@@ -332,6 +334,8 @@
         "personality": "Ваш глядацький тип",
         "summary": "Підсумок"
       },
+      "themeAvoidedWords": "Небажані теми (Jellyfin)",
+      "themeAvoidedWordsDescription": "Слова в назві файлу, розділені комами. Ці теми відтворюються, лише коли немає інших",
       "themeMusic": "Музичні теми",
       "themeMusicDescription": "Відтворює музику з улюблених творів глядача",
       "musicTrack": "Фоновий трек",
