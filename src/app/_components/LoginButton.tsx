@@ -11,9 +11,14 @@ import LoginWithPlexLabel from './LoginWithPlexLabel'
 type Props = {
   siteUrl?: string
   mediaServerType: MediaServerType
+  isQuickConnectFirst: boolean
 }
 
-export default function LoginButton({ siteUrl, mediaServerType }: Props) {
+export default function LoginButton({
+  siteUrl,
+  mediaServerType,
+  isQuickConnectFirst,
+}: Props) {
   const { isLoading, error, handleLogin } = usePlexAuth(siteUrl)
   const t = useTranslations('Home')
 
@@ -30,7 +35,7 @@ export default function LoginButton({ siteUrl, mediaServerType }: Props) {
           className='glass-sheet w-72 bg-neutral-900/80'
         >
           <Dialog className='outline-none'>
-            <JellyfinLoginForm />
+            <JellyfinLoginForm isQuickConnectFirst={isQuickConnectFirst} />
           </Dialog>
         </Popover>
       </DialogTrigger>

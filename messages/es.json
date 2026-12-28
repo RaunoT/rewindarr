@@ -222,6 +222,8 @@
       "plexUrlHelp": "Añade enlaces que abren los títulos en Plex y permite iniciar sesión al propietario de un servidor de Tracearr no vinculado",
       "jellyfinUrlHelp": "Para iniciar sesión y para los enlaces que abren los títulos en Jellyfin",
       "publicUrl": "URL pública (opcional)",
+      "quickConnectFirst": "Quick Connect primero",
+      "quickConnectFirstDescription": "El inicio de sesión muestra un código de Quick Connect en lugar de la contraseña",
       "publicUrlHelp": "La dirección en la que los enlaces abren {service}, si no es la URL de arriba",
       "test": "Probar",
       "testService": "Probar {service}",

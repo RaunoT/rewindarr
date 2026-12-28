@@ -96,7 +96,9 @@ export default function Home({
       <div className='animate-fade-in animation-delay-700 flex w-full flex-col gap-3'>
         {!isLoggedIn &&
           (settings.connection.mediaServerType === 'jellyfin' ? (
-            <JellyfinLoginForm />
+            <JellyfinLoginForm
+              isQuickConnectFirst={settings.connection.isQuickConnectFirst}
+            />
           ) : (
             <button
               className='button button--plex w-full'

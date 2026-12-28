@@ -222,6 +222,8 @@
       "plexUrlHelp": "Додає посилання на вміст у Plex і дає змогу власнику сервера Tracearr увійти без прив’язаного облікового запису",
       "jellyfinUrlHelp": "Для входу й відкриття вмісту за посиланнями в Jellyfin",
       "publicUrl": "Публічна URL-адреса (необов’язково)",
+      "quickConnectFirst": "Спочатку Quick Connect",
+      "quickConnectFirstDescription": "Вхід відкривається з кодом Quick Connect замість пароля",
       "publicUrlHelp": "Адреса, за якою посилання відкривають {service}, якщо вона інша, ніж URL вище",
       "test": "Перевірити",
       "testService": "Перевірити {service}",

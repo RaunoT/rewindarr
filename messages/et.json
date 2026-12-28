@@ -222,6 +222,8 @@
       "plexUrlHelp": "Lisab lingid, mis avavad pealkirjad Plexis, ning võimaldab sidumata Tracearri serveri omanikul sisse logida",
       "jellyfinUrlHelp": "Sisselogimiseks ja linkideks, mis avavad pealkirjad Jellyfinis",
       "publicUrl": "Avalik URL (valikuline)",
+      "quickConnectFirst": "Quick Connect esimesena",
+      "quickConnectFirstDescription": "Sisselogimisel kuvatakse parooli asemel Quick Connecti kood",
       "publicUrlHelp": "Aadress, kus lingid avavad teenuse {service}, kui see pole ülal olev URL",
       "test": "Testi",
       "testService": "Testi teenust {service}",
