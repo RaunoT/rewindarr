@@ -39,6 +39,7 @@ export default async function saveRewindSettings(
       isShareLoginRequired: z.boolean().optional(),
       hiddenStories: z.array(z.enum(REWIND_STORIES)).optional(),
       isThemeMusicActive: z.boolean().optional(),
+      themeAvoidedWords: z.array(z.string()).optional(),
       isSnowActive: z.boolean().optional(),
       isAutoplayActive: z.boolean().optional(),
       autoplaySpeed: z.enum(AUTOPLAY_SPEEDS).optional(),
@@ -96,6 +97,10 @@ export default async function saveRewindSettings(
 
     data.hiddenStories = formData.getAll('hiddenStories') as RewindStoryId[]
     data.isThemeMusicActive = formData.get('isThemeMusicActive') === 'on'
+    data.themeAvoidedWords = String(formData.get('themeAvoidedWords') ?? '')
+      .split(',')
+      .map((word) => word.trim())
+      .filter(Boolean)
     data.isSnowActive = formData.get('isSnowActive') === 'on'
     data.isAutoplayActive = formData.get('isAutoplayActive') === 'on'
     data.autoplaySpeed = formData.get('autoplaySpeed') as AutoplaySpeed

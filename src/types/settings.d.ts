@@ -43,6 +43,8 @@ export type ConnectionSettings = {
   jellyfinPublicUrl: string
   // Optional, lets Rewind play theme songs from the Plex library
   plexToken?: string
+  // Optional, lets Rewind play theme songs and videos from Jellyfin
+  jellyfinApiKey?: string
   complete: boolean
 }
 
@@ -102,6 +104,8 @@ export type RewindSettings = {
   // The theme songs of the viewer's top show, top movie and binged show, and
   // their top track, play during their stories
   isThemeMusicActive: boolean
+  // Words that put a theme last
+  themeAvoidedWords: string[]
   music: RewindMusic | null
   isSnowActive: boolean
   // Whether the stories move on by themselves until the viewer pauses them.

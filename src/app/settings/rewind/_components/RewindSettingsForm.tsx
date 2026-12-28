@@ -235,6 +235,21 @@ export default function RewindSettingsForm({
                 <small>{t('themeMusicDescription')}</small>
               </span>
             </Switch>
+            <label className='input-wrapper'>
+              <input
+                key={`avoided-words-${rewindSettings.themeAvoidedWords.join(',')}`}
+                type='text'
+                className='input'
+                name='themeAvoidedWords'
+                defaultValue={rewindSettings.themeAvoidedWords.join(', ')}
+                placeholder={tCommon('none')}
+                autoComplete='off'
+              />
+              <span className='label'>
+                <span className='label-wrapper'>{t('themeAvoidedWords')}</span>
+                <small>{t('themeAvoidedWordsDescription')}</small>
+              </span>
+            </label>
             <RewindMusicUpload initialMusic={settings.rewind.music} />
           </section>
           <section className='group-settings group'>
