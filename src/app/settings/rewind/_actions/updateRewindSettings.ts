@@ -17,6 +17,7 @@ import { FIRST_YEAR, isReleaseDate } from '@/utils/rewindPeriod'
 import { passOverReleasedRewind } from '@/utils/rewindRelease'
 import { isReleaseEmailOn } from '@/utils/rewindReleaseSchedule'
 import { isCalendarDate } from '@/utils/timeZone'
+import { uniqBy } from 'lodash'
 import { getTranslations } from 'next-intl/server'
 import { z } from 'zod'
 import updateSettings from '../../_actions/updateSettings'
@@ -38,6 +39,7 @@ export default async function saveRewindSettings(
       isAdminOnly: z.boolean().optional(),
       isShareLoginRequired: z.boolean().optional(),
       hiddenStories: z.array(z.enum(REWIND_STORIES)).optional(),
+      excludedGenres: z.array(z.string()).optional(),
       isThemeMusicActive: z.boolean().optional(),
       isSnowActive: z.boolean().optional(),
       isAutoplayActive: z.boolean().optional(),
@@ -95,6 +97,13 @@ export default async function saveRewindSettings(
     }
 
     data.hiddenStories = formData.getAll('hiddenStories') as RewindStoryId[]
+    data.excludedGenres = uniqBy(
+      String(formData.get('excludedGenres') ?? '')
+        .split(',')
+        .map((genre) => genre.trim())
+        .filter(Boolean),
+      (genre) => genre.toLowerCase(),
+    )
     data.isThemeMusicActive = formData.get('isThemeMusicActive') === 'on'
     data.isSnowActive = formData.get('isSnowActive') === 'on'
     data.isAutoplayActive = formData.get('isAutoplayActive') === 'on'

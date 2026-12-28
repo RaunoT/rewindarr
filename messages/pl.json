@@ -332,6 +332,8 @@
         "personality": "Twój typ widza",
         "summary": "Podsumowanie"
       },
+      "excludedGenres": "Wykluczone gatunki",
+      "excludedGenresDescription": "Pomijane w rankingach gatunków i przy dopasowaniu gustu. Oddziel je przecinkami i zapisz tak, jak pokazuje je Rewind",
       "themeMusic": "Motywy muzyczne",
       "themeMusicDescription": "Odtwarza muzykę z ulubionych tytułów widza",
       "musicTrack": "Muzyka w tle",

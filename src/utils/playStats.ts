@@ -581,6 +581,7 @@ export function createPlayStats(provider: PlaysProvider): PlayStats {
       identityId,
       withMatch ? candidates : null,
       provider.getMediaData,
+      getSettings().rewind.excludedGenres,
     )
   }
 

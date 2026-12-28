@@ -99,6 +99,9 @@ export type RewindSettings = {
   isAdminOnly: boolean
   // Hidden rather than shown, so a story added later shows without a save
   hiddenStories: RewindStoryId[]
+  // Genre names left out of the genre rankings and the taste match, in any
+  // case. Their titles still count everywhere else.
+  excludedGenres: string[]
   // The theme songs of the viewer's top show, top movie and binged show, and
   // their top track, play during their stories
   isThemeMusicActive: boolean

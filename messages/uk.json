@@ -332,6 +332,8 @@
         "personality": "Ваш глядацький тип",
         "summary": "Підсумок"
       },
+      "excludedGenres": "Виключені жанри",
+      "excludedGenresDescription": "Не враховуються в рейтингах жанрів і збігу смаків. Розділяйте комами й пишіть так, як їх показує Rewind",
       "themeMusic": "Музичні теми",
       "themeMusicDescription": "Відтворює музику з улюблених творів глядача",
       "musicTrack": "Фоновий трек",
