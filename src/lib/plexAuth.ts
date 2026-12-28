@@ -59,8 +59,10 @@ async function fetchPlexPins(): Promise<PlexPinResponse> {
 }
 
 // Plex returns to the forward URL, which carries the page to open after the
-// login
-export async function createPlexAuthUrl(siteUrl: string, callbackPath = '/') {
+// login. It's on the address the login was started from, as Plex turns away a
+// forward URL on another host than the one the PIN was asked from, and only
+// the client ID kept in that address's localStorage can read the PIN's token.
+export async function createPlexAuthUrl(callbackPath = '/') {
   const { id, code } = await fetchPlexPins()
   const forwardParams = new URLSearchParams({ plexPinId: String(id) })
 
@@ -68,13 +70,8 @@ export async function createPlexAuthUrl(siteUrl: string, callbackPath = '/') {
     forwardParams.set(CALLBACK_URL_PARAM, callbackPath)
   }
 
-  const forwardUrl = `${siteUrl}?${forwardParams.toString().replace(/\+/g, '%20')}`
+  const forwardUrl = `${window.location.origin}?${forwardParams.toString().replace(/\+/g, '%20')}`
   const clientIdentifier = getClientIdentifier()
-
-  if (!forwardUrl) {
-    console.error('[AUTH] - Base url is not configured!')
-  }
-
   const authAppParams = new URLSearchParams({
     clientID: clientIdentifier,
     code,

@@ -5,7 +5,7 @@ import { signIn } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
-export default function usePlexAuth(siteUrl?: string) {
+export default function usePlexAuth() {
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<LoginErrorCode | null>(null)
   const searchParams = useSearchParams()
@@ -114,10 +114,7 @@ export default function usePlexAuth(siteUrl?: string) {
     setError(null)
 
     try {
-      const plexUrl = await createPlexAuthUrl(
-        siteUrl ?? window.location.origin,
-        callbackPath,
-      )
+      const plexUrl = await createPlexAuthUrl(callbackPath)
 
       window.location.assign(plexUrl)
     } catch {

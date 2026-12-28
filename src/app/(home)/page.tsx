@@ -1,5 +1,5 @@
 import { authOptions } from '@/lib/auth'
-import { getSiteUrl, TIME_ZONE_COOKIE_NAME } from '@/utils/constants'
+import { TIME_ZONE_COOKIE_NAME } from '@/utils/constants'
 import getSettings from '@/utils/getSettings'
 import {
   checkRequiredSettings,
@@ -34,7 +34,6 @@ export default async function HomePage() {
         <Home
           settings={toPublicSettings(settings)}
           missingSetting={missingSetting}
-          siteUrl={getSiteUrl()}
           hasRewind={hasRewind}
           hasStats={pages.some((page) => page !== 'rewind')}
           newRewindYear={

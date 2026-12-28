@@ -9,7 +9,6 @@ import { Settings } from '@/types/settings'
 import { ItemRow, Library } from '@/types/statsSource'
 import {
   DASHBOARD_PERIOD_COOKIE_NAME,
-  getSiteUrl,
   SETTINGS_HREF,
   TIME_ZONE_COOKIE_NAME,
 } from '@/utils/constants'
@@ -201,7 +200,6 @@ async function OverviewHeader({ settings, session }: OverviewSkeletonProps) {
         {!session && (
           <Suspense>
             <LoginButton
-              siteUrl={getSiteUrl()}
               mediaServerType={settings.connection.mediaServerType}
             />
           </Suspense>
