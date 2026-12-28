@@ -52,17 +52,17 @@ export default function SummaryImage({ summary, ref }: Props) {
             name that fits it exactly could wrap once drawn */}
         <div className='min-w-0 flex-1'>
           {/* Wraps rather than cut off the period, which stays whole */}
-          <p className='text-[0.8125rem] font-medium [overflow-wrap:anywhere] text-neutral-400'>
+          <div className='text-[0.8125rem] font-medium [overflow-wrap:anywhere] text-neutral-400'>
             {summary.title}
-          </p>
-          <p className='line-clamp-2 text-2xl leading-tight font-semibold [overflow-wrap:anywhere]'>
+          </div>
+          <div className='line-clamp-2 text-2xl leading-tight font-semibold [overflow-wrap:anywhere]'>
             {summary.name}
-          </p>
+          </div>
           {personality && (
-            <p className='text-plex mt-1 flex items-center gap-1.5 text-sm font-semibold'>
+            <div className='text-plex mt-1 flex items-center gap-1.5 text-sm font-semibold'>
               <personality.Icon className='size-4 shrink-0' />
               <span className='truncate'>{personality.name}</span>
-            </p>
+            </div>
           )}
         </div>
       </div>
