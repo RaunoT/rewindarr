@@ -48,8 +48,8 @@ const baseSchema = z.object({
   plexUrl: httpUrl.or(z.literal('')),
   jellyfinUrl: httpUrl.or(z.literal('')),
   jellyfinPublicUrl: httpUrl.or(z.literal('')),
-  plexToken: z.string().optional(),
   isQuickConnectFirst: z.boolean(),
+  plexToken: z.string().optional(),
   complete: z.boolean(),
 })
 const schema = z.discriminatedUnion('statisticsSource', [
